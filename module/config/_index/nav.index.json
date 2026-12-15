@@ -1,0 +1,33 @@
+{
+  "general": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "通用设置"
+      }
+    },
+    "card-General-Diagnostics": {
+      "i18n": {
+        "zh-CN": "离线诊断"
+      }
+    }
+  },
+  "probe": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "调度验证"
+      }
+    },
+    "card-ProbeAlpha-Probe": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "离线任务甲"
+      }
+    },
+    "card-ProbeBeta-ProbeSecond": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "离线任务乙"
+      }
+    }
+  }
+}

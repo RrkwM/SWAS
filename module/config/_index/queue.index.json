@@ -1,0 +1,14 @@
+{
+  "RestartDevice": {
+    "zh-CN": "设备重启占位（无操作）"
+  },
+  "RestartGame": {
+    "zh-CN": "游戏重启占位（无操作）"
+  },
+  "ProbeAlpha": {
+    "zh-CN": "离线任务甲"
+  },
+  "ProbeBeta": {
+    "zh-CN": "离线任务乙"
+  }
+}

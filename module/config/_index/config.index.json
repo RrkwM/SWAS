@@ -1,0 +1,23 @@
+{
+  "general": {
+    "file": "general/general_config.json",
+    "i18n": [
+      "general/general_i18n.json"
+    ],
+    "config": {
+      "task": ["General"],
+      "group": []
+    }
+  },
+  "probe": {
+    "file": "probe/probe_config.json",
+    "i18n": [
+      "alasio/alasio_i18n.json",
+      "probe/probe_i18n.json"
+    ],
+    "config": {
+      "task": ["ProbeAlpha", "ProbeBeta"],
+      "group": []
+    }
+  }
+}

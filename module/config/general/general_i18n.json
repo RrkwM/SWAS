@@ -1,0 +1,33 @@
+{
+  "Diagnostics": {
+    "_info": {
+      "zh-CN": {
+        "name": "离线诊断",
+        "help": "仅验证本机调度和配置，不连接设备。"
+      }
+    },
+    "Details": {
+      "zh-CN": {
+        "name": "输出详细日志",
+        "help": "按下方顺序输出所选字段。"
+      }
+    },
+    "IntervalMinutes": {
+      "zh-CN": {
+        "name": "检查间隔（分钟）",
+        "help": "取值 1 至 1440，对甲、乙两项任务生效。"
+      }
+    },
+    "OutputOrder": {
+      "zh-CN": {
+        "name": "日志字段优先级",
+        "help": "拖动调整详情顺序。任务先后由调度器独立决定。",
+        "option_i18n": {
+          "Clock": "时间",
+          "Interval": "间隔",
+          "Name": "任务名"
+        }
+      }
+    }
+  }
+}

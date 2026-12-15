@@ -1,0 +1,6 @@
+General:
+  global_bind: true
+  groups:
+    Diagnostics:
+  displays:
+    - Diagnostics

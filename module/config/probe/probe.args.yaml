@@ -1,0 +1,7 @@
+Probe:
+  args:
+    LogNextRun: true
+
+ProbeSecond:
+  parent: Probe
+  override_i18n: true

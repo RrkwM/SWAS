@@ -1,0 +1,32 @@
+{
+  "card-General-Diagnostics": {
+    "_info": {"group": "Diagnostics", "arg": "_info", "card": "card-General-Diagnostics"},
+    "Diagnostics": {
+      "Details": {
+        "task": "General",
+        "group": "Diagnostics",
+        "arg": "Details",
+        "dt": "checkbox",
+        "value": false
+      },
+      "IntervalMinutes": {
+        "task": "General",
+        "group": "Diagnostics",
+        "arg": "IntervalMinutes",
+        "dt": "input-int",
+        "value": 15,
+        "ge": 1,
+        "le": 1440
+      },
+      "OutputOrder": {
+        "task": "General",
+        "group": "Diagnostics",
+        "arg": "OutputOrder",
+        "dt": "filter-order",
+        "value": ["Clock", "Interval", "Name"],
+        "option": ["Clock", "Interval", "Name"],
+        "layout": "vert"
+      }
+    }
+  }
+}

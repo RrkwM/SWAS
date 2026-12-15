@@ -1,0 +1,15 @@
+Adb:
+  AdbExecutable: ./disabled/no-device
+  ReplaceAdb: false
+  AutoConnect: false
+  InstallUiautomator2: false
+Update:
+  AutoUpdate: false
+  AutoRestartTime: null
+RemoteAccess:
+  EnableRemoteAccess: false
+Backend:
+  Host: 127.0.0.1
+  Port: 22267
+Webapp:
+  Lang: zh-CN

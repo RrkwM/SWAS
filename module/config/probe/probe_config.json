@@ -1,0 +1,65 @@
+{
+  "card-ProbeAlpha-Probe": {
+    "_info": {"group": "Probe", "arg": "_info", "card": "card-ProbeAlpha-Probe"},
+    "Scheduler": {
+      "Enable": {
+        "task": "ProbeAlpha",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "ProbeAlpha",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Probe": {
+      "LogNextRun": {
+        "task": "ProbeAlpha",
+        "group": "Probe",
+        "arg": "LogNextRun",
+        "dt": "checkbox",
+        "value": true
+      }
+    }
+  },
+  "card-ProbeBeta-ProbeSecond": {
+    "_info": {"group": "ProbeSecond", "arg": "_info", "card": "card-ProbeBeta-ProbeSecond"},
+    "Scheduler": {
+      "Enable": {
+        "task": "ProbeBeta",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "ProbeBeta",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Probe": {
+      "LogNextRun": {
+        "task": "ProbeBeta",
+        "group": "Probe",
+        "arg": "LogNextRun",
+        "cls": "ProbeSecond",
+        "dt": "checkbox",
+        "value": true
+      }
+    }
+  }
+}

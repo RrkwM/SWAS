@@ -1,0 +1,11 @@
+Diagnostics:
+  args:
+    Details: false
+    IntervalMinutes:
+      value: 15
+      ge: 1
+      le: 1440
+    OutputOrder:
+      dt: filter-order
+      value: Clock > Interval > Name
+      option: [Clock, Interval, Name]

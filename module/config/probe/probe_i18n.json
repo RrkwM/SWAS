@@ -1,0 +1,21 @@
+{
+  "Probe": {
+    "_info": {
+      "zh-CN": {
+        "name": "离线任务甲",
+        "help": "只输出日志并延后下次运行。"
+      }
+    },
+    "LogNextRun": {
+      "zh-CN": {"name": "显示下次检查时间", "help": ""}
+    }
+  },
+  "ProbeSecond": {
+    "_info": {
+      "zh-CN": {
+        "name": "离线任务乙",
+        "help": "只输出日志并延后下次运行。"
+      }
+    }
+  }
+}

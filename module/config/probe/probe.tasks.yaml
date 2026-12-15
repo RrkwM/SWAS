@@ -1,0 +1,13 @@
+ProbeAlpha:
+  groups:
+    Scheduler: SchedulerU00
+    Probe:
+  displays:
+    - [Scheduler, Probe]
+
+ProbeBeta:
+  groups:
+    Scheduler: SchedulerU00
+    Probe: ProbeSecond
+  displays:
+    - [{info: ProbeSecond}, Scheduler, Probe]
