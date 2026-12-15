@@ -1,0 +1,5 @@
+{
+  "OfferTitle": {"recognition": "Or", "any_of": ["OfferUpdate", "OfferSelection"]},
+  "OfferUpdate": {"recognition": "TemplateMatch", "template": ["zh_cn/offer.png"], "roi": [0, 40, 0, 95], "method": 10001, "threshold": 0.93},
+  "OfferSelection": {"recognition": "TemplateMatch", "template": ["zh_cn/offer_alt.png"], "roi": [0, 40, 0, 95], "method": 10001, "threshold": 0.93}
+}

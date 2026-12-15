@@ -22,7 +22,8 @@
   },
   "General": {
     "group": {
-      "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"}
+      "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"},
+      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"}
     },
     "config": {"task": ["General"], "group": []}
   },
@@ -46,7 +47,8 @@
       "EmulatorInfo": {"file": "alasio/device_model.py", "cls": "EmulatorInfo", "task": "Device"},
       "Error": {"file": "alasio/device_model.py", "cls": "Error", "task": "Device"},
       "Optimization": {"file": "alasio/device_model.py", "cls": "Optimization", "task": "Device"},
-      "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"}
+      "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"},
+      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"}
     },
     "config": {"task": ["Device", "General"], "group": []}
   }

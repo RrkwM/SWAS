@@ -1,12 +1,23 @@
 """Main integrator only. Verify the SWAS working tree without staging any file."""
 
+import argparse
 import hashlib
+import json
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HANDWRITTEN = ["gui.py", "module/main.py", "module/tasks", "module/config/gen.py", "tests", "tools"]
+HANDWRITTEN = [
+    "gui.py",
+    "module/main.py",
+    "module/device.py",
+    "sw_core",
+    "module/tasks",
+    "module/config/gen.py",
+    "tests",
+    "tools",
+]
 
 
 def run(*args, capture=False):
@@ -41,12 +52,20 @@ def check_codegen(index, initial):
 def check_working_tree():
     run("git", "--no-optional-locks", "diff", "--check")
     run("git", "--no-optional-locks", "diff", "--cached", "--check")
-    # git diff omits untracked files in a repository with an unborn HEAD.
+    # git diff omits untracked files. Only audited, digest-matched PNGs are allowed.
+    approved = json.loads((ROOT / "tools/ui_templates.json").read_bytes())
     paths = run("git", "ls-files", "-z", "--others", "--exclude-standard", capture=True)
     for raw in paths.split(b"\0"):
         if not raw:
             continue
         path = ROOT / raw.decode("utf8")
+        images = ROOT / "assets/resource/image"
+        if (
+            path.is_relative_to(images)
+            and path.is_file()
+            and fingerprint(path) == approved.get(path.relative_to(images).as_posix())
+        ):
+            continue
         if path.suffix not in {".py", ".md", ".yaml", ".json", ".lock", ".toml"} and path.name not in {
             ".gitattributes",
             ".gitignore",
@@ -58,6 +77,9 @@ def check_working_tree():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--replay-root", type=Path, help="Opt into the reviewed P1 cohort only")
+    args = parser.parse_args()
     path = run("git", "rev-parse", "--git-path", "index", capture=True).decode().strip()
     index = ROOT / path
     initial = fingerprint(index)
@@ -66,12 +88,18 @@ def main():
         check_codegen(index, initial)
         run(sys.executable, "-m", "ruff", "check", *HANDWRITTEN)
         run(sys.executable, "-m", "ruff", "format", "--check", *HANDWRITTEN)
+        run(sys.executable, "-m", "tools.check_pipeline")
         run(sys.executable, "-m", "pytest", "-q", "--tb=short", "tests")
+        if args.replay_root:
+            run(sys.executable, "-m", "tests.replay", str(args.replay_root.resolve()))
         check_working_tree()
     finally:
         if fingerprint(index) != initial:
             raise SystemExit("Git index changed during verification. Inspect separately.")
-    print("Phase 0 verification passed. Git index unchanged. Game pipelines excluded.")
+    print(
+        "Phase 1 offline verification passed. Git index unchanged. Private replay:",
+        "passed" if args.replay_root else "not requested",
+    )
 
 
 if __name__ == "__main__":

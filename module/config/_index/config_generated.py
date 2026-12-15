@@ -23,6 +23,7 @@ class ConfigGenerated(AlasioConfigBase):
     """
     # ----- General -----
     Diagnostics: "general.Diagnostics"
+    ResourcePolicy: "general.ResourcePolicy"
 
     """
     ========== nav: probe ==========

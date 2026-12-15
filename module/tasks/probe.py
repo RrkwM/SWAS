@@ -32,7 +32,7 @@ class Probes:
             logger.info(" | ".join(fields[key] for key in options.OutputOrder))
         target = now + timedelta(minutes=options.IntervalMinutes)
         if self.config.Probe.LogNextRun:
-            logger.info(f"下次离线检查 {target:%H:%M:%S}")
+            logger.info(f"Next offline probe {target:%H:%M:%S}")
         self.config.task_delay(target=target)
         self.config.task_stop()
 

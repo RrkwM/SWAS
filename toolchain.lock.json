@@ -9,5 +9,15 @@
     "version": "2.0.8",
     "package_sha256": "7fc525f313465fe3ab0e297a1b080f7a7875c95ce6edced69fcf5fdf9d3185f4",
     "frontend_lock_sha256": "d6ed6aace43347f8f89464145dbdf336dfd6d2be76215941580a77f568bcccf1"
+  },
+  "maafw": {
+    "version": "6.0.0",
+    "commit": "eef3b7d052259603924e8079a87985ef9e9efbec",
+    "schema_sha256": {
+      "pipeline.schema.json": "5ead859cab9117b2aeef9b461e39fe40623e5fa83377f6ccf6dda3ba4665c00f",
+      "custom.recognition.schema.json": "ef01cd01b1f6074d8ce3195b07f9691e5bc43cd8d51a1a158827b2f90b8a6f44",
+      "custom.action.schema.json": "1d00269baf4c46259a48bd4ef5bdb507683d4546e69eb5aec28ff2865cdf85a0",
+      "LICENSE.md": "a27d3e242d91483cc55cd35a3605aaeac2d9a6df7c06a5ffe24eabc9e0ec9d17"
+    }
   }
 }

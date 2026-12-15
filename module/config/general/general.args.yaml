@@ -9,3 +9,19 @@ Diagnostics:
       dt: filter-order
       value: Clock > Interval > Name
       option: [Clock, Interval, Name]
+
+ResourcePolicy:
+  args:
+    ManaPercent:
+      value: 20
+      ge: 0
+      le: 100
+    AllowRefill: false
+    AllowCrystalRefill: false
+    CrystalRefillBudget:
+      value: 0
+      ge: 0
+    SellOwnBatch: false
+    ClearOnFull: false
+    AllowQualityWarning: false
+    HandleCommonPopups: false

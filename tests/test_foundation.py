@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from packaging.version import Version
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "module/config"
@@ -24,10 +25,14 @@ def test_install():
     lock = json.loads((ROOT / "toolchain.lock.json").read_text(encoding="utf8"))
     assert sysconfig.get_platform() == lock["platform"]
     assert platform.python_version() == lock["python"]
+    from maa.library import Library
+
+    assert Version(metadata.version("maafw")) == Version(lock["maafw"]["version"]) == Version("6.0.0")
+    assert Library.version() == "v6.0.0"
     for line in (ROOT / "requirements.lock").read_text(encoding="utf8").splitlines():
         if line and not line.startswith("#"):
             package, version = line.split("==")
-            assert metadata.version(package) == version, package
+            assert Version(metadata.version(package)) == Version(version), package
     dist = metadata.distribution("alasio")
     assert dist.version == lock["alasio"]["version"]
     digest = hashlib.sha256()
@@ -92,10 +97,14 @@ def test_self_mod_contract():
 
 def assert_phase_scope(root):
     assert not (root / "interface.json").exists()
-    for name in ("assets", "sw_core"):
-        path = root / name
-        if path.exists():
-            assert path.is_dir() and not any(path.iterdir()), name
+    for path in (root / "assets").rglob("*"):
+        if path.is_file():
+            key = path.relative_to(root / "assets")
+            assert (
+                key.as_posix() in {"resource/default_pipeline.json", "resource/manifest.json"}
+                or (key.is_relative_to("resource/pipeline") and key.suffix == ".json")
+                or (key.is_relative_to("resource/image") and key.suffix == ".png")
+            ), "assets"
 
 
 @pytest.mark.parametrize("filename", ["example.jsonc", "example.png", "example.onnx"])
@@ -106,19 +115,28 @@ def test_phase_guard_rejects_assets(tmp_path, filename):
         assert_phase_scope(tmp_path)
 
 
-def test_no_device_or_gameplay():
-    """P0-10. The scope guard fails if a real game module or pipeline appears in this phase."""
-    from module.main import OfflineDevice
+def test_offline_boundaries(tmp_path, monkeypatch):
+    from alasio.ext import env
+    from alasio.ext.path import PathStr
 
+    from module.main import Scheduler
+
+    monkeypatch.setattr(env, "PROJECT_ROOT", PathStr.new(str(tmp_path)))
     assert_phase_scope(ROOT)
-    assert not set(dir(OfflineDevice)) & {"click", "screenshot", "swipe", "connect", "input_text"}
-    assert importlib.util.find_spec("maa") is None
-    for file in (ROOT / "gui.py", *(ROOT / "module").rglob("*.py")):
-        assert_offline_source(file.read_bytes(), str(file))
+    assert Scheduler("Boundary").device.runtime is None
+    for file in (ROOT / "gui.py", *(ROOT / "module").rglob("*.py"), *(ROOT / "sw_core").rglob("*.py")):
+        assert_offline_source(file.read_bytes(), file.relative_to(ROOT).as_posix())
 
 
 def assert_offline_source(source, filename):
-    blocked = ("maa", "adb", "alasio.device", "subprocess", "socket", "time.sleep", "os.system")
+    core = filename.startswith("sw_core/")
+    blocked = ("adb", "subprocess", "socket", "time.sleep", "os.system")
+    if core:
+        blocked += ("alasio", "module")
+    elif filename not in {"module/main.py", "module/device.py"}:
+        blocked += ("alasio.device",)
+    if filename not in {"sw_core/maa.py", "module/device.py"}:
+        blocked += ("maa",)
     for node in ast.walk(ast.parse(source, filename=filename)):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             prefix = node.module + "." if isinstance(node, ast.ImportFrom) and node.module else ""
@@ -127,6 +145,8 @@ def assert_offline_source(source, filename):
         if not isinstance(node, ast.Call):
             continue
         name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+        if filename != "module/device.py":
+            assert name not in {"from_adb", "AdbController", "find_adb_devices"}, filename
         assert name not in {"sleep", "system", "connect", "screencap", "click", "swipe"}, filename
         if name == "task_call":
             assert any(
@@ -146,6 +166,12 @@ def assert_offline_source(source, filename):
 def test_phase_guard_rejects_indirect_calls(source):
     with pytest.raises(AssertionError, match="example"):
         assert_offline_source(source, "example")
+
+
+@pytest.mark.parametrize("source", ["from alasio import logger", "from module.device import MaaDevice"])
+def test_core_never_imports_host(source):
+    with pytest.raises(AssertionError, match="sw_core"):
+        assert_offline_source(source, "sw_core/sample.py")
 
 
 @pytest.mark.parametrize(

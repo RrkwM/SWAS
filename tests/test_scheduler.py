@@ -1,22 +1,36 @@
-"""Checks against the installed Alasio scheduler. Each test owns a new, disposable database."""
+"""Real Alasio lifecycle with isolated disposable profiles and in-memory input only."""
 
+from dataclasses import replace
 from datetime import timedelta
 from uuid import uuid4
+from zipfile import ZipFile
 
+import cv2
+import numpy as np
 import pytest
 from alasio.backend.worker.bridge import BackendBridge
-from alasio.base.exception import GameNotRunningError
+from alasio.base.exception import (
+    GameNotRunningError,
+    GamePageUnknownError,
+    GameStuckError,
+    RequestHumanTakeover,
+)
 from alasio.base.scheduler.scheduler import SchedulerError
 from alasio.base.scheduler.task_record import (
     TaskRecord,
     TaskTooManyExecutionsError,
     TaskTooManyFailuresError,
 )
+from alasio.base.state import TaskState
 from alasio.base.timer import getnow
 from alasio.ext import env
 from alasio.ext.path import PathStr
 
-from module.main import OfflineDevice, Scheduler
+from module.device import MaaDevice
+from module.main import Scheduler
+from sw_core.contracts import Policy, Stuck, Takeover, UnknownPage
+from sw_core.state import Batch, Ledger
+from tests.memory import device_for, scene
 
 
 @pytest.fixture
@@ -24,7 +38,7 @@ def scheduler(tmp_path, monkeypatch):
     monkeypatch.setattr(env, "PROJECT_ROOT", PathStr.new(str(tmp_path)))
     TaskRecord().clear()
     host = Scheduler("Test" + uuid4().hex[:10])
-    assert isinstance(host.device, OfflineDevice)
+    assert isinstance(host.device, MaaDevice) and host.device.runtime is None
     assert not host.config.is_task_enabled("ProbeAlpha")
     assert not host.config.is_task_enabled("ProbeBeta")
     host.config.cross_set("ProbeAlpha", "Scheduler", "Enable", True)
@@ -151,3 +165,116 @@ def test_circuit_breaker(scheduler, failure, monkeypatch):
     cause = exc.value.__context__
     assert isinstance(cause, kind)
     assert cause.task == "ProbeAlpha" and cause.actual == limit
+
+
+def test_policy_boundaries(scheduler):
+    p = scheduler.config.policy()
+    assert p == Policy(20, False, False, 0, False, False, False)
+    assert p.permits_mana(1000, 199) and not p.permits_mana(1000, 200)
+    assert not p.permits_mana(1000, 150, 50) and not p.permits_mana(3, 4)
+    assert not p.permits_crystals_for_refill(500, 60, 0)
+    enabled = replace(p, refill=True, crystal_refill=True, crystal_budget=100)
+    assert enabled.permits_crystals_for_refill(500, 60, 40)
+    assert not enabled.permits_crystals_for_refill(500, 60, 41)
+    scheduler.config.cross_set("General", "ResourcePolicy", "ManaPercent", 35)
+    for task in ("ProbeAlpha", "ProbeBeta"):
+        scheduler.config.release()
+        scheduler.config.init_task(task)
+        assert scheduler.config.policy().mana_percent == 35
+
+
+@pytest.mark.parametrize(
+    "fault,host_error",
+    [
+        (UnknownPage, GamePageUnknownError),
+        (Stuck, GameStuckError),
+        (Takeover, RequestHumanTakeover),
+        (RequestHumanTakeover, RequestHumanTakeover),
+    ],
+)
+def test_error_routing(scheduler, monkeypatch, tmp_path, fault, host_error):
+    frame = scene("Island")
+    frame[320:360, 300:400] = (255, 0, 0)
+    scheduler.device = device_for(frame)
+    scheduler.device.screenshot()
+
+    def failure():
+        raise fault("MemoryInjection")
+
+    monkeypatch.setattr(scheduler, "ProbeAlpha", lambda: scheduler.execute(failure))
+    monkeypatch.setattr("alasio.base.scheduler.scheduler.interruptable_sleep", lambda seconds: None)
+    with pytest.raises(host_error):
+        scheduler.execute(failure)
+    if fault is Stuck:
+        assert scheduler._run_task("ProbeAlpha") is False
+        assert scheduler.config.cross_get("RestartGame", "Scheduler", "NextRun") <= getnow()
+    else:
+        with pytest.raises(SchedulerError) as err:
+            scheduler._run_task("ProbeAlpha")
+        assert isinstance(err.value.__context__, host_error)
+        assert scheduler.config.cross_get("RestartGame", "Scheduler", "NextRun") > getnow()
+    [archive] = list((tmp_path / "log/error").glob("*.zip"))
+    with ZipFile(archive) as z:
+        assert z.read("log.txt")
+        [file] = [name for name in z.namelist() if name.endswith(".webp")]
+        assert np.array_equal(cv2.imdecode(np.frombuffer(z.read(file), np.uint8), 1), frame)
+
+
+def test_pending_transaction_stops_before_operation(scheduler):
+    scheduler.state.save(Ledger(1, None, "tx", 1))
+    with pytest.raises(RequestHumanTakeover, match="PendingConfirmation"):
+        scheduler.execute(lambda: pytest.fail("replayed transaction"))
+
+
+def test_real_idle_and_wake(scheduler, monkeypatch):
+    class Scratch(TaskState):
+        visits: int = 0
+
+    scheduler.device = device_for(scene("Island"))
+    cfg = scheduler.config
+    cfg.cross_set("Device", "Optimization", "WhenTaskQueueEmpty", "stop_game")
+    stops = []
+    monkeypatch.setattr(scheduler, "StopGame", lambda: stops.append("stop"))
+    for n, mode in enumerate(["online", "scout", None]):
+        batch = Batch("ticket", mode, "running") if mode else None
+        stamp = scheduler.state.save(Ledger(n + 1, batch, None, 10 + n))
+        Scratch.visits = 9
+        scheduler.device.screenshot()
+        scheduler._on_task_switch("ProbeAlpha")
+        assert (
+            Scratch.visits == 0 and scheduler.device.image is None and not scheduler.device.screenshot_deque
+        )
+        Scratch.visits = 12
+        scheduler.device.screenshot()
+        future = getnow() + timedelta(milliseconds=320)
+        cfg.task_delay(target=future, task="ProbeAlpha")
+        assert scheduler._wait_future("ProbeAlpha", future)
+        assert Scratch.visits == 0 and scheduler.device.image is None
+        assert scheduler.state.read() == stamp and len(stops) == n
+        assert cfg.Optimization.WhenTaskQueueEmpty == "stop_game"
+    scheduler.state.path.write_bytes(b"corrupt")
+    with pytest.raises(SchedulerError):
+        scheduler._wait_future("ProbeAlpha", getnow() + timedelta(seconds=1))
+    assert len(stops) == 2
+
+
+def test_profile_rename_copy_and_reuse(scheduler):
+    from alasio.config.table.scan import ScanTable
+
+    from sw_core.contracts import LedgerError
+
+    before = scheduler.config_name
+    renamed = "Moved" + uuid4().hex[:10]
+    copied = "Copy" + uuid4().hex[:10]
+    state = scheduler.state
+    receipt = state.save(Ledger(1, Batch("owned", "online", "running"), "pending", 60))
+    scheduler.config.release()
+    scan = ScanTable()
+    scan.config_rename(before, renamed)
+    assert Scheduler(renamed).state.read() == receipt
+    scan.config_copy(renamed, copied)
+    with pytest.raises(LedgerError):
+        Scheduler(copied).state.read()
+    scan.config_add(before, scheduler.config.mod)
+    assert Scheduler(before).state.read() == Ledger(1, None, None, 0)
+    assert Scheduler(renamed).state.read() == receipt

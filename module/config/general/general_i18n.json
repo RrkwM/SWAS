@@ -29,5 +29,61 @@
         }
       }
     }
+  },
+  "ResourcePolicy": {
+    "_info": {
+      "zh-CN": {
+        "name": "全局资源授权",
+        "help": "各项仅定义权限。本阶段只做离线验证。"
+      }
+    },
+    "ManaPercent": {
+      "zh-CN": {
+        "name": "魔力石放行比例（%）",
+        "help": "单次和本轮累计均须严格低于余额的此比例。0 表示关闭。"
+      }
+    },
+    "AllowRefill": {
+      "zh-CN": {
+        "name": "允许补充能量",
+        "help": "关闭时禁止自动补体。"
+      }
+    },
+    "AllowCrystalRefill": {
+      "zh-CN": {
+        "name": "允许用红水晶补体",
+        "help": "须同时开启补体且本用途剩余预算足够。"
+      }
+    },
+    "CrystalRefillBudget": {
+      "zh-CN": {
+        "name": "补体红水晶预算",
+        "help": "仅供补体。预算不足一档时停止。"
+      }
+    },
+    "SellOwnBatch": {
+      "zh-CN": {
+        "name": "批次结算预设出售",
+        "help": "仅适用于本脚本开启且核账一致的批次。"
+      }
+    },
+    "ClearOnFull": {
+      "zh-CN": {
+        "name": "满包时按预设清理",
+        "help": "仅当明确出现容量拦截时生效。"
+      }
+    },
+    "AllowQualityWarning": {
+      "zh-CN": {
+        "name": "允许通过高品质提醒",
+        "help": "默认停止。不会修改游戏内预设或手选装备。"
+      }
+    },
+    "HandleCommonPopups": {
+      "zh-CN": {
+        "name": "自动关闭已核实的公共弹窗",
+        "help": "仅处理已识别的公告、通知、礼包与平台取消。默认停止并保留现场。"
+      }
+    }
   }
 }

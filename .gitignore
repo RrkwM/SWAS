@@ -19,6 +19,7 @@
 *.local.*
 .env*
 *.png
+!/assets/resource/image/**/*.png
 *.jpg
 *.jpeg
 *.webp

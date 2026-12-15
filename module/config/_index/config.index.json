@@ -2,11 +2,12 @@
   "general": {
     "file": "general/general_config.json",
     "i18n": [
+      "alasio/device_i18n.json",
       "general/general_i18n.json"
     ],
     "config": {
       "task": ["General"],
-      "group": []
+      "group": [["Device", "Optimization"]]
     }
   },
   "probe": {

@@ -24,6 +24,7 @@ def sandbox(root):
     shutil.copytree(ROOT / "module", root / "module", ignore=shutil.ignore_patterns("__pycache__"))
     # patch_startup clears PYTHONPATH. Instrument the disposable spawn entry so
     # backend and worker processes also attach the audit hook before imports.
+    shutil.copytree(ROOT / "sw_core", root / "sw_core", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy2(ROOT / "tests/audit_startup.py", root / "audit_startup.py")
     gui = root / "gui.py"
     gui.write_text("import audit_startup\n" + gui.read_text(encoding="utf8"), encoding="utf8")
@@ -96,9 +97,11 @@ def test_webui(tmp_path):
         browser = pw.chromium.launch(channel="chrome", headless=True)
         with serve(root, root) as url:
             page = login(browser, root, url)
-            page.get_by_role("checkbox").click()
-            page.get_by_role("textbox").fill("27")
-            page.get_by_role("textbox").press("Tab")
+            expect(page.get_by_text("魔力石放行比例（%）", exact=True)).to_be_visible()
+            expect(page.get_by_role("textbox").nth(1)).to_have_value("20")
+            page.get_by_role("checkbox").first.click()
+            page.get_by_role("textbox").first.fill("27")
+            page.get_by_role("textbox").first.press("Tab")
             page.get_by_role("button", name="编辑").click()
             source = page.get_by_role("button", name="拖动排序 任务名")
             target = page.get_by_role("button", name="拖动排序 时间")
@@ -117,8 +120,8 @@ def test_webui(tmp_path):
 
         with serve(root, tmp_path) as url:
             page = login(browser, root, url)
-            expect(page.get_by_role("checkbox")).to_be_checked()
-            expect(page.get_by_role("textbox")).to_have_value("27")
+            expect(page.get_by_role("checkbox").first).to_be_checked()
+            expect(page.get_by_role("textbox").first).to_have_value("27")
             expect(page.locator("main [data-slot=badge]:visible")).to_have_text(["任务名", "时间", "间隔"])
             page.get_by_role("button", name="调度验证").click()
             disabled = page.get_by_role("button", name="已关闭")
@@ -143,7 +146,7 @@ def test_webui(tmp_path):
     log = "".join(p.read_text(encoding="utf8") for p in sorted((root / "log").glob("*_SWAS.txt")))
     assert (
         log.index("ProbeAlpha | ")
-        < log.index("Stay there during wait")
+        < log.index("Goto main page during wait")
         < log.index('Config "SWAS" modified')
         < log.index("ProbeBeta | ")
     )
@@ -161,18 +164,83 @@ def test_recover_deploy_without_losing_tasks(tmp_path):
         browser = pw.chromium.launch(channel="chrome", headless=True)
         with serve(root, root) as url:
             page = login(browser, root, url)
-            page.get_by_role("textbox").fill("35")
-            page.get_by_role("textbox").press("Tab")
+            page.get_by_role("textbox").first.fill("35")
+            page.get_by_role("textbox").first.press("Tab")
             expect(page.get_by_text("设置已保存", exact=True).first).to_be_visible()
             page.close()
         previous = yaml.safe_load(deploy.read_bytes())["Backend"]["Password"]
         deploy.rename(deploy.with_suffix(".backup"))
         with serve(root, root) as url:
             page = login(browser, root, url)
-            expect(page.get_by_role("textbox")).to_have_value("35")
+            expect(page.get_by_role("textbox").first).to_have_value("35")
             current = yaml.safe_load(deploy.read_bytes())["Backend"]["Password"]
             rotated = not secrets.compare_digest(previous, current)
             assert rotated
+            page.close()
+        browser.close()
+    assert set((root / "events.txt").read_text().splitlines()) == {"attached"}
+
+
+def test_native_preview_canvas(tmp_path):
+    """Only the disposable worker receives a synthetic, controller-backed probe."""
+    root = sandbox(tmp_path / "SWAS")
+    shutil.copytree(ROOT / "assets", root / "assets")
+    shutil.copy2(ROOT / "tests/memory.py", root / "memory_demo.py")
+    main = root / "module/main.py"
+    main.write_text(
+        main.read_text(encoding="utf8").replace(
+            "return MaaDevice(DeviceConfig.from_config(self.config))",
+            """from memory_demo import MemoryController, scene
+        frame=scene("Island")
+        frame[248:376,92:240]=(0,0,255)
+        frame[248:376,980:1128]=(255,0,0)
+        return MaaDevice(DeviceConfig.from_config(self.config),MemoryController(frame))""",
+        ),
+        encoding="utf8",
+    )
+    probe = root / "module/tasks/probe.py"
+    probe.write_text(
+        probe.read_text(encoding="utf8")
+        .replace("self.config = config", "self.config = config\n        self.device = device")
+        .replace(
+            "self._report()",
+            """for _ in range(10):
+            self.device.run("Locate",{"Island"})
+        self._report()""",
+        ),
+        encoding="utf8",
+    )
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome", headless=True)
+        with serve(root, root) as url:
+            page = login(browser, root, url)
+            page.get_by_role("button", name="调度验证").click()
+            disabled = page.get_by_role("button", name="已关闭")
+            expect(disabled).to_have_count(2)
+            disabled.first.click()
+            expect(disabled).to_have_count(1)
+            page.get_by_role("button", name="Open configuration: SWAS").click()
+            expect(page.locator("canvas")).to_have_count(1)
+            start = page.get_by_role("button", name="启动", exact=True)
+            start.click()
+            page.wait_for_function(
+                """() => {
+              const frame=document.querySelector("canvas")
+              if (!frame || frame.width!==640 || frame.height!==360) return false
+              const target=document.createElement("canvas")
+              target.width=640
+              target.height=360
+              const ctx=target.getContext("2d")
+              ctx.drawImage(frame,0,0)
+              const left=ctx.getImageData(80,150,1,1).data
+              const right=ctx.getImageData(520,150,1,1).data
+              return left[0]>245 && left[2]<10 && right[2]>245 && right[0]<10
+            }""",
+                timeout=15000,
+            )
+            expect(page.get_by_role("img", name="Waiting")).to_be_visible(timeout=15000)
+            page.locator("button:has(svg.lucide-circle-pause)").click()
+            expect(start).to_be_visible(timeout=15000)
             page.close()
         browser.close()
     assert set((root / "events.txt").read_text().splitlines()) == {"attached"}

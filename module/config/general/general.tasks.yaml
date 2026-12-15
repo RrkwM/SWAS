@@ -2,5 +2,8 @@ General:
   global_bind: true
   groups:
     Diagnostics:
+    ResourcePolicy:
   displays:
     - Diagnostics
+    - ResourcePolicy
+    - [{task: Device, group: Optimization}]

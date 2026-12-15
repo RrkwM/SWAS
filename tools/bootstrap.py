@@ -1,4 +1,4 @@
-"""Install the pinned WebUI host into an isolated Windows Conda prefix."""
+"""Install the pinned WebUI host and offline Maa runtime in a fresh Windows prefix."""
 
 import argparse
 import hashlib
@@ -92,6 +92,10 @@ def main():
     )
     pip = (python, "-m", "pip")
     run(*pip, "install", "--only-binary=:all:", "-r", ROOT / "requirements.lock")
+    # Check the actual DLL before the more expensive frontend build. No controller is created.
+    native = run(python, "-c", "from maa.library import Library; print(Library.version())", capture=True)
+    if native != "v" + LOCK["maafw"]["version"]:
+        raise SystemExit("Unexpected MaaFramework native library")
     wheel = build_host(python)
     run(*pip, "install", "--no-deps", wheel)
     run(*pip, "check")

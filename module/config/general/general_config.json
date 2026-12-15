@@ -28,5 +28,103 @@
         "layout": "vert"
       }
     }
+  },
+  "card-General-ResourcePolicy": {
+    "_info": {"group": "ResourcePolicy", "arg": "_info", "card": "card-General-ResourcePolicy"},
+    "ResourcePolicy": {
+      "ManaPercent": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "ManaPercent",
+        "dt": "input-int",
+        "value": 20,
+        "ge": 0,
+        "le": 100
+      },
+      "AllowRefill": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "AllowRefill",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowCrystalRefill": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "AllowCrystalRefill",
+        "dt": "checkbox",
+        "value": false
+      },
+      "CrystalRefillBudget": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "CrystalRefillBudget",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "SellOwnBatch": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "SellOwnBatch",
+        "dt": "checkbox",
+        "value": false
+      },
+      "ClearOnFull": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "ClearOnFull",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowQualityWarning": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "AllowQualityWarning",
+        "dt": "checkbox",
+        "value": false
+      },
+      "HandleCommonPopups": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "HandleCommonPopups",
+        "dt": "checkbox",
+        "value": false
+      }
+    }
+  },
+  "card-General-Optimization": {
+    "_info": {"group": "Optimization", "arg": "_info", "card": "card-General-Optimization"},
+    "Optimization": {
+      "ScreenshotInterval": {
+        "task": "Device",
+        "group": "Optimization",
+        "arg": "ScreenshotInterval",
+        "dt": "input-float",
+        "value": 0.3
+      },
+      "CombatScreenshotInterval": {
+        "task": "Device",
+        "group": "Optimization",
+        "arg": "CombatScreenshotInterval",
+        "dt": "input-float",
+        "value": 1.0
+      },
+      "TaskHoardingDuration": {
+        "task": "Device",
+        "group": "Optimization",
+        "arg": "TaskHoardingDuration",
+        "dt": "input-int",
+        "value": 0
+      },
+      "WhenTaskQueueEmpty": {
+        "task": "Device",
+        "group": "Optimization",
+        "arg": "WhenTaskQueueEmpty",
+        "dt": "select",
+        "value": "goto_main",
+        "option": ["stay_there", "goto_main", "stop_game"]
+      }
+    }
   }
 }
