@@ -33,6 +33,15 @@ def assert_data_boundary(source, filename, names, pages):
         and ast.get_docstring(item) is not None
     }
     for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "re"
+            and node.args
+            and isinstance(node.args[0], (ast.Constant, ast.JoinedStr))
+        ):
+            raise AssertionError((filename, node.lineno, "embedded pattern"))
         if isinstance(node, ast.keyword) and node.arg in names | pages:
             raise AssertionError((filename, node.lineno, "embedded identifier"))
         if isinstance(node, ast.Dict) and any(
@@ -86,7 +95,7 @@ def assert_data_boundary(source, filename, names, pages):
 
 def test_architecture_boundary():
     names = resource_names()
-    pages = set(json.loads((BUNDLE / "manifest.json").read_bytes())["pages"])
+    pages = set(json.loads((BUNDLE / "manifest/hub.json").read_bytes())["pages"])
     files = [
         *(ROOT / "sw_core").rglob("*.py"),
         *(ROOT / "module").rglob("*.py"),
@@ -113,6 +122,7 @@ def test_architecture_boundary():
         "text='\\u793c\\u5305'",
         "engine.post_task('future-entry')",
         "engine.post_task(entry='future-entry')",
+        "value=re.fullmatch('^coded$', text)",
     ],
 )
 def test_boundary_rejects_literals(fragment):
@@ -146,7 +156,11 @@ def test_rename_every_node_and_route(tmp_path):
             return rename.get(obj, obj)
         return obj
 
-    for path in [root / "manifest.json", *(root / "pipeline").rglob("*.json")]:
+    for path in [
+        root / "manifest.json",
+        *(root / "manifest").rglob("*.json"),
+        *(root / "pipeline").rglob("*.json"),
+    ]:
         write_json(path, rewrite(json.loads(path.read_bytes())))
     verify(root)
     dev = device_for(
@@ -169,6 +183,9 @@ def test_rename_every_node_and_route(tmp_path):
     with pytest.raises(Takeover, match="InvalidEntry"):
         dev.run("Locate", {"Island"})
     assert not dev.driver.inputs
+    from tests.test_battle import guarded_action
+
+    guarded_action(dev, 1680)
 
 
 @pytest.mark.parametrize(
@@ -198,7 +215,7 @@ def test_rename_every_node_and_route(tmp_path):
 )
 def test_invalid_contract(tmp_path, case):
     root = copy_bundle(tmp_path)
-    spec = json.loads((root / "manifest.json").read_bytes())
+    spec = json.loads((root / "manifest/hub.json").read_bytes())
     file = root / "pipeline/hub/recovery.json"
     data = json.loads(file.read_bytes())
     if case == "foreign_domain":
@@ -244,7 +261,7 @@ def test_invalid_contract(tmp_path, case):
         obj["Default"]["timeout"] = -1
         write_json(defaults, obj)
     write_json(file, data)
-    write_json(root / "manifest.json", spec)
+    write_json(root / "manifest/hub.json", spec)
     with pytest.raises(ValueError):
         verify(root)
     if case in {
@@ -262,9 +279,9 @@ def test_invalid_contract(tmp_path, case):
 
 def test_nested_typed_algorithms_and_swipe(tmp_path):
     root = copy_bundle(tmp_path)
-    spec = json.loads((root / "manifest.json").read_bytes())
+    spec = json.loads((root / "manifest/hub.json").read_bytes())
     spec["primary_inputs"]["DragPanel"] = "task"
-    write_json(root / "manifest.json", spec)
+    write_json(root / "manifest/hub.json", spec)
     # Replace one promotion matcher with a local OCR rule. No OCR model is loaded by this static test.
     file = root / "pipeline/hub/zh_cn/offer_signals.json"
     data = json.loads(file.read_bytes())
@@ -283,7 +300,10 @@ def test_nested_typed_algorithms_and_swipe(tmp_path):
                     "type": "ColorMatch",
                     "param": {"lower": [0, 1, 2], "upper": [9, 8, 7], "roi": [12, 34, 100, 120]},
                 },
-                "action": {"type": "Swipe", "param": {"begin": True, "end": [250, 240], "duration": 320}},
+                "action": {
+                    "type": "Swipe",
+                    "param": {"begin": True, "end": True, "end_offset": [0, 206, 0, 0], "duration": 320},
+                },
                 "max_hit": 1,
                 "next": ["TextEvidence"],
             },
@@ -299,9 +319,9 @@ def test_nested_typed_algorithms_and_swipe(tmp_path):
 
 def test_removed_edge_is_not_available_by_fallback(tmp_path):
     root = copy_bundle(tmp_path)
-    spec = json.loads((root / "manifest.json").read_bytes())
+    spec = json.loads((root / "manifest/hub.json").read_bytes())
     del spec["public_entries"]["OpenWorld"]
-    write_json(root / "manifest.json", spec)
+    write_json(root / "manifest/hub.json", spec)
     verify(root)
     dev = device_for(scene("Island"), bundle=root)
     with pytest.raises(UnknownPage, match="Unreachable"):
@@ -309,3 +329,62 @@ def test_removed_edge_is_not_available_by_fallback(tmp_path):
     with pytest.raises(Takeover, match="InvalidEntry"):
         dev.run("OpenWorld", {"World"})
     assert not dev.driver.inputs
+
+
+def test_task_cannot_bypass_local_stop(tmp_path):
+    root = copy_bundle(tmp_path)
+    file = root / "pipeline/farm/battle.json"
+    nodes = json.loads(file.read_bytes())
+    battle = json.loads((root / "manifest/farm.json").read_bytes())["battle"]
+    entry = battle["commands"]["start"]["entry"]
+    nodes[entry]["next"].remove(battle["local_stops"][0])
+    write_json(file, nodes)
+    with pytest.raises(ValueError, match="task action route"):
+        verify(root)
+    with pytest.raises(Takeover, match="InvalidManifest"):
+        device_for(bundle=root)
+
+
+def test_region_inputs_derive_from_localized_definition(tmp_path):
+    root = copy_bundle(tmp_path)
+    language = root / "manifest/zh_cn/farm.json"
+    fragment = json.loads(language.read_bytes())
+    selector = next(iter(fragment["battle"]["regions"].values()))
+    selector["expected"] = ["^NewArea$"]
+    write_json(language, fragment)
+    device = device_for(bundle=root)
+    spec = device.manifest.battle
+    rules = spec.region_rules()
+    assert len(rules) >= 2
+    for key in rules:
+        data = device.runtime.resource.get_node_data(key)["recognition"]["param"]
+        assert data["expected"] == selector["expected"]
+
+
+@pytest.mark.parametrize("case", ["duplicate", "outside", "unmarked", "truncated", "absolute"])
+def test_reject_invalid_farm_resource_changes(tmp_path, case):
+    root = copy_bundle(tmp_path)
+    index = root / "manifest.json"
+    spec = json.loads((root / "manifest/farm.json").read_bytes())
+    if case in ("duplicate", "outside"):
+        data = json.loads(index.read_bytes())
+        data["parts"].append(data["parts"][0] if case == "duplicate" else "../manifest.json")
+        write_json(index, data)
+    elif case == "unmarked":
+        language = root / "manifest/zh_cn/farm.json"
+        fragment = json.loads(language.read_bytes())
+        fragment["battle"]["ocr"].popitem()
+        write_json(language, fragment)
+    elif case == "truncated":
+        file = root / "pipeline/farm/zh_cn/ocr.json"
+        nodes = json.loads(file.read_bytes())
+        nodes[spec["vertical_lists"][0]]["roi"] = [230, 190, 504, 150]
+        write_json(file, nodes)
+    else:
+        file = root / "pipeline/farm/battle.json"
+        nodes = json.loads(file.read_bytes())
+        action = next(n for n in nodes.values() if n.get("action") == "Swipe")
+        action["end"] = [185, 515]
+        write_json(file, nodes)
+    with pytest.raises(ValueError):
+        verify(root)

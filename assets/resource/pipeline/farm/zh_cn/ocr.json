@@ -1,0 +1,23 @@
+{
+  "RbOpenMail": {"recognition": "OCR", "roi": [0, 480, 0, 165], "expected": ["^礼物箱$"], "threshold": 0.82},
+  "RbInboxTitle": {"recognition": "OCR", "roi": [0, 20, 0, 100], "expected": ["^礼物箱$"], "threshold": 0.82},
+  "RbInboxBody": {"recognition": "OCR", "roi": [0, 110, 0, 94], "expected": ["^领取能量$"], "threshold": 0.82},
+  "RbClaim": {"recognition": "OCR", "roi": [-320, 220, 310, 78], "expected": ["^(领取|接收|收下|收取)$"], "threshold": 0.9},
+  "RbInvoice": {"recognition": "OCR", "roi": [0, 196, 0, 166], "expected": ["(水晶|友情点).*(能量|体力)"], "threshold": 0.9},
+  "RbPay": {"recognition": "OCR", "roi": [0, 385, 0, 90], "expected": ["^(是|确认|确定|购买)$"], "threshold": 0.93},
+  "RbFriendItem": {"recognition": "OCR", "roi": [0, 190, 0, 60], "expected": ["^补充能量$"], "threshold": 0.94},
+  "RbDimensionTab": {"recognition": "OCR", "roi": [0, 134, 0, 75], "expected": ["^次元洞口$"], "threshold": 0.82},
+  "RbNormalTab": {"recognition": "OCR", "roi": [0, 134, 0, 75], "expected": ["^世界地图$"], "threshold": 0.82},
+  "RbDimensionRegion": {"recognition": "OCR", "roi": [0, 308, 0, 105], "expected": ["^次元\\S+$"], "threshold": 0.82},
+  "RbDimList": {"recognition": "OCR", "roi": [0, 35, 0, 70], "expected": ["^次元\\S+$"], "threshold": 0.82},
+  "RbStageGiant": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^巨人地下城$"], "threshold": 0.9},
+  "RbStageDragon": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^龙之地下城$"], "threshold": 0.9},
+  "RbStageNecropolis": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^死亡地下城$"], "threshold": 0.9},
+  "RbStageSpirit": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^精灵地下城$"], "threshold": 0.9},
+  "RbStageSteel": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^钢铁地下城$"], "threshold": 0.9},
+  "RbStageJudgment": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^审判地下城$"], "threshold": 0.9},
+  "RbStageDimension": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^次元地下城$"], "threshold": 0.9},
+  "RbStageAwakening": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^二次觉醒$"], "threshold": 0.9},
+  "RbStageDimensionRaid": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^次元突袭$"], "threshold": 0.9},
+  "RbListRow": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["地下城|觉醒|突袭"], "order_by": "Vertical", "index": -1, "threshold": 0.83}
+}

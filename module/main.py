@@ -17,7 +17,9 @@ from alasio.logger import logger
 from module.config._index.config_generated import ConfigGenerated
 from module.config._index.task_entry import TaskEntryGenerated
 from module.device import MaaDevice
+from sw_core.commission import Commission
 from sw_core.contracts import LedgerError, Policy, Stuck, Takeover, UnknownPage
+from sw_core.planning import Plan
 from sw_core.state import Ledger, StateStore
 
 
@@ -33,6 +35,12 @@ class Config(ConfigGenerated):
             p.ClearOnFull,
             p.AllowQualityWarning,
             p.HandleCommonPopups,
+            tuple(p.RefillOrder),
+            p.AllowMailRefill,
+            p.AllowFriendRefill,
+            p.CrystalRefillTier,
+            p.FriendRefillBudget,
+            p.ForegroundReserve,
         )
 
     def wake_if_enabled(self, task):
@@ -55,7 +63,40 @@ class Config(ConfigGenerated):
 
 class Scheduler(TaskEntryGenerated):
     def create_config(self):
-        return Config(self.config_name)
+        cfg = Config(self.config_name)
+        cfg.inspect_farm = self.inspect_farm
+        return cfg
+
+    def inspect_farm(self, mode):
+        def visit():
+            cfg = self.config
+            choice = cfg.Farming
+            spec = self.device.manifest.battle
+            store = self.state
+            batch = store.read().batch
+            selected = batch.target if batch and batch.task == cfg.task else choice.Target
+            target = spec.targets.get(selected)
+            if not target:
+                raise Takeover("MissingFarmTarget")
+            plan = Plan(
+                cfg.task,
+                selected,
+                mode,
+                target.pool,
+                target.loot,
+                choice.BatchSize,
+                choice.Tail,
+                choice.StopAt,
+                choice.Limit,
+                choice.Deadline,
+                choice.SecondsPerRun,
+            )
+            runner = Commission(self.device.farm_port, store, cfg.policy(), spec.catalog, clock=getnow)
+            return runner.visit(plan, getnow())
+
+        due = self.execute(visit)
+        self.config.task_delay(target=due)
+        self.config.task_stop()
 
     def create_device(self):
         return MaaDevice(DeviceConfig.from_config(self.config))

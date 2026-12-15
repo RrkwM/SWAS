@@ -17,6 +17,10 @@ class Diagnostics(a.GroupBase):
     OutputOrder: t.Tuple[LITERAL_Diagnostics_OutputOrder, ...] = ('Clock', 'Interval', 'Name')
 
 
+LITERAL_ResourcePolicy_RefillOrder = t.Literal['Mail', 'Friend', 'Crystal']
+LITERAL_ResourcePolicy_CrystalRefillTier = t.Literal['I', 'II', 'III', 'IV']
+
+
 class ResourcePolicy(a.GroupBase):
     ManaPercent: e.Annotated[int, m.Meta(ge=0, le=100)] = 20
     AllowRefill: bool = False
@@ -26,3 +30,9 @@ class ResourcePolicy(a.GroupBase):
     ClearOnFull: bool = False
     AllowQualityWarning: bool = False
     HandleCommonPopups: bool = False
+    RefillOrder: t.Tuple[LITERAL_ResourcePolicy_RefillOrder, ...] = ('Mail', 'Friend', 'Crystal')
+    AllowMailRefill: bool = True
+    AllowFriendRefill: bool = False
+    FriendRefillBudget: a.T_INT_GE0 = 0
+    CrystalRefillTier: LITERAL_ResourcePolicy_CrystalRefillTier = 'IV'
+    ForegroundReserve: a.T_INT_GE0 = 0

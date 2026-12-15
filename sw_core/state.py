@@ -16,29 +16,60 @@ Count = Annotated[int, msgspec.Meta(ge=0)]
 Token = Annotated[str, msgspec.Meta(min_length=1, max_length=128)]
 
 
-class Batch(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
+class Batch(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
     ticket: Token
     mode: Literal["online", "scout"]
     status: Literal["starting", "running", "settling"]
+    task: str = ""
+    target: str = ""
+    floor: str = ""
+    pool: Literal["normal", "dimension"] = "normal"
+    loot: str = ""
+    size: Count = 0
+    cost: Count = 0
+    started: Count = 0
+    due: Count = 0
+    progress: Count = 0
+    pre_luck: Count | None = None
+    wins: Count | None = None
+    sale_done: bool = False
+    pre_energy: Count | None = None
+    pre_capacity: Count | None = None
+    observed_at: Count = 0
+    min_wins: Count = 0
+    max_wins: Count = 0
 
 
-class Ledger(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
+class Totals(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
+    batches: Count = 0
+    wins: Count = 0
+    energy: Count = 0
+
+
+class Ledger(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
     revision: Count
     batch: Batch | None
     pending: Token | None
     crystal_refill_spent: Count
+    friend_spent: Count = 0
+    bag_lock: Token | None = None
+    day: str = ""
+    totals: dict[str, Totals] = msgspec.field(default_factory=dict)
+    foreground: dict[str, Count] = msgspec.field(default_factory=dict)
+    last_ticket: Token | None = None
+    last_luck: Count | None = None
 
     @property
     def protect_online(self):
         return self.batch is not None and self.batch.mode == "online"
 
     def require_reconciled(self):
-        if self.pending is not None:
+        if self.pending is not None or self.bag_lock is not None:
             raise LedgerError("PendingConfirmation")
 
 
 class Envelope(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
-    version: Literal[1]
+    version: Literal[1, 2]
     profile: str
     data: Ledger
     sha256: str
@@ -68,9 +99,9 @@ class StateStore:
         except (OSError, msgspec.DecodeError, ValueError, TypeError, OverflowError) as exc:
             raise LedgerError("LedgerUnavailable") from exc
 
-    def _pack(self, data: Ledger) -> bytes:
-        digest = hashlib.sha256(msgspec.json.encode([1, self.profile, data])).hexdigest()
-        return msgspec.json.encode(Envelope(1, self.profile, data, digest))
+    def _pack(self, data: Ledger, version=2) -> bytes:
+        digest = hashlib.sha256(msgspec.json.encode([version, self.profile, data])).hexdigest()
+        return msgspec.json.encode(Envelope(version, self.profile, data, digest))
 
     def _read(self) -> Ledger:
         if not self.path.exists():
@@ -80,8 +111,12 @@ class StateStore:
         raw = self.path.read_bytes()
         record = msgspec.json.decode(raw, type=Envelope)
         # Canonical encoding rejects duplicate keys, cross-profile copies and corrupted counters.
-        if record.data.revision < 1 or self._pack(record.data) != raw:
+        if record.data.revision < 1 or self._pack(record.data, record.version) != raw:
             raise LedgerError("InvalidLedger")
+        if record.version == 1:
+            legacy = msgspec.json.decode(raw)["data"]
+            if len(legacy) != 4 or (record.data.batch and len(legacy["batch"]) != 3):
+                raise LedgerError("InvalidLegacyLedger")
         return record.data
 
     def read(self) -> Ledger:

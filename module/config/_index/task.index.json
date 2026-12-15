@@ -20,6 +20,27 @@
     },
     "config": {"task": ["RestartGame"], "group": []}
   },
+  "FarmAmeriaLucky": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "FarmAmeriaLucky"},
+      "Farming": {"file": "farm/farm_model.py", "cls": "LuckyPlan", "task": "FarmAmeriaLucky"}
+    },
+    "config": {"task": ["FarmAmeriaLucky"], "group": []}
+  },
+  "FarmDimension": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "FarmDimension"},
+      "Farming": {"file": "farm/farm_model.py", "cls": "DimensionPlan", "task": "FarmDimension"}
+    },
+    "config": {"task": ["FarmDimension"], "group": []}
+  },
+  "FarmEnergyDump": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "FarmEnergyDump"},
+      "Farming": {"file": "farm/farm_model.py", "cls": "EnergyPlan", "task": "FarmEnergyDump"}
+    },
+    "config": {"task": ["FarmEnergyDump"], "group": []}
+  },
   "General": {
     "group": {
       "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"},

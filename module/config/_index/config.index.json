@@ -1,4 +1,15 @@
 {
+  "farm": {
+    "file": "farm/farm_config.json",
+    "i18n": [
+      "alasio/alasio_i18n.json",
+      "farm/farm_i18n.json"
+    ],
+    "config": {
+      "task": ["FarmAmeriaLucky", "FarmDimension", "FarmEnergyDump"],
+      "group": []
+    }
+  },
   "general": {
     "file": "general/general_config.json",
     "i18n": [

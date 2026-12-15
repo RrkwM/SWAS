@@ -84,6 +84,53 @@
         "name": "自动关闭已核实的公共弹窗",
         "help": "仅处理已识别的公告、通知、礼包与平台取消。默认停止并保留现场。"
       }
+    },
+    "RefillOrder": {
+      "zh-CN": {
+        "name": "补体渠道顺序",
+        "help": "仅在总开关及相应渠道开启时按此顺序尝试。只处理缺体阻塞。",
+        "option_i18n": {
+          "Mail": "邮箱",
+          "Friend": "友情点",
+          "Crystal": "红水晶"
+        }
+      }
+    },
+    "AllowMailRefill": {
+      "zh-CN": {
+        "name": "允许领取体力邮件",
+        "help": "每次核对一封及到账差额。"
+      }
+    },
+    "AllowFriendRefill": {
+      "zh-CN": {
+        "name": "允许友情点补体",
+        "help": "同时受友情点预算限制。"
+      }
+    },
+    "FriendRefillBudget": {
+      "zh-CN": {
+        "name": "友情点累计预算",
+        "help": "跨巡检和重启累计。"
+      }
+    },
+    "CrystalRefillTier": {
+      "zh-CN": {
+        "name": "红水晶补体档位",
+        "help": "只购买所选档位，预算不足即停。",
+        "option_i18n": {
+          "I": "I",
+          "II": "II",
+          "III": "III",
+          "IV": "IV"
+        }
+      }
+    },
+    "ForegroundReserve": {
+      "zh-CN": {
+        "name": "前台额外预留体力",
+        "help": "与未完成前台任务的预留相加，不占次元能量。"
+      }
     }
   }
 }

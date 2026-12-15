@@ -1,0 +1,20 @@
+FarmAmeriaLucky:
+  groups:
+    Scheduler: SchedulerU00
+    Farming: LuckyPlan
+  displays:
+    - [{info: LuckyPlan}, Scheduler, Farming]
+
+FarmDimension:
+  groups:
+    Scheduler: SchedulerU00
+    Farming: DimensionPlan
+  displays:
+    - [{info: DimensionPlan}, Scheduler, Farming]
+
+FarmEnergyDump:
+  groups:
+    Scheduler: SchedulerU00
+    Farming: EnergyPlan
+  displays:
+    - [{info: EnergyPlan}, Scheduler, Farming]

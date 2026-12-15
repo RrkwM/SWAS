@@ -1,0 +1,129 @@
+{
+  "LuckyPlan": {
+    "_info": {
+      "zh-CN": {
+        "name": "幸运优先",
+        "help": "仅在明确读到幸运余量时开批。"
+      }
+    },
+    "Target": {
+      "zh-CN": {
+        "name": "目标副本",
+        "help": "未选择时禁止开战。仅进入能够核实的最高已完成层。",
+        "option_i18n": {
+          "Unset": "未选择",
+          "Giant": "巨人地下城",
+          "Dragon": "龙之地下城",
+          "Necropolis": "死亡地下城",
+          "Spirit": "精灵地下城",
+          "Steel": "钢铁地下城",
+          "Judgment": "审判地下城"
+        }
+      }
+    },
+    "BatchSize": {
+      "zh-CN": {
+        "name": "每批场次",
+        "help": "更改开关后重新核对单价和数量。",
+        "option_i18n": {"10": "10", "30": "30"}
+      }
+    },
+    "Tail": {
+      "zh-CN": {
+        "name": "幸运尾数",
+        "help": "最后一点仍覆盖整场。",
+        "option_i18n": {
+          "until_zero": "打完尾数至零",
+          "strict_full_round": "仅完整覆盖一批"
+        }
+      }
+    },
+    "StopAt": {
+      "zh-CN": {
+        "name": "截止条件",
+        "help": "到达限额后不再开启新批次。",
+        "option_i18n": {
+          "empty": "资源不足",
+          "rounds": "当日累计批次",
+          "energy": "当日累计消耗能量",
+          "budget": "补体红水晶预算"
+        }
+      }
+    },
+    "Limit": {
+      "zh-CN": {
+        "name": "累计上限",
+        "help": "按当日整批数或当日累计体力计。红水晶预算在通用设置中单独设置。"
+      }
+    },
+    "Deadline": {
+      "zh-CN": {
+        "name": "最晚开批时间",
+        "help": "当地时间 HH:MM，留空不限。截止后只核对已启动的批次。"
+      }
+    },
+    "SecondsPerRun": {
+      "zh-CN": {
+        "name": "初始单场估时（秒）",
+        "help": "巡检时按实测进度重新估计。"
+      }
+    }
+  },
+  "DimensionPlan": {
+    "_info": {
+      "zh-CN": {
+        "name": "次元连战",
+        "help": "独立能量池，二觉满进度时停止。当前列出的次元目标归属卡勒赞，区域识别待校准。"
+      }
+    },
+    "Target": {
+      "zh-CN": {
+        "name": "目标副本",
+        "help": "未选择时禁止开战。仅进入能够核实的最高已完成层。",
+        "option_i18n": {
+          "Unset": "未选择",
+          "Dimension": "次元地下城",
+          "Awakening": "二次觉醒",
+          "DimensionRaid": "次元突袭"
+        }
+      }
+    },
+    "Tail": {
+      "zh-CN": {
+        "name": "幸运尾数",
+        "help": "最后一点仍覆盖整场。",
+        "option_i18n": {
+          "until_zero": "打完尾数至零"
+        }
+      }
+    },
+    "StopAt": {
+      "zh-CN": {
+        "name": "截止条件",
+        "help": "到达限额后不再开启新批次。",
+        "option_i18n": {
+          "empty": "资源不足",
+          "rounds": "当日累计批次",
+          "energy": "当日累计消耗能量"
+        }
+      }
+    }
+  },
+  "EnergyPlan": {
+    "_info": {
+      "zh-CN": {
+        "name": "常规清体",
+        "help": "选择副本和截止条件。"
+      }
+    },
+    "Tail": {
+      "zh-CN": {
+        "name": "幸运尾数",
+        "help": "最后一点仍覆盖整场。",
+        "option_i18n": {
+          "until_zero": "打完尾数至零"
+        }
+      }
+    }
+  }
+}

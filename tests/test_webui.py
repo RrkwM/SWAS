@@ -102,7 +102,7 @@ def test_webui(tmp_path):
             page.get_by_role("checkbox").first.click()
             page.get_by_role("textbox").first.fill("27")
             page.get_by_role("textbox").first.press("Tab")
-            page.get_by_role("button", name="编辑").click()
+            page.get_by_role("button", name="编辑").first.click()
             source = page.get_by_role("button", name="拖动排序 任务名")
             target = page.get_by_role("button", name="拖动排序 时间")
             source.hover()
@@ -115,14 +115,18 @@ def test_webui(tmp_path):
             page.wait_for_timeout(450)
             page.get_by_role("button", name="保存", exact=True).click()
             expect(page.get_by_role("dialog")).to_be_hidden()
-            expect(page.locator("main [data-slot=badge]:visible")).to_have_text(["任务名", "时间", "间隔"])
+            expect(page.locator("main [data-slot=badge]:visible")).to_have_text(
+                ["任务名", "时间", "间隔", "邮箱", "友情点", "红水晶"]
+            )
             page.close()
 
         with serve(root, tmp_path) as url:
             page = login(browser, root, url)
             expect(page.get_by_role("checkbox").first).to_be_checked()
             expect(page.get_by_role("textbox").first).to_have_value("27")
-            expect(page.locator("main [data-slot=badge]:visible")).to_have_text(["任务名", "时间", "间隔"])
+            expect(page.locator("main [data-slot=badge]:visible")).to_have_text(
+                ["任务名", "时间", "间隔", "邮箱", "友情点", "红水晶"]
+            )
             page.get_by_role("button", name="调度验证").click()
             disabled = page.get_by_role("button", name="已关闭")
             expect(disabled).to_have_count(2)

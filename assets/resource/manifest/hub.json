@@ -1,0 +1,24 @@
+{
+  "pages": {"home": "Island", "map": "World", "portal": "Gate", "routes": "Destinations"},
+  "interference": {
+    "common": {"guard": "BlockStacked", "barrier": "BlockOverlay", "actions": {"DismissOffer": "dismiss", "DismissNotice": "dismiss", "DismissWeb": "dismiss", "CancelPlatform": "dismiss", "LateOffer": "local_recovery"}}
+  },
+  "public_entries": {
+    "Inspect": {"role": "observe"},
+    "Locate": {"role": "position"},
+    "OpenWorld": {"role": "edge", "source": "home", "target": "map"},
+    "BackToIsland": {"role": "edge", "source": "map", "target": "home"},
+    "SelectGate": {"role": "edge", "source": "home", "target": "portal"},
+    "ShowDestinations": {"role": "edge", "source": "portal", "target": "routes"},
+    "CloseDestinations": {"role": "edge", "source": "routes", "target": "home"}
+  },
+  "primary_inputs": {
+    "Begin": "startup",
+    "OpenWorldChecked": "navigation",
+    "BackToIslandChecked": "navigation",
+    "SelectGateChecked": "navigation",
+    "ShowDestinationsChecked": "navigation",
+    "CloseDestinationsChecked": "navigation"
+  },
+  "center_bands": ["Title", "Loading", "NoticeTitle", "PlatformTitle", "WebTitle", "Pending", "BlockInfo", "OfferUpdate", "OfferSelection"]
+}

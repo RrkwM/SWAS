@@ -1,5 +1,7 @@
 """Alasio owns RGB caches. Maa owns the BGR controller and every native task."""
 
+from functools import cached_property
+
 from alasio.device.base import DeviceBase
 from alasio.device.config import DeviceConfig
 
@@ -38,6 +40,9 @@ class MaaDevice(DeviceBase):
         super().on_idle()
 
     def on_task_switch(self):
+        reset = getattr(self.__dict__.get("farm_port"), "reset_visit", None)
+        if reset:
+            reset()
         self.on_idle()
         self.screenshot_deque.clear()
 
@@ -51,6 +56,12 @@ class MaaDevice(DeviceBase):
         if not self.runtime:
             raise Takeover("Disconnected")
         return self.runtime.manifest
+
+    @cached_property
+    def farm_port(self):
+        from sw_core.battle import MaaBattlePort
+
+        return MaaBattlePort(self)
 
     def screenshot(self):
         if not self.runtime:

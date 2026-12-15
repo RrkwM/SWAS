@@ -5,6 +5,15 @@
   "RestartGame": {
     "zh-CN": "游戏重启占位（无操作）"
   },
+  "FarmAmeriaLucky": {
+    "zh-CN": "幸运优先"
+  },
+  "FarmDimension": {
+    "zh-CN": "次元连战"
+  },
+  "FarmEnergyDump": {
+    "zh-CN": "常规清体"
+  },
   "ProbeAlpha": {
     "zh-CN": "离线任务甲"
   },

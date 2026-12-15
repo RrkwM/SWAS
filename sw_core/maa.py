@@ -4,7 +4,9 @@ from pathlib import Path
 
 import numpy as np
 from maa.controller import Controller, CustomController
+from maa.custom_recognition import CustomRecognition
 from maa.define import LoggingLevelEnum
+from maa.pipeline import JOCR, JOr
 from maa.resource import Resource
 from maa.tasker import Tasker
 
@@ -77,6 +79,68 @@ class FrameBridge(CustomController):
     touch_down = touch_move = touch_up = unsupported
 
 
+class ObservationGuard(CustomRecognition):
+    """Last member of an input's And recognition. Re-read the very frame being acted on."""
+
+    check = None
+    verified = False
+
+    def analyze(self, context, argv):
+        check, self.check = self.check, None
+        try:
+            if check and check(Recognition(argv.image, context.run_recognition_direct)):
+                self.verified = True
+                return [0, 0, 1, 1]
+        except Exception:
+            pass
+        return None
+
+
+class Recognition:
+    """Execute named recognizers or constrained OCR against one immutable BGR capture."""
+
+    def __init__(self, image, recognize):
+        self.image = image
+        self.recognize = recognize
+        self.width = image.shape[1]
+
+    def match(self, names):
+        hit = self.recognize("Or", JOr(any_of=list(names)), self.image)
+        if hit and hit.hit:
+            result = hit.raw_detail[-1]
+            return result["name"], result["box"]
+        return None, None
+
+    def boxes(self, name):
+        hit = self.recognize("Or", JOr(any_of=[name]), self.image)
+        if not hit or not hit.hit:
+            return []
+        items = hit.raw_detail[0]["detail"]["filtered"]
+        return [item["box"] for item in items]
+
+    def text(self, field, box):
+        x, y, w, h = field.roi
+        x += box[0] if box else (self.width if field.origin == "right" else self.width // 2)
+        y += box[1] if box else 0
+        if x < 0 or y < 0 or x + w > self.width or y + h > self.image.shape[0]:
+            raise Takeover("OutsideCapture")
+        params = JOCR(roi=[x, y, w, h], only_rec=field.only_rec, threshold=field.threshold)
+        result = self.recognize("OCR", params, self.image)
+        if result and result.hit:
+            vertical = field.axis == "vertical"
+            tokens = sorted(result.filtered_results, key=lambda it: it.box[int(vertical)])
+            if field.only_rec and len(tokens) != 1:
+                return None
+            if len(tokens) != len(result.all_results):
+                return None
+            if vertical:
+                if len(tokens) < 2:
+                    return None
+                return field.parse("|".join(it.text for it in tokens))
+            return field.parse(" ".join(it.text for it in tokens))
+        return None
+
+
 class Runtime:
     def __init__(self, driver, receive, invalidate, bundle=None):
         Tasker.set_stdout_level(LoggingLevelEnum.Off)
@@ -85,6 +149,9 @@ class Runtime:
         Tasker.set_save_on_error(False)
         Tasker.set_debug_mode(False)
         self.resource = Resource()
+        self.guard = ObservationGuard()
+        if not self.resource.register_custom_recognition("VerifyObservation", self.guard):
+            raise Takeover("MissingGuard")
         directory = Path(bundle or BUNDLE)
         if not self.resource.post_bundle(directory).wait().succeeded:
             raise Takeover("InvalidResource")
@@ -101,7 +168,7 @@ class Runtime:
                 links[name] = [step["name"] for step in details["next"]]
                 if action == "StopTask":
                     # Maa v6 expands an omitted max_hit to UINT32_MAX.
-                    if not details["enabled"] or details["max_hit"] != 2**32 - 1:
+                    if not details["enabled"] or details["max_hit"] != 2**32 - 1 or details["inverse"]:
                         raise ValueError("Stop guard unavailable")
                     stops.add(name)
                 if action in INPUTS:
@@ -110,6 +177,32 @@ class Runtime:
                     raise ValueError("Unreviewed action")
             self.manifest = Manifest.load(directory, nodes, inputs)
             self.manifest.validate_flow(links, stops)
+            spec = self.manifest.battle
+            rules = spec.region_rules()
+            if rules and not self.resource.override_pipeline(rules):
+                raise ValueError("Invalid regional OCR")
+            for cmd in spec.commands.values():
+                act = self.resource.get_node_data(links[cmd.entry][-1])
+                reco = act["recognition"]
+                args = reco["param"]
+                if (
+                    reco["type"] != "And"
+                    or args["box_index"] != 0
+                    or args["all_of"] != [cmd.control, spec.scenes[cmd.source], spec.guard]
+                    or act["max_hit"] != 1
+                    or act["repeat"] != 1
+                    or act["inverse"]
+                ):
+                    raise ValueError("Unsafe task action")
+            guard = self.resource.get_node_data(spec.guard)
+            gate = guard["recognition"]
+            if (
+                gate["type"] != "Custom"
+                or gate["param"]["custom_recognition"] != "VerifyObservation"
+                or guard["inverse"]
+                or not guard["enabled"]
+            ):
+                raise ValueError("Missing fresh observation")
         except (OSError, ValueError, TypeError, KeyError) as exc:
             raise Takeover("InvalidManifest") from exc
         self.bridge = FrameBridge(driver, receive, invalidate)
@@ -131,15 +224,58 @@ class Runtime:
             self.bridge.invalidate()
             raise CaptureError("NoFreshFrame")
 
-    def run(self, entry: str, expected: set[str], *, handle_common_popups: bool = False) -> Evidence:
+    def observation(self):
+        self.capture()
+
+        def recognize(kind, params, image):
+            job = self.tasker.post_recognition(kind, params, image).wait()
+            task = job.get()
+            if not task or not task.nodes:
+                raise Takeover("ReadFailed")
+            return task.nodes[0].recognition
+
+        return Recognition(self.bridge.cached_image, recognize)
+
+    def checked(self, transition, check, *, restrict=None):
+        self.guard.verified = False
+        self.guard.check = check
+        try:
+            proof = self.run(
+                transition.entry,
+                {self.manifest.battle.scenes[t] for t in transition.targets},
+                restrict=restrict,
+            )
+            if not self.guard.verified:
+                raise Takeover("NoInputProof")
+            return proof
+        finally:
+            self.guard.check = None
+
+    def run(
+        self, entry: str, expected: set[str], *, handle_common_popups: bool = False, restrict=None
+    ) -> Evidence:
         # Internal actions cannot be submitted directly, bypassing preconditions.
         if entry not in self.manifest.public_entries or not expected:
             raise Takeover("InvalidEntry")
+        if self.manifest.public_entries[entry].role == "task" and not self.guard.check:
+            raise Takeover("MissingInputPermit")
         self.bridge.failed = False
         start = self.bridge.frames
         if self.bridge.input_failed:
             raise Takeover("InputUnconfirmed")
         overrides = self.manifest.overrides(handle_common_popups)
+        if restrict is not None:
+            transitions = self.manifest.battle.commands.values()
+            step = next((cmd for cmd in transitions if cmd.entry == entry), None)
+            if (
+                not step
+                or not self.guard.check
+                or len(restrict) != 4
+                or min(restrict) < 0
+                or not all(restrict[2:])
+            ):
+                raise Takeover("UnverifiedAnchor")
+            overrides[step.control] = {"roi": list(restrict)}
         job = self.tasker.post_task(entry, overrides).wait()
         if self.bridge.input_failed:
             self.bridge.invalidate()

@@ -48,7 +48,7 @@ def test_corruption_quarantine(tmp_path):
     other.save(Ledger(0, None, None, 0))
     for bad in [
         raw[:40],
-        raw.replace(b'"version":1', b'"version":2'),
+        raw.replace(b'"version":2', b'"version":3'),
         raw.replace(b'"tx"', b"null"),
         raw.replace(b":22", b":0"),
         other.path.read_bytes(),
@@ -66,3 +66,17 @@ def test_corruption_quarantine(tmp_path):
     with pytest.raises(LedgerError, match="MissingLedger"):
         store.read()
     assert backup.exists()
+
+
+def test_migrate_v1_only_after_verifying_integrity(tmp_path):
+    store = StateStore(tmp_path, "legacy")
+    store.path.parent.mkdir()
+    original = Ledger(2, Batch("early", "online", "running"), "uncertain", 77)
+    raw = store._pack(original, version=1)
+    store.path.write_bytes(raw)
+    assert store.read() == original and store.path.read_bytes() == raw
+    saved = store.save(original)
+    assert json.loads(store.path.read_bytes())["version"] == 2
+    assert saved.crystal_refill_spent == 77 and saved.batch == original.batch
+    with pytest.raises(LedgerError, match="PendingConfirmation"):
+        saved.require_reconciled()

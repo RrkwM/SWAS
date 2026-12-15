@@ -30,7 +30,7 @@ Scheduler:
   # Task order of the scheduler, a task runs before the tasks after it
   # The DSL of alasio.base.filter: 'A > B > C', a line starting with '>'
   # continues the order of the line above it
-  scheduler_priority: RestartDevice > RestartGame > ProbeAlpha > ProbeBeta
+  scheduler_priority: RestartDevice > RestartGame > FarmAmeriaLucky > FarmDimension > FarmEnergyDump > ProbeAlpha > ProbeBeta
 # Where the mod comes from and how its dependencies are installed
 Update:
   # Update source of the mod, the mirrors of its update server

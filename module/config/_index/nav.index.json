@@ -39,5 +39,30 @@
         "zh-CN": "离线任务乙"
       }
     }
+  },
+  "farm": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "后台连战"
+      }
+    },
+    "card-FarmAmeriaLucky-LuckyPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "幸运优先"
+      }
+    },
+    "card-FarmDimension-DimensionPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "次元连战"
+      }
+    },
+    "card-FarmEnergyDump-EnergyPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "常规清体"
+      }
+    }
   }
 }

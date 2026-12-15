@@ -25,3 +25,18 @@ ResourcePolicy:
     ClearOnFull: false
     AllowQualityWarning: false
     HandleCommonPopups: false
+    RefillOrder:
+      dt: filter-order
+      value: Mail > Friend > Crystal
+      option: [Mail, Friend, Crystal]
+    AllowMailRefill: true
+    AllowFriendRefill: false
+    FriendRefillBudget:
+      value: 0
+      ge: 0
+    CrystalRefillTier:
+      value: IV
+      option: [I, II, III, IV]
+    ForegroundReserve:
+      value: 0
+      ge: 0

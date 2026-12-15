@@ -33,6 +33,18 @@ class TaskEntryGenerated(AlasioScheduler):
     ========== normal tasks ==========
     """
 
+    def FarmAmeriaLucky(self):
+        from module.tasks.farm import FarmTasks
+        FarmTasks(config=self.config, device=self.device).lucky()
+
+    def FarmDimension(self):
+        from module.tasks.farm import FarmTasks
+        FarmTasks(config=self.config, device=self.device).dimension()
+
+    def FarmEnergyDump(self):
+        from module.tasks.farm import FarmTasks
+        FarmTasks(config=self.config, device=self.device).ordinary()
+
     def ProbeAlpha(self):
         from module.tasks.probe import Probes
         Probes(config=self.config, device=self.device).alpha()

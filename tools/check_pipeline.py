@@ -54,14 +54,23 @@ def normalize(node):
     return data
 
 
-def check_roi(name, node, bands):
+def check_roi(name, node, bands, lists):
     if "roi_offset" in node:
         raise ValueError(f"{name}: unreviewed ROI offset")
     roi = node.get("roi")
     if not isinstance(roi, list) or len(roi) != 4 or not all(type(x) is int for x in roi):
         raise ValueError(f"{name}: explicit ROI required")
     x, y, width, height = roi
-    if name in bands:
+    if name in lists:
+        if not (
+            0 < x
+            and 0 < width <= 640
+            and x + width <= 1280
+            and 360 <= height <= 510
+            and 0 < y <= 720 - height
+        ):
+            raise ValueError(f"{name}: invalid vertical panel")
+    elif name in bands:
         # Maa extends zero width to the screen edge. Only shallow horizontal bands
         # are allowed to do this and only for declared centered UI.
         if x != 0 or width != 0 or not 0 < height <= 180 or not 0 <= y <= 720 - height:
@@ -70,7 +79,7 @@ def check_roi(name, node, bands):
         raise ValueError(f"{name}: unbounded ROI")
 
 
-def check_recognition(name, nodes, seen):
+def check_recognition(name, nodes, seen, guard=None):
     if name not in nodes or name in seen:
         raise ValueError(f"{name}: invalid recognition reference")
     node = nodes[name]
@@ -84,6 +93,8 @@ def check_recognition(name, nodes, seen):
     if not refs or not all(isinstance(ref, str) for ref in refs):
         raise ValueError(f"{name}: unguarded recognition")
     for ref in refs:
+        if ref == guard and len(refs) >= 3 and refs[-1] == guard and kind == "And" and not seen:
+            continue
         check_recognition(ref, nodes, seen | {name})
 
 
@@ -107,7 +118,10 @@ def check_node(name, node, nodes, spec, domains):
         raise ValueError(f"{name}: unbounded timeout")
     kind = node.get("recognition", "DirectHit")
     if kind in LEAVES:
-        check_roi(name, node, spec.center_bands)
+        check_roi(name, node, spec.center_bands, spec.vertical_lists)
+    elif kind == "Custom" and name == spec.battle.guard:
+        if node != {"recognition": "Custom", "custom_recognition": "VerifyObservation"}:
+            raise ValueError("Invalid observation guard")
     elif kind not in {"DirectHit", "And", "Or"}:
         raise ValueError(f"{name}: unreviewed recognition")
     action = node.get("action", "DoNothing")
@@ -118,13 +132,18 @@ def check_node(name, node, nodes, spec, domains):
     if action in INPUTS:
         if node.get("max_hit") != 1 or not node.get("next") or set(node) & {"target", "target_offset"}:
             raise ValueError(f"{name}: input lacks guard or destination")
-        if action == "Swipe" and (
-            "end" not in node
-            or node.get("begin", True) is not True
-            or set(node) & {"begin_offset", "end_offset"}
-        ):
-            raise ValueError(f"{name}: swipe must start from a match and have a destination")
-        check_recognition(name, nodes, set())
+        if action == "Swipe":
+            begin = node.get("begin_offset", [0] * 4)
+            end = node.get("end_offset")
+            if node.get("begin", True) is not True or node.get("end") is not True or not end:
+                raise ValueError(f"{name}: swipe requires a relative endpoint")
+            for offset in (begin, end):
+                if len(offset) != 4 or not all(type(n) is int for n in offset) or offset[2:] != [0, 0]:
+                    raise ValueError("Invalid swipe offset")
+            dx, dy = end[0] - begin[0], end[1] - begin[1]
+            if max(map(abs, begin)) > 200 or bool(dx) == bool(dy) or max(abs(dx), abs(dy)) > 520:
+                raise ValueError("Unsafe swipe displacement")
+        check_recognition(name, nodes, set(), spec.battle.guard)
     actions = {k: role for group in spec.interference.values() for k, role in group.actions.items()}
     for step in node.get("next", []):
         if not isinstance(step, str) or (target := step.removeprefix(JUMP)) not in nodes:
@@ -165,6 +184,13 @@ def check_route(name, entry, spec, nodes):
 
 
 def check_manifest(spec, nodes, domains):
+    farm_domains = {domains[c.entry] for c in spec.battle.commands.values()}
+    ocr = {k for k, v in nodes.items() if v.get("recognition") == "OCR" and domains[k] in farm_domains}
+    if ocr != spec.battle.ocr.keys():
+        raise ValueError("Missing OCR calibration status")
+    for name in spec.vertical_lists:
+        if nodes[name].get("recognition") not in LEAVES:
+            raise ValueError("Invalid list recognition")
     for terminal in spec.pages.values():
         if nodes[terminal].get("next") or nodes[terminal].get("action", "DoNothing") != "DoNothing":
             raise ValueError("Page terminal must be passive")
@@ -180,6 +206,20 @@ def check_manifest(spec, nodes, domains):
     links = {key: [dest.removeprefix(JUMP) for dest in node.get("next", [])] for key, node in nodes.items()}
     stops = {key for key, node in nodes.items() if node.get("action") == "StopTask"}
     spec.validate_flow(links, stops)
+    for guard in spec.battle.local_stops:
+        check_recognition(guard, nodes, set())
+    for scene in spec.battle.scenes.values():
+        if links[scene] or nodes[scene].get("action", "DoNothing") != "DoNothing":
+            raise ValueError("Nonpassive screen")
+        check_recognition(scene, nodes, set())
+    for transition in spec.battle.commands.values():
+        action = nodes[links[transition.entry][-1]]
+        if (
+            action.get("all_of")
+            != [transition.control, spec.battle.scenes[transition.source], spec.battle.guard]
+            or action.get("box_index", 0) != 0
+        ):
+            raise ValueError("Missing action evidence")
     for name, entry in spec.public_entries.items():
         if entry.role == "edge":
             check_route(name, entry, spec, nodes)

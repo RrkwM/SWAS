@@ -78,7 +78,7 @@ def check_working_tree():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--replay-root", type=Path, help="Opt into the reviewed P1 cohort only")
+    parser.add_argument("--replay-root", type=Path, help="Opt into the reviewed P1 and P2 cohorts only")
     args = parser.parse_args()
     path = run("git", "rev-parse", "--git-path", "index", capture=True).decode().strip()
     index = ROOT / path
@@ -92,12 +92,13 @@ def main():
         run(sys.executable, "-m", "pytest", "-q", "--tb=short", "tests")
         if args.replay_root:
             run(sys.executable, "-m", "tests.replay", str(args.replay_root.resolve()))
+            run(sys.executable, "-m", "tests.farm_replay", str(args.replay_root.resolve()))
         check_working_tree()
     finally:
         if fingerprint(index) != initial:
             raise SystemExit("Git index changed during verification. Inspect separately.")
     print(
-        "Phase 1 offline verification passed. Git index unchanged. Private replay:",
+        "Phase 2 offline verification passed. Git index unchanged. Private replay:",
         "passed" if args.replay_root else "not requested",
     )
 

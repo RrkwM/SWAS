@@ -87,7 +87,15 @@ def test_self_mod_contract():
     assert "run" not in Scheduler.__dict__
     tasks = list(loader.self_mod.iter_task_scheduler_group())
     names = {name for name, _ in tasks}
-    assert names == {"ProbeAlpha", "ProbeBeta", "RestartDevice", "RestartGame"}
+    assert names == {
+        "ProbeAlpha",
+        "ProbeBeta",
+        "RestartDevice",
+        "RestartGame",
+        "FarmAmeriaLucky",
+        "FarmDimension",
+        "FarmEnergyDump",
+    }
     assert all(callable(getattr(Scheduler, name)) for name in names | {"StopGame", "StopDevice", "GotoMain"})
     for path in CONFIG.rglob("*.json"):
         json.loads(path.read_text(encoding="utf8"))
@@ -102,6 +110,7 @@ def assert_phase_scope(root):
             key = path.relative_to(root / "assets")
             assert (
                 key.as_posix() in {"resource/default_pipeline.json", "resource/manifest.json"}
+                or (key.is_relative_to("resource/manifest") and key.suffix == ".json")
                 or (key.is_relative_to("resource/pipeline") and key.suffix == ".json")
                 or (key.is_relative_to("resource/image") and key.suffix == ".png")
             ), "assets"

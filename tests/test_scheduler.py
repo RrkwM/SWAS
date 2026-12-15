@@ -278,3 +278,65 @@ def test_profile_rename_copy_and_reuse(scheduler):
     scan.config_add(before, scheduler.config.mod)
     assert Scheduler(before).state.read() == Ledger(1, None, None, 0)
     assert Scheduler(renamed).state.read() == receipt
+
+
+@pytest.mark.parametrize(
+    "task,choice,pool",
+    [
+        ("FarmAmeriaLucky", "Giant", "normal"),
+        ("FarmDimension", "Dimension", "dimension"),
+        ("FarmEnergyDump", "Steel", "normal"),
+    ],
+)
+def test_commission_scheduler_yields_to_front(scheduler, task, choice, pool):
+    from sw_core.contracts import Screen
+
+    cfg = scheduler.config
+    assert not cfg.is_task_enabled(task)
+    cfg.cross_set(task, "Scheduler", "Enable", True)
+    cfg.cross_set(task, "Farming", "Target", choice)
+    cfg.cross_set("General", "ResourcePolicy", "ForegroundReserve", 30)
+    cfg.cross_set("General", "ResourcePolicy", "RefillOrder", ["Crystal", "Mail", "Friend"])
+    dev = device_for()
+    scheduler.__dict__["device"] = dev
+
+    class Port:
+        def read(self):
+            return Screen(
+                "ready",
+                dict(
+                    target=choice,
+                    pool=pool,
+                    highest=True,
+                    cleared=True,
+                    energy=150,
+                    capacity=120,
+                    luck=1,
+                    price=9,
+                    size=10,
+                    checked=False,
+                    floor="top",
+                ),
+            )
+
+        def act(self, command, source, **params):
+            if command == "start":
+                return Screen(
+                    "running",
+                    dict(
+                        target=choice, pool=pool, floor="top", size=10, done=1, energy=141, luck=1, progress=1
+                    ),
+                )
+            assert command == "minimize"
+            return Screen("idle", {})
+
+    dev.farm_port = Port()
+    before = getnow()
+    assert scheduler._task_loop() is True
+    assert cfg.task == task
+    assert cfg.policy().refill_order == ("Crystal", "Mail", "Friend") and cfg.policy().reserve == 30
+    assert before + timedelta(minutes=10) <= cfg.Scheduler.NextRun <= getnow() + timedelta(minutes=10)
+    ticket = scheduler.state.read().batch
+    assert ticket.task == task and ticket.status == "running" and ticket.pre_energy == 150 and ticket.ticket
+    assert scheduler._task_loop() is True and cfg.task == "ProbeAlpha"
+    assert scheduler.state.read().batch == ticket
