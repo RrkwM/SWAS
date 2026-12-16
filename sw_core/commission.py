@@ -144,7 +144,7 @@ class Commission:
         batch = ledger.batch
         if batch is not None:
             # Never navigate on behalf of a second exclusive task.
-            if batch.mode == "scout" or (batch.task and batch.task != plan.task):
+            if batch.mode in ("scout", "special") or (batch.task and batch.task != plan.task):
                 return _timestamp(batch.due, now) if batch.due > stamp else now + RECHECK
             # A crash between intent and positive acknowledgement cannot authorize a retry.
             if (

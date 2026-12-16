@@ -202,6 +202,8 @@ class Workflow(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
     commands: dict[str, Transition]
     ocr: dict[str, Calibration]
     catalog: dict
+    control_bindings: dict[str, str] = msgspec.field(default_factory=dict)
+    read_only_signals: list[str] = msgspec.field(default_factory=list)
     waits: dict[str, Wait] = msgspec.field(default_factory=dict)
     surfaces: dict[str, Surface] = msgspec.field(default_factory=dict)
 
@@ -209,6 +211,23 @@ class Workflow(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
         if not self.scenes or not self.commands or self.ocr.keys() - nodes:
             raise ValueError("Missing activity bindings")
         refs = {*self.scenes.values(), *self.signals.values()}
+        if (
+            len(set(self.read_only_signals)) != len(self.read_only_signals)
+            or set(self.read_only_signals) - self.signals.keys()
+        ):
+            raise ValueError("Invalid read-only signal")
+        for action, signal in self.control_bindings.items():
+            if action not in self.commands or self.commands[action].control != self.signals.get(signal):
+                raise ValueError("Mismatched control binding")
+        centers = self.catalog.get("control_centers", {})
+        if not isinstance(centers, dict) or centers.keys() - self.signals.keys():
+            raise ValueError("Unknown relative control")
+        for bounds in centers.values():
+            if not isinstance(bounds, list) or len(bounds) != 3 or any(type(n) is not int for n in bounds):
+                raise ValueError("Invalid control center")
+            dx, y, radius = bounds
+            if not (0 < radius < 80 and abs(dx) + radius < 640 and radius <= y < 720 - radius):
+                raise ValueError("Invalid control radius")
         for area in self.surfaces.values():
             area.validate()
         for field in self.reads.values():
@@ -567,6 +586,19 @@ class Manifest(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
             if not owner or owner in assigned or any(domains[k] != owner for k in local):
                 raise ValueError("Task domain mismatch")
             assigned.add(owner)
+            # Safety labels may prove a scene, but can never supply an input box.
+            # A composite control or a confirmation tail cannot bypass this distinction.
+            protected = {workflow.signals[k] for k in workflow.read_only_signals}
+            controls = {c.control for c in workflow.commands.values()}
+            controls.update(c.control for c in tails)
+            checked = set()
+            while protected and controls:
+                key = controls.pop()
+                if key in protected:
+                    raise ValueError("Read-only signal used as control")
+                if key not in checked:
+                    checked.add(key)
+                    controls.update(references(key))
             # Local StopTask nodes may recognize a competing task to refuse an input.
             # They must never serve as a positive source, control, field or nested matcher.
             evidence = set(workflow.scenes.values())

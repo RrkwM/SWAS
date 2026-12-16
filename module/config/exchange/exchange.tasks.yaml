@@ -1,0 +1,20 @@
+WeeklyCraft:
+  groups:
+    Scheduler: SchedulerU00
+    Craft: WeeklyCraftPlan
+  displays:
+    - [{info: WeeklyCraftPlan}, Scheduler, Craft]
+
+ExchangeShopWeekly:
+  groups:
+    Scheduler: SchedulerU00
+    Weekly: WeeklyExchangePlan
+  displays:
+    - [{info: WeeklyExchangePlan}, Scheduler, Weekly]
+
+ExchangeShopMonthly:
+  groups:
+    Scheduler: SchedulerU00
+    Monthly: MonthlyExchangePlan
+  displays:
+    - [{info: MonthlyExchangePlan}, Scheduler, Monthly]

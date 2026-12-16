@@ -1,0 +1,33 @@
+{
+  "activities": {
+    "special": {
+      "catalog": {
+        "task": "FarmSpecialMonster",
+        "mode": "special",
+        "required_ocr": ["guide", "closed", "row", "pick"],
+        "max_pages": 10,
+        "review_minutes": 30,
+        "area": [290, 309, 320, 99],
+        "close": [516, 65, 83, 75],
+        "detail_x": [465, 32, 82, 69],
+        "arrow": [-168, 193, 55, 484],
+        "calibration": {"launch": {"calibrated": false}, "receipt": {"calibrated": false}, "settlement": {"calibrated": false}},
+        "closed": [-25, 361, 453, 117],
+        "targets": {"Hero": {"calibrated": false}, "Event": {"calibrated": false}, "Secret": {"calibrated": true}}
+      },
+      "scenes": {"panel": "Sp4Panel", "list": "Sp4List", "empty": "Sp4Empty"},
+      "signals": {"area": "Sp4Area", "close": "Sp4Close", "detail_x": "Sp4DetailX", "arrow": "Sp4Arrow", "row": "Sp4Row", "guide": "Sp4Guide", "pick": "Sp4Pick", "closed": "Sp4Closed"},
+      "commands": {
+        "browse": {"entry": "Sp4Browse", "source": "panel", "control": "Sp4Area", "targets": ["list"]},
+        "more": {"entry": "Sp4More", "source": "list", "control": "Sp4Row", "targets": ["list"]},
+        "pick": {"entry": "Sp4Select", "source": "list", "control": "Sp4Pick", "targets": ["empty", "list"]},
+        "back": {"entry": "Sp4Back", "source": "list", "control": "Sp4DetailX", "targets": ["panel"]}
+      },
+      "local_stops": ["Sp4Unsafe"]
+    }
+  },
+  "public_entries": {"Sp4Browse": {"role": "task"}, "Sp4More": {"role": "task"}, "Sp4Select": {"role": "task"}, "Sp4Back": {"role": "task"}},
+  "primary_inputs": {"Sp4BrowseDo": "task", "Sp4MoreDo": "task", "Sp4SelectDo": "task", "Sp4BackDo": "task"},
+  "center_bands": ["Sp4Paid", "Sp4Close", "Sp4DetailX", "Sp4Title", "Sp4Area", "Sp4Header", "Sp4EmptyPanel", "Sp4Guide", "Sp4Closed"],
+  "vertical_lists": ["Sp4Arrow", "Sp4Row", "Sp4Pick"]
+}

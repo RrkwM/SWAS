@@ -1,0 +1,190 @@
+{
+  "card-MagicShopIsland-MagicPlan": {
+    "_info": {"group": "MagicPlan", "arg": "_info", "card": "card-MagicShopIsland-MagicPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "MagicShopIsland",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "MagicShopIsland",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Magic": {
+      "QuoteOnly": {
+        "task": "MagicShopIsland",
+        "group": "Magic",
+        "arg": "QuoteOnly",
+        "cls": "MagicPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "checkbox",
+        "value": true
+      },
+      "ManaBudget": {
+        "task": "MagicShopIsland",
+        "group": "Magic",
+        "arg": "ManaBudget",
+        "cls": "MagicPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "ItemOrder": {
+        "task": "MagicShopIsland",
+        "group": "Magic",
+        "arg": "ItemOrder",
+        "cls": "MagicPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "filter-order",
+        "value": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
+        "option": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
+        "layout": "vert"
+      },
+      "LimitUnknownScroll": {
+        "task": "MagicShopIsland",
+        "group": "Magic",
+        "arg": "LimitUnknownScroll",
+        "cls": "MagicPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "LimitMysticalScroll": {
+        "task": "MagicShopIsland",
+        "group": "Magic",
+        "arg": "LimitMysticalScroll",
+        "cls": "MagicPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "LimitEngravedScroll": {
+        "task": "MagicShopIsland",
+        "group": "Magic",
+        "arg": "LimitEngravedScroll",
+        "cls": "MagicPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "LimitAccuracyGem": {
+        "task": "MagicShopIsland",
+        "group": "Magic",
+        "arg": "LimitAccuracyGem",
+        "cls": "MagicPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      }
+    }
+  },
+  "card-MagicShopGuild-MagicGuildPlan": {
+    "_info": {"group": "MagicGuildPlan", "arg": "_info", "card": "card-MagicShopGuild-MagicGuildPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "MagicShopGuild",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "MagicShopGuild",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Magic": {
+      "QuoteOnly": {
+        "task": "MagicShopGuild",
+        "group": "Magic",
+        "arg": "QuoteOnly",
+        "cls": "MagicGuildPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "checkbox",
+        "value": true
+      },
+      "ManaBudget": {
+        "task": "MagicShopGuild",
+        "group": "Magic",
+        "arg": "ManaBudget",
+        "cls": "MagicGuildPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "ItemOrder": {
+        "task": "MagicShopGuild",
+        "group": "Magic",
+        "arg": "ItemOrder",
+        "cls": "MagicGuildPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "filter-order",
+        "value": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
+        "option": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
+        "layout": "vert"
+      },
+      "LimitUnknownScroll": {
+        "task": "MagicShopGuild",
+        "group": "Magic",
+        "arg": "LimitUnknownScroll",
+        "cls": "MagicGuildPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "LimitMysticalScroll": {
+        "task": "MagicShopGuild",
+        "group": "Magic",
+        "arg": "LimitMysticalScroll",
+        "cls": "MagicGuildPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "LimitEngravedScroll": {
+        "task": "MagicShopGuild",
+        "group": "Magic",
+        "arg": "LimitEngravedScroll",
+        "cls": "MagicGuildPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "LimitAccuracyGem": {
+        "task": "MagicShopGuild",
+        "group": "Magic",
+        "arg": "LimitAccuracyGem",
+        "cls": "MagicGuildPlan",
+        "i18ngroup": "MagicPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      }
+    }
+  }
+}

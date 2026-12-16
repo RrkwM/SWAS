@@ -1,0 +1,88 @@
+{
+  "activities": {
+    "guild": {
+      "catalog": {
+        "max_pan": 5,
+        "swords": 3,
+        "rounds": 2,
+        "spacing": 45,
+        "recheck_minutes": 40,
+        "interval_days": 14,
+        "entry_minutes": 10,
+        "battle_calibrated": false,
+        "subjugation_calibrated": false,
+        "sword_row": [86, 11, 10],
+        "slime_offset": [130, 32, 195, 95],
+        "return_edge": [20, 630, 117, 712],
+        "control_centers": {
+          "npc": [-378, 182, 40],
+          "second": [0, 182, 40],
+          "third": [374, 182, 40],
+          "badge": [-381, 404, 40],
+          "live": [-493, 232, 40],
+          "first_round": [-249, 534, 40],
+          "second_round": [220, 534, 40],
+          "attack": [0, 645, 40],
+          "preview_x": [482, 124, 40],
+          "yes": [-113, 434, 28]
+        }
+      },
+      "scenes": {"world": "World", "island": "Island", "choice": "GgChoice", "board": "GgBoard", "preview": "GgPreview", "prompt": "GgPrompt", "closed": "GgClosed"},
+      "read_only_signals": ["second", "third", "attack"],
+      "signals": {
+        "map_labels": "GgMapLabels",
+        "island": "GgEntry",
+        "slime": "GgSlime",
+        "npc": "GgNPC",
+        "badge": "GgBadge",
+        "second": "GgSecondCard",
+        "third": "GgThirdCard",
+        "live": "GgLive",
+        "sword": "GgSword",
+        "outpost": "GgOutpost",
+        "back": "GgReturn",
+        "preview_x": "GgClose",
+        "news_close": "NoticeX",
+        "first_round": "GgFirst",
+        "second_round": "GgSecond",
+        "attack": "GgAttack",
+        "yes": "GgYes",
+        "disabled": "GgClosedText",
+        "opens": "GgOpens",
+        "danger": "GgUnsafe",
+        "clock": "GgClock",
+        "dismiss_key": "GgDismissKey"
+      },
+      "commands": {
+        "east": {"entry": "GgEast", "source": "world", "control": "GgMapLabels", "targets": ["world"]},
+        "west": {"entry": "GgWest", "source": "world", "control": "GgMapLabels", "targets": ["world"]},
+        "locate": {"entry": "GgLocate", "source": "world", "control": "GgEntry", "targets": ["choice"]},
+        "opponents": {"entry": "GgOpponents", "source": "choice", "control": "GgBadge", "targets": ["board"]},
+        "inspect": {"entry": "GgInspect", "source": "board", "control": "GgOutpost", "targets": ["preview"]},
+        "dismiss": {"entry": "GgDismiss", "source": "preview", "control": "GgClose", "targets": ["board"], "overlay": "common"},
+        "leave": {"entry": "GgLeave", "source": "board", "control": "GgReturn", "targets": ["world", "island"]},
+        "check": {"entry": "GgCheck", "source": "world", "control": "GgSlime", "targets": ["prompt"]},
+        "enter": {"entry": "GgEnter", "source": "prompt", "control": "GgYes", "targets": ["closed"]},
+        "exit": {"entry": "GgExit", "source": "closed", "control": "GgReturn", "targets": ["world", "island"]},
+        "back": {"entry": "GgBack", "source": "choice", "control": "GgDismissKey", "targets": ["world"]}
+      },
+      "waits": {},
+      "local_stops": ["GgUnsafe"]
+    }
+  },
+  "primary_inputs": {"GgEastDo": "task", "GgWestDo": "task", "GgLocateDo": "task", "GgOpponentsDo": "task", "GgInspectDo": "task", "GgDismissDo": "task", "GgLeaveDo": "task", "GgCheckDo": "task", "GgEnterDo": "task", "GgExitDo": "task", "GgBackDo": "task"},
+  "public_entries": {
+    "GgEast": {"role": "task"},
+    "GgWest": {"role": "task"},
+    "GgLocate": {"role": "task"},
+    "GgOpponents": {"role": "task"},
+    "GgInspect": {"role": "task"},
+    "GgDismiss": {"role": "task"},
+    "GgLeave": {"role": "task"},
+    "GgCheck": {"role": "task"},
+    "GgEnter": {"role": "task"},
+    "GgExit": {"role": "task"},
+    "GgBack": {"role": "task"}
+  },
+  "center_bands": ["GgDanger", "GgSpend", "GgNPC", "GgSecondCard", "GgThirdCard", "GgFirst", "GgSecond", "GgAttack", "GgAsk", "GgYes", "GgClosedText", "GgOpens", "GgEntry", "GgSlime", "GgBadge", "GgLive", "GgSword", "GgClose"]
+}

@@ -1,0 +1,50 @@
+WeeklyCraftPlan:
+  args:
+    Order:
+      dt: filter-order
+      value: Reappraisal > AncientReappraisal
+      option: [Reappraisal, AncientReappraisal]
+    Spend: false
+    BudgetMana: {value: 0, ge: 0}
+    AllowReappraisal: false
+    LimitReappraisal: {value: 1, ge: 1}
+    AllowAncientReappraisal: false
+    LimitAncientReappraisal: {value: 1, ge: 1}
+
+WeeklyExchangePlan:
+  args:
+    Order:
+      dt: filter-order
+      value: HonorDevil > HonorScroll > MedalScroll > GuildRainbow > GuildEngraved
+      option: [HonorDevil, HonorScroll, MedalScroll, GuildRainbow, GuildEngraved]
+    Spend: false
+    AllowHonorDevil: false
+    LimitHonorDevil: {value: 1, ge: 1}
+    AllowHonorScroll: false
+    LimitHonorScroll: {value: 1, ge: 1}
+    AllowMedalScroll: false
+    LimitMedalScroll: {value: 1, ge: 1}
+    AllowGuildRainbow: false
+    LimitGuildRainbow: {value: 1, ge: 1}
+    AllowGuildEngraved: false
+    LimitGuildEngraved: {value: 1, ge: 1}
+    BudgetHonor: {value: 0, ge: 0}
+    BudgetMedal: {value: 0, ge: 0}
+    BudgetGuild: {value: 0, ge: 0}
+
+MonthlyExchangePlan:
+  args:
+    Order:
+      dt: filter-order
+      value: HonorRelic > AncientRelic > CoinPieces
+      option: [HonorRelic, AncientRelic, CoinPieces]
+    Spend: false
+    AllowHonorRelic: false
+    LimitHonorRelic: {value: 1, ge: 1}
+    AllowAncientRelic: false
+    LimitAncientRelic: {value: 1, ge: 1}
+    AllowCoinPieces: false
+    LimitCoinPieces: {value: 1, ge: 1}
+    BudgetHonor: {value: 0, ge: 0}
+    BudgetCrystal: {value: 0, ge: 0}
+    BudgetCoin: {value: 0, ge: 0}

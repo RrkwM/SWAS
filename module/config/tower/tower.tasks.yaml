@@ -1,0 +1,20 @@
+GuildNPC:
+  groups:
+    Scheduler: SchedulerU00
+    GuildRival: GuildRivalPlan
+  displays:
+    - [{info: GuildRivalPlan}, Scheduler, GuildRival]
+
+GuildSubjugation:
+  groups:
+    Scheduler: SchedulerU00
+    Subjugation: SubjugationPlan
+  displays:
+    - [{info: SubjugationPlan}, Scheduler, Subjugation]
+
+ToA:
+  groups:
+    Scheduler: SchedulerU00
+    Tower: TowerPlan
+  displays:
+    - [{info: TowerPlan}, Scheduler, Tower]

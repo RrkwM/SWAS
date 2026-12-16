@@ -1,0 +1,165 @@
+{
+  "activities": {
+    "craft": {
+      "catalog": {
+        "titles": {
+          "regular": "炼化石",
+          "ancient": "远古炼化石"
+        }
+      },
+      "reads": {
+        "rows": {
+          "roi": [
+            -472,
+            165,
+            202,
+            506
+          ],
+          "anchor": "",
+          "threshold": 0.84,
+          "only_rec": false,
+          "pattern": ".{2,16}",
+          "substitutions": [],
+          "calibrated": true,
+          "axis": "vertical"
+        },
+        "title": {
+          "roi": [
+            -173,
+            172,
+            351,
+            46
+          ],
+          "anchor": "",
+          "threshold": 0.88,
+          "only_rec": false,
+          "pattern": "(远古炼化石|炼化石)[(（]可制作次数[:：]([0-9]+)次[)）]",
+          "substitutions": [],
+          "calibrated": true
+        },
+        "limit": {
+          "roi": [
+            -149,
+            248,
+            112,
+            32
+          ],
+          "anchor": "",
+          "threshold": 0.85,
+          "only_rec": true,
+          "pattern": "7天限([1-9][0-9]*)次",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "pack": {
+          "roi": [
+            -69,
+            376,
+            50,
+            35
+          ],
+          "anchor": "",
+          "threshold": 0.71,
+          "only_rec": true,
+          "pattern": "[x×]([1-9][0-9]*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "amount": {
+          "roi": [
+            379,
+            366,
+            158,
+            46
+          ],
+          "anchor": "",
+          "threshold": 0.85,
+          "only_rec": true,
+          "pattern": "制作数量[:：]([0-9]+)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "stock": {
+          "roi": [
+            7,
+            302,
+            331,
+            35
+          ],
+          "anchor": "",
+          "threshold": 0.88,
+          "only_rec": false,
+          "pattern": "当前持有量[:：]([0-9]+)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "balance": {
+          "roi": [
+            42,
+            -2,
+            143,
+            40
+          ],
+          "anchor": "Cr4Wallet",
+          "threshold": 0.87,
+          "only_rec": true,
+          "pattern": "([0-9]+|[1-9][0-9]{0,2}(?:,[0-9]{3})+)(M?)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "cost": {
+          "roi": [
+            33,
+            -1,
+            122,
+            38
+          ],
+          "anchor": "Cr4Mana",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "material": {
+          "roi": [
+            -26,
+            69,
+            107,
+            26
+          ],
+          "anchor": "",
+          "threshold": 0.87,
+          "only_rec": true,
+          "pattern": "([0-9]+)/([1-9][0-9]*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "ingredients": {
+          "roi": [
+            -161,
+            528,
+            663,
+            38
+          ],
+          "anchor": "",
+          "threshold": 0.83,
+          "only_rec": false,
+          "pattern": "([0-9]+)/([1-9][0-9]*)",
+          "substitutions": [],
+          "calibrated": true,
+          "require_all": true,
+          "reject": "[0-9]\\s+[0-9]"
+        }
+      },
+      "ocr": {}
+    }
+  }
+}

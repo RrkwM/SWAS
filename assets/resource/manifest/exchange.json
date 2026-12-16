@@ -1,0 +1,631 @@
+{
+  "activities": {
+    "exchange": {
+      "catalog": {
+        "recheck_minutes": 60,
+        "schedules": {
+          "ExchangeShopWeekly": "weekly",
+          "ExchangeShopMonthly": "monthly"
+        },
+        "quoteFields": {
+          "single": {
+            "title": "singleTitle",
+            "cost": "singleCost"
+          },
+          "multiple": {
+            "title": "multipleTitle",
+            "cost": "multipleCost"
+          }
+        },
+        "items": {
+          "HonorDevil": {
+            "currency": "Honor",
+            "icon": "devil",
+            "period": "weekly",
+            "layout": "single",
+            "stock": "none",
+            "calibrated": true
+          },
+          "HonorScroll": {
+            "currency": "Honor",
+            "icon": "book",
+            "period": "weekly",
+            "layout": "multiple",
+            "stock": "count",
+            "calibrated": true
+          },
+          "MedalScroll": {
+            "currency": "Medal",
+            "icon": "book",
+            "period": "weekly",
+            "layout": "multiple",
+            "stock": "count",
+            "calibrated": true
+          },
+          "GuildRainbow": {
+            "currency": "Guild",
+            "icon": "rainbow",
+            "period": "weekly",
+            "layout": "single",
+            "stock": "none",
+            "calibrated": true
+          },
+          "GuildEngraved": {
+            "currency": "Guild",
+            "icon": "engraved",
+            "period": "weekly",
+            "layout": "multiple",
+            "stock": "count",
+            "calibrated": true
+          },
+          "HonorRelic": {
+            "currency": "Honor",
+            "icon": "relic",
+            "period": "monthly",
+            "layout": "multiple",
+            "stock": "none",
+            "calibrated": true
+          },
+          "AncientRelic": {
+            "currency": "Crystal",
+            "icon": "relic",
+            "period": "monthly",
+            "layout": "multiple",
+            "stock": "none",
+            "calibrated": true
+          },
+          "CoinPieces": {
+            "currency": "Coin",
+            "icon": "pieces",
+            "period": "monthly",
+            "layout": "multiple",
+            "stock": "progress",
+            "calibrated": true
+          }
+        },
+        "tabs": [
+          "Honor",
+          "Medal",
+          "League",
+          "Guild",
+          "Crystal",
+          "Coin",
+          "Tower"
+        ],
+        "currencies": [
+          "Honor",
+          "Medal",
+          "Guild",
+          "Crystal",
+          "Coin"
+        ],
+        "geometry": {
+          "minShift": 14,
+          "maxShift": 990,
+          "pages": 9,
+          "jitter": 8,
+          "width": 382,
+          "offset": [
+            29,
+            86
+          ],
+          "price": [
+            137,
+            123,
+            224,
+            75
+          ],
+          "shelfInset": 158,
+          "shelfEnd": 18,
+          "openingGap": 9,
+          "wallet": {
+            "Honor": [
+              -244,
+              642
+            ],
+            "Medal": [
+              -244,
+              642
+            ],
+            "Guild": [
+              -245,
+              642
+            ],
+            "Crystal": [
+              115,
+              642
+            ],
+            "Coin": [
+              116,
+              642
+            ]
+          },
+          "coin": [
+            185,
+            225,
+            160
+          ],
+          "window": 618,
+          "step": 420,
+          "tabShift": 300,
+          "tabStride": 200,
+          "tabPivot": "Guild",
+          "drag": [
+            50,
+            322
+          ],
+          "quote": {
+            "cross": [
+              242,
+              129
+            ],
+            "sliderCross": [
+              242,
+              84
+            ],
+            "purchase": [
+              62,
+              556
+            ],
+            "multiple": [
+              60,
+              608
+            ],
+            "slider": [
+              -172,
+              518
+            ]
+          }
+        },
+        "extras": {
+          "tower": {
+            "calibrated": false
+          },
+          "league": {
+            "calibrated": false
+          },
+          "dual": {
+            "calibrated": false
+          },
+          "receipt_dialog": {
+            "calibrated": false
+          },
+          "guild_relic": {
+            "calibrated": false
+          }
+        }
+      },
+      "scenes": {
+        "island": "Island",
+        "entrance": "Ex4Entrance",
+        "shelf": "Ex4Shelf",
+        "single": "Ex4Single",
+        "multiple": "Ex4Multiple"
+      },
+      "signals": {
+        "shop": "Ex4Shop",
+        "gift": "Ex4Gift",
+        "exchange": "Ex4Exchange",
+        "exit": "Ex4Exit",
+        "selected": "Ex4Selected",
+        "dim": "Ex4Dim",
+        "card": "Ex4Card",
+        "drag": "Ex4Drag",
+        "sold": "Ex4Sold",
+        "tabHonor": "Ex4TabHonor",
+        "onHonor": "Ex4OnHonor",
+        "walletHonor": "Ex4WalletHonor",
+        "coinHonor": "Ex4CoinHonor",
+        "payHonor": "Ex4PayHonor",
+        "tabMedal": "Ex4TabMedal",
+        "onMedal": "Ex4OnMedal",
+        "walletMedal": "Ex4WalletMedal",
+        "coinMedal": "Ex4CoinMedal",
+        "payMedal": "Ex4PayMedal",
+        "onLeague": "Ex4OnLeague",
+        "walletLeague": "Ex4WalletLeague",
+        "tabGuild": "Ex4TabGuild",
+        "onGuild": "Ex4OnGuild",
+        "walletGuild": "Ex4WalletGuild",
+        "coinGuild": "Ex4CoinGuild",
+        "payGuild": "Ex4PayGuild",
+        "tabCrystal": "Ex4TabCrystal",
+        "onCrystal": "Ex4OnCrystal",
+        "walletCrystal": "Ex4WalletCrystal",
+        "coinCrystal": "Ex4CoinCrystal",
+        "payCrystal": "Ex4PayCrystal",
+        "tabCoin": "Ex4TabCoin",
+        "onCoin": "Ex4OnCoin",
+        "walletCoin": "Ex4WalletCoin",
+        "coinCoin": "Ex4CoinCoin",
+        "payCoin": "Ex4PayCoin",
+        "onTower": "Ex4OnTower",
+        "walletTower": "Ex4WalletTower",
+        "prism": "Ex4Prism",
+        "devil": "Ex4Devil",
+        "rainbow": "Ex4Rainbow",
+        "book": "Ex4Book",
+        "engraved": "Ex4Engraved",
+        "relic": "Ex4Relic",
+        "pieces": "Ex4Pieces",
+        "cross": "Ex4Cross",
+        "sliderCross": "Ex4SliderCross",
+        "slider": "Ex4Slider",
+        "purchase": "Ex4Purchase",
+        "pivot": "Ex4Pivot",
+        "stores": "Ex4Stores"
+      },
+      "commands": {
+        "shop": {
+          "entry": "Ex4EnterShop",
+          "source": "island",
+          "control": "Ex4Shop",
+          "targets": [
+            "entrance",
+            "shelf"
+          ]
+        },
+        "exchange": {
+          "entry": "Ex4EnterExchange",
+          "source": "entrance",
+          "control": "Ex4Exchange",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "exit": {
+          "entry": "Ex4EnterExit",
+          "source": "shelf",
+          "control": "Ex4Exit",
+          "targets": [
+            "island"
+          ]
+        },
+        "openHonor": {
+          "entry": "Ex4EnterOpenHonor",
+          "source": "shelf",
+          "control": "Ex4TabHonor",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "openMedal": {
+          "entry": "Ex4EnterOpenMedal",
+          "source": "shelf",
+          "control": "Ex4TabMedal",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "openGuild": {
+          "entry": "Ex4EnterOpenGuild",
+          "source": "shelf",
+          "control": "Ex4TabGuild",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "openCrystal": {
+          "entry": "Ex4EnterOpenCrystal",
+          "source": "shelf",
+          "control": "Ex4TabCrystal",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "openCoin": {
+          "entry": "Ex4EnterOpenCoin",
+          "source": "shelf",
+          "control": "Ex4TabCoin",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "later": {
+          "entry": "Ex4EnterLater",
+          "source": "shelf",
+          "control": "Ex4Pivot",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "earlier": {
+          "entry": "Ex4EnterEarlier",
+          "source": "shelf",
+          "control": "Ex4Pivot",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "forward": {
+          "entry": "Ex4EnterForward",
+          "source": "shelf",
+          "control": "Ex4Drag",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "backward": {
+          "entry": "Ex4EnterBackward",
+          "source": "shelf",
+          "control": "Ex4Drag",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "devil": {
+          "entry": "Ex4EnterDevil",
+          "source": "shelf",
+          "control": "Ex4Devil",
+          "targets": [
+            "multiple",
+            "single"
+          ]
+        },
+        "rainbow": {
+          "entry": "Ex4EnterRainbow",
+          "source": "shelf",
+          "control": "Ex4Rainbow",
+          "targets": [
+            "multiple",
+            "single"
+          ]
+        },
+        "book": {
+          "entry": "Ex4EnterBook",
+          "source": "shelf",
+          "control": "Ex4Book",
+          "targets": [
+            "multiple",
+            "single"
+          ]
+        },
+        "engraved": {
+          "entry": "Ex4EnterEngraved",
+          "source": "shelf",
+          "control": "Ex4Engraved",
+          "targets": [
+            "multiple",
+            "single"
+          ]
+        },
+        "relic": {
+          "entry": "Ex4EnterRelic",
+          "source": "shelf",
+          "control": "Ex4Relic",
+          "targets": [
+            "multiple",
+            "single"
+          ]
+        },
+        "pieces": {
+          "entry": "Ex4EnterPieces",
+          "source": "shelf",
+          "control": "Ex4Pieces",
+          "targets": [
+            "multiple",
+            "single"
+          ]
+        },
+        "cancelsingle": {
+          "entry": "Ex4EnterCancelsingle",
+          "source": "single",
+          "control": "Ex4Cross",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "buysingle": {
+          "entry": "Ex4EnterBuysingle",
+          "source": "single",
+          "control": "Ex4Purchase",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "cancelmultiple": {
+          "entry": "Ex4EnterCancelmultiple",
+          "source": "multiple",
+          "control": "Ex4SliderCross",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "buymultiple": {
+          "entry": "Ex4EnterBuymultiple",
+          "source": "multiple",
+          "control": "Ex4Purchase",
+          "targets": [
+            "shelf"
+          ]
+        }
+      },
+      "waits": {
+        "settle": {
+          "entry": "Ex4WaitSettle",
+          "targets": [
+            "island"
+          ]
+        },
+        "result": {
+          "entry": "Ex4WaitResult",
+          "targets": [
+            "shelf"
+          ]
+        }
+      },
+      "local_stops": [],
+      "surfaces": {
+        "noStock": {
+          "regions": [
+            [
+              -247,
+              398,
+              265,
+              35
+            ]
+          ],
+          "lower": [
+            40,
+            30,
+            20
+          ],
+          "upper": [
+            55,
+            45,
+            36
+          ],
+          "coverage": 0.993
+        }
+      },
+      "control_bindings": {
+        "cancelsingle": "cross",
+        "cancelmultiple": "sliderCross",
+        "buysingle": "purchase",
+        "buymultiple": "purchase"
+      }
+    }
+  },
+  "primary_inputs": {
+    "Ex4DoShop": "task",
+    "Ex4DoExchange": "task",
+    "Ex4DoExit": "task",
+    "Ex4DoOpenHonor": "task",
+    "Ex4DoOpenMedal": "task",
+    "Ex4DoOpenGuild": "task",
+    "Ex4DoOpenCrystal": "task",
+    "Ex4DoOpenCoin": "task",
+    "Ex4DoLater": "task",
+    "Ex4DoEarlier": "task",
+    "Ex4DoForward": "task",
+    "Ex4DoBackward": "task",
+    "Ex4DoDevil": "task",
+    "Ex4DoRainbow": "task",
+    "Ex4DoBook": "task",
+    "Ex4DoEngraved": "task",
+    "Ex4DoRelic": "task",
+    "Ex4DoPieces": "task",
+    "Ex4DoCancelsingle": "task",
+    "Ex4DoBuysingle": "task",
+    "Ex4DoCancelmultiple": "task",
+    "Ex4DoBuymultiple": "task"
+  },
+  "public_entries": {
+    "Ex4EnterShop": {
+      "role": "task"
+    },
+    "Ex4EnterExchange": {
+      "role": "task"
+    },
+    "Ex4EnterExit": {
+      "role": "task"
+    },
+    "Ex4EnterOpenHonor": {
+      "role": "task"
+    },
+    "Ex4EnterOpenMedal": {
+      "role": "task"
+    },
+    "Ex4EnterOpenGuild": {
+      "role": "task"
+    },
+    "Ex4EnterOpenCrystal": {
+      "role": "task"
+    },
+    "Ex4EnterOpenCoin": {
+      "role": "task"
+    },
+    "Ex4EnterLater": {
+      "role": "task"
+    },
+    "Ex4EnterEarlier": {
+      "role": "task"
+    },
+    "Ex4EnterForward": {
+      "role": "task"
+    },
+    "Ex4EnterBackward": {
+      "role": "task"
+    },
+    "Ex4EnterDevil": {
+      "role": "task"
+    },
+    "Ex4EnterRainbow": {
+      "role": "task"
+    },
+    "Ex4EnterBook": {
+      "role": "task"
+    },
+    "Ex4EnterEngraved": {
+      "role": "task"
+    },
+    "Ex4EnterRelic": {
+      "role": "task"
+    },
+    "Ex4EnterPieces": {
+      "role": "task"
+    },
+    "Ex4EnterCancelsingle": {
+      "role": "task"
+    },
+    "Ex4EnterBuysingle": {
+      "role": "task"
+    },
+    "Ex4EnterCancelmultiple": {
+      "role": "task"
+    },
+    "Ex4EnterBuymultiple": {
+      "role": "task"
+    },
+    "Ex4WaitSettle": {
+      "role": "wait"
+    },
+    "Ex4WaitResult": {
+      "role": "wait"
+    }
+  },
+  "center_bands": [
+    "Ex4Sold",
+    "Ex4TabHonor",
+    "Ex4OnHonor",
+    "Ex4WalletHonor",
+    "Ex4CoinHonor",
+    "Ex4PayHonor",
+    "Ex4TabMedal",
+    "Ex4OnMedal",
+    "Ex4WalletMedal",
+    "Ex4CoinMedal",
+    "Ex4PayMedal",
+    "Ex4OnLeague",
+    "Ex4WalletLeague",
+    "Ex4TabGuild",
+    "Ex4OnGuild",
+    "Ex4WalletGuild",
+    "Ex4CoinGuild",
+    "Ex4PayGuild",
+    "Ex4TabCrystal",
+    "Ex4OnCrystal",
+    "Ex4WalletCrystal",
+    "Ex4CoinCrystal",
+    "Ex4PayCrystal",
+    "Ex4TabCoin",
+    "Ex4OnCoin",
+    "Ex4WalletCoin",
+    "Ex4CoinCoin",
+    "Ex4PayCoin",
+    "Ex4OnTower",
+    "Ex4WalletTower",
+    "Ex4Prism",
+    "Ex4Devil",
+    "Ex4Rainbow",
+    "Ex4Book",
+    "Ex4Engraved",
+    "Ex4Relic",
+    "Ex4Pieces",
+    "Ex4Cross",
+    "Ex4SliderCross",
+    "Ex4Slider",
+    "Ex4Purchase"
+  ],
+  "vertical_lists": []
+}

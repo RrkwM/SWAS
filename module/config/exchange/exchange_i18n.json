@@ -1,0 +1,240 @@
+{
+  "WeeklyCraftPlan": {
+    "_info": {
+      "zh-CN": {
+        "name": "每周制作",
+        "help": "请将魔法制作研究所和左上方空地置于当前视野。仅核对特殊页的两种周限炼化石。魔力石按通用设置逐次及累计核验，材料须逐种充足。"
+      }
+    },
+    "Order": {
+      "zh-CN": {
+        "name": "制作顺序",
+        "help": "拖动排序。只有勾选的项目才会进入报价流程。",
+        "option_i18n": {
+          "Reappraisal": "炼化石",
+          "AncientReappraisal": "远古炼化石"
+        }
+      }
+    },
+    "Spend": {
+      "zh-CN": {
+        "name": "授权实际制作",
+        "help": "默认仅核价后退出。启用后制作按钮可能直接扣除魔力石和材料。未知结算弹窗需人工核账。"
+      }
+    },
+    "BudgetMana": {
+      "zh-CN": {
+        "name": "每周魔力石总预算",
+        "help": "两种配方共用。0 表示不允许制作。每次制作还需满足通用魔力石比例限制。"
+      }
+    },
+    "AllowReappraisal": {
+      "zh-CN": {
+        "name": "选择炼化石",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitReappraisal": {
+      "zh-CN": {
+        "name": "炼化石上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "AllowAncientReappraisal": {
+      "zh-CN": {
+        "name": "选择远古炼化石",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitAncientReappraisal": {
+      "zh-CN": {
+        "name": "远古炼化石上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    }
+  },
+  "WeeklyExchangePlan": {
+    "_info": {
+      "zh-CN": {
+        "name": "每周兑换",
+        "help": "独立周期预算，只处理已勾选且标明每周限购的商品。按份数计，礼包内物品数量另行核对。余额或单档预算不足即停止。"
+      }
+    },
+    "Order": {
+      "zh-CN": {
+        "name": "兑换顺序",
+        "help": "拖动排序。只有勾选的项目才会进入报价流程。",
+        "option_i18n": {
+          "HonorDevil": "名誉 · 恶魔怪",
+          "HonorScroll": "名誉 · 神秘召唤书",
+          "MedalScroll": "勋章 · 神秘召唤书",
+          "GuildRainbow": "公会 · 5 星彩虹怪",
+          "GuildEngraved": "公会 · 刻印的召唤书"
+        }
+      }
+    },
+    "Spend": {
+      "zh-CN": {
+        "name": "授权实际兑换",
+        "help": "默认仅核价并取消。实际兑换需同时开启此项并设置对应币种的正预算。未知结算弹窗需人工核账。"
+      }
+    },
+    "AllowHonorDevil": {
+      "zh-CN": {
+        "name": "选择名誉 · 恶魔怪",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitHonorDevil": {
+      "zh-CN": {
+        "name": "名誉 · 恶魔怪上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "AllowHonorScroll": {
+      "zh-CN": {
+        "name": "选择名誉 · 神秘召唤书",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitHonorScroll": {
+      "zh-CN": {
+        "name": "名誉 · 神秘召唤书上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "AllowMedalScroll": {
+      "zh-CN": {
+        "name": "选择勋章 · 神秘召唤书",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitMedalScroll": {
+      "zh-CN": {
+        "name": "勋章 · 神秘召唤书上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "AllowGuildRainbow": {
+      "zh-CN": {
+        "name": "选择公会 · 5 星彩虹怪",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitGuildRainbow": {
+      "zh-CN": {
+        "name": "公会 · 5 星彩虹怪上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "AllowGuildEngraved": {
+      "zh-CN": {
+        "name": "选择公会 · 刻印的召唤书",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitGuildEngraved": {
+      "zh-CN": {
+        "name": "公会 · 刻印的召唤书上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "BudgetHonor": {
+      "zh-CN": {
+        "name": "名誉每周预算",
+        "help": "0 表示不授权消费该币种。仅本任务累计，不与其他用途共用。"
+      }
+    },
+    "BudgetMedal": {
+      "zh-CN": {
+        "name": "名誉勋章每周预算",
+        "help": "0 表示不授权消费该币种。仅本任务累计，不与其他用途共用。"
+      }
+    },
+    "BudgetGuild": {
+      "zh-CN": {
+        "name": "公会分数每周预算",
+        "help": "0 表示不授权消费该币种。仅本任务累计，不与其他用途共用。"
+      }
+    }
+  },
+  "MonthlyExchangePlan": {
+    "_info": {
+      "zh-CN": {
+        "name": "每月兑换",
+        "help": "独立周期预算，只处理已勾选且标明每月限购的商品。按份数计，礼包内物品数量另行核对。余额或单档预算不足即停止。"
+      }
+    },
+    "Order": {
+      "zh-CN": {
+        "name": "兑换顺序",
+        "help": "拖动排序。只有勾选的项目才会进入报价流程。",
+        "option_i18n": {
+          "HonorRelic": "名誉 · 遗物",
+          "AncientRelic": "远古结晶 · 遗物",
+          "CoinPieces": "远古币 · 传说召唤书碎片"
+        }
+      }
+    },
+    "Spend": {
+      "zh-CN": {
+        "name": "授权实际兑换",
+        "help": "默认仅核价并取消。实际兑换需同时开启此项并设置对应币种的正预算。未知结算弹窗需人工核账。"
+      }
+    },
+    "AllowHonorRelic": {
+      "zh-CN": {
+        "name": "选择名誉 · 遗物",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitHonorRelic": {
+      "zh-CN": {
+        "name": "名誉 · 遗物上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "AllowAncientRelic": {
+      "zh-CN": {
+        "name": "选择远古结晶 · 遗物",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitAncientRelic": {
+      "zh-CN": {
+        "name": "远古结晶 · 遗物上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "AllowCoinPieces": {
+      "zh-CN": {
+        "name": "选择远古币 · 传说召唤书碎片",
+        "help": "未勾选时不访问该项目。"
+      }
+    },
+    "LimitCoinPieces": {
+      "zh-CN": {
+        "name": "远古币 · 传说召唤书碎片上限（份）",
+        "help": "每次只操作一份，按本任务当前周期内已核实的份数累计。"
+      }
+    },
+    "BudgetHonor": {
+      "zh-CN": {
+        "name": "名誉每月预算",
+        "help": "0 表示不授权消费该币种。仅本任务累计，不与其他用途共用。"
+      }
+    },
+    "BudgetCrystal": {
+      "zh-CN": {
+        "name": "远古结晶每月预算",
+        "help": "0 表示不授权消费该币种。仅本任务累计，不与其他用途共用。"
+      }
+    },
+    "BudgetCoin": {
+      "zh-CN": {
+        "name": "远古币每月预算",
+        "help": "0 表示不授权消费该币种。仅本任务累计，不与其他用途共用。"
+      }
+    }
+  }
+}

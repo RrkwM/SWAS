@@ -1,0 +1,13 @@
+MagicShopIsland:
+  groups:
+    Scheduler: SchedulerU00
+    Magic: MagicPlan
+  displays:
+    - [{info: MagicPlan}, Scheduler, Magic]
+
+MagicShopGuild:
+  groups:
+    Scheduler: SchedulerU00
+    Magic: MagicGuildPlan
+  displays:
+    - [{info: MagicGuildPlan}, Scheduler, Magic]

@@ -1,0 +1,26 @@
+{
+  "activities": {
+    "guild": {
+      "reads": {"window": {"roi": [-200, 3, 200, 48], "pattern": "([0-9]{1,2})小时([0-5]?[0-9])分([0-5]?[0-9])秒", "anchor": "", "only_rec": false, "threshold": 0.88, "calibrated": true, "substitutions": [], "origin": "right"}, "opponent": {"roi": [-19, 94, 18, 23], "pattern": "[1-9][0-9]?", "anchor": "GgOutpost", "only_rec": true, "threshold": 0.86, "calibrated": true, "substitutions": []}, "begins": {"roi": [-225, 468, 450, 71], "pattern": "开启时间[:：]([0-9]{4})-([0-9]{2})-([0-9]{2})([0-9]{2}):([0-9]{2})", "anchor": "", "only_rec": false, "threshold": 0.86, "calibrated": true, "substitutions": []}, "entry": {"roi": [-7, -3, 149, 51], "pattern": "[决決]战之岛", "anchor": "GgEntry", "only_rec": true, "threshold": 0.84, "calibrated": true, "substitutions": []}},
+      "ocr": {
+        "GgMapLabels": {"calibrated": true},
+        "GgDanger": {"calibrated": false},
+        "GgSpend": {"calibrated": false},
+        "GgNPC": {"calibrated": true},
+        "GgSecondCard": {"calibrated": true},
+        "GgThirdCard": {"calibrated": true},
+        "GgShop": {"calibrated": true},
+        "GgReturn": {"calibrated": true},
+        "GgClock": {"calibrated": true},
+        "GgFirst": {"calibrated": true},
+        "GgSecond": {"calibrated": true},
+        "GgAttack": {"calibrated": true},
+        "GgAsk": {"calibrated": true},
+        "GgYes": {"calibrated": true},
+        "GgClosedText": {"calibrated": true},
+        "GgOpens": {"calibrated": true},
+        "GgLoot": {"calibrated": true}
+      }
+    }
+  }
+}

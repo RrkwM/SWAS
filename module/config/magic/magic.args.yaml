@@ -1,0 +1,16 @@
+MagicPlan:
+  args:
+    QuoteOnly: true
+    ManaBudget: {value: 0, ge: 0}
+    ItemOrder:
+      dt: filter-order
+      value: UnknownScroll > MysticalScroll > EngravedScroll > AccuracyGem
+      option: [UnknownScroll, MysticalScroll, EngravedScroll, AccuracyGem]
+    LimitUnknownScroll: {value: 0, ge: 0}
+    LimitMysticalScroll: {value: 0, ge: 0}
+    LimitEngravedScroll: {value: 0, ge: 0}
+    LimitAccuracyGem: {value: 0, ge: 0}
+
+MagicGuildPlan:
+  parent: MagicPlan
+  override_i18n: true

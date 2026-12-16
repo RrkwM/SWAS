@@ -1,0 +1,19 @@
+TowerPlan:
+  args:
+    NormalTarget: {value: 0, ge: 0}
+    HardTarget: {value: 0, ge: 0}
+    TowerOrder:
+      dt: filter-order
+      value: Normal > Hard
+      option: [Normal, Hard]
+    Strategy: {value: single, option: [single, adaptive]}
+
+GuildRivalPlan:
+  args:
+    Mode: {value: window, option: [window, preview, battle]}
+    Targets: {value: ""}
+    DailyLimit: {value: 0, ge: 0, le: 3}
+
+SubjugationPlan:
+  args:
+    Mode: {value: window, option: [window, battle]}

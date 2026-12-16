@@ -342,6 +342,7 @@ def sequences(paths, dev):
             key, rect = queue.pop(0)
             a, b, w, h = rect
             if not (a <= x < a + w and b <= y < b + h):
+                print("Replay click outside expected control", (x, y), rect, flush=True)
                 return False
             use(key)
             return True
@@ -391,13 +392,13 @@ def sequences(paths, dev):
     port.reset_visit()
     full = port.read()
     steps = change(
-        ("m35", (437, 394, 179, 80)),
+        ("m35", (526, 434, 1, 1)),
         ("m42", (955, 341, 52, 54)),
         ("m6", (390, 348, 112, 44)),
         ("m5", (624, 631, 102, 43)),
         ("m4", (391, 445, 112, 41)),
-        ("m18", (437, 394, 179, 80)),
-        ("m47", (437, 438, 181, 76)),
+        ("m18", (526, 445, 1, 1)),
+        ("m47", (527, 476, 1, 1)),
     )
     with TemporaryDirectory() as tmp:
         store = StateStore(Path(tmp), "replay")
@@ -435,7 +436,7 @@ def sequences(paths, dev):
         store.save(replace(store.read(), batch=batch))
         service = Services(port, store, Policy(20, False, False, 0, True, False, False), {})
         steps = change(
-            ("m118", (1091, 617, 101, 37)), ("m123", (913, 616, 122, 46)), ("m125", (437, 394, 179, 80))
+            ("m118", (1091, 617, 101, 37)), ("m123", (913, 616, 122, 46)), ("m125", (526, 434, 1, 1))
         )
         service.settle(receipt, "proof")[0].require(sold=True)
         assert not steps and store.read().batch.sale_done and not store.read().pending

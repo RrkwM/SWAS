@@ -1,0 +1,4 @@
+{
+  "Ma4GuildTitle": {"recognition": "OCR", "roi": [-402, 29, 265, 56], "only_rec": true, "expected": ["^公会魔法商店$"], "threshold": 0.93},
+  "Ma4IslandTitle": {"recognition": "OCR", "roi": [-402, 29, 265, 56], "only_rec": true, "expected": ["^魔法商店$"], "threshold": 0.93}
+}

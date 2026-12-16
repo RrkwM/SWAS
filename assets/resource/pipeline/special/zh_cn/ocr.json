@@ -1,0 +1,7 @@
+{
+  "Sp4Paid": {"recognition": "OCR", "expected": ["购买能量|购买确认|确认购买|消耗水晶|补充能量|继续战斗吗|退出战斗吗"], "roi": [0, 228, 0, 169], "threshold": 0.72},
+  "Sp4Row": {"recognition": "OCR", "expected": ["地下城"], "roi": [232, 204, 512, 460], "threshold": 0.8},
+  "Sp4Pick": {"recognition": "OCR", "expected": ["^秘密地下城$"], "roi": [232, 204, 512, 460], "threshold": 0.9},
+  "Sp4Guide": {"recognition": "OCR", "expected": ["^攻略信息$"], "roi": [0, 122, 0, 56], "threshold": 0.86},
+  "Sp4Closed": {"recognition": "OCR", "expected": ["^没有可以入场的地下城[。.]?$"], "roi": [0, 371, 0, 85], "threshold": 0.89}
+}

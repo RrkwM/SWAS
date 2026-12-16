@@ -1,0 +1,19 @@
+{
+  "GgMapLabels": {"recognition": "OCR", "expected": ["^[一-龥]{3,12}$"], "roi": [100, 141, 1130, 401], "threshold": 0.8},
+  "GgDanger": {"recognition": "OCR", "expected": ["(世界公会战|占领战|据点战|跨服|世界竞技场|次元竞技场|真人竞技场|挑战对决|特殊联赛|常规联赛|常规赛|赛季对战|玩家对战|RTA)"], "roi": [0, 0, 0, 140], "threshold": 0.7},
+  "GgSpend": {"recognition": "OCR", "expected": ["(消耗|花费|使用).*(水晶|红水|额外|购买|公会分数)"], "roi": [0, 194, 0, 157], "threshold": 0.7},
+  "GgNPC": {"recognition": "OCR", "expected": ["^公会战对手$"], "roi": [0, 139, 0, 83], "threshold": 0.86},
+  "GgSecondCard": {"recognition": "OCR", "expected": ["^世界公会战$"], "roi": [0, 139, 0, 83], "threshold": 0.85},
+  "GgThirdCard": {"recognition": "OCR", "expected": ["^占领战$"], "roi": [0, 139, 0, 83], "threshold": 0.85},
+  "GgShop": {"recognition": "OCR", "expected": ["^公会商店$"], "roi": [-332, 629, 305, 89], "threshold": 0.82},
+  "GgReturn": {"recognition": "OCR", "expected": ["^返回$"], "roi": [-156, 625, 148, 92], "threshold": 0.85},
+  "GgClock": {"recognition": "OCR", "expected": ["^[0-9]{1,2}小时 *[0-9]{1,2}分 *[0-9]{1,2}秒$"], "roi": [-200, 3, 200, 48], "threshold": 0.86},
+  "GgFirst": {"recognition": "OCR", "expected": ["^第一场$"], "roi": [0, 489, 0, 81], "threshold": 0.82},
+  "GgSecond": {"recognition": "OCR", "expected": ["^第二场$"], "roi": [0, 489, 0, 81], "threshold": 0.82},
+  "GgAttack": {"recognition": "OCR", "expected": ["^攻击$"], "roi": [0, 583, 0, 101], "threshold": 0.87},
+  "GgAsk": {"recognition": "OCR", "expected": ["^要进入[【\\[]魔灵围剿战[】\\]]吗[?？]$"], "roi": [0, 219, 0, 119], "threshold": 0.8},
+  "GgYes": {"recognition": "OCR", "expected": ["^是$"], "roi": [0, 381, 0, 92], "threshold": 0.86},
+  "GgClosedText": {"recognition": "OCR", "expected": ["^当前无法进行魔灵围剿战[。.]$"], "roi": [0, 381, 0, 92], "threshold": 0.8},
+  "GgOpens": {"recognition": "OCR", "expected": ["^开启时间[:：]"], "roi": [0, 457, 0, 90], "threshold": 0.82},
+  "GgLoot": {"recognition": "OCR", "expected": ["^战利品$"], "roi": [-678, 620, 250, 97], "threshold": 0.83}
+}

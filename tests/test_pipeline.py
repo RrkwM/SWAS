@@ -371,6 +371,10 @@ def startup_frame(width, *parts, layers=("Island",)):
         "pass": ("zh_cn/dungeon_pass.png", 295, 62),
         "pass_x": ("common/close_offer.png", 1222, 66),
         "mail": ("zh_cn/mailbox_tab.png", 208, 50),
+        "footer": ("zh_cn/offer_footer.png", 581, 675),
+        "shop": ("common/promotional_shop.png", 25, 581),
+        "season": ("common/promotional_close.png", 1228, 67),
+        "light": ("common/promotional_light.png", 1228, 67),
     }
     frame = scene(*layers, width=width)
     for key in parts:
@@ -511,3 +515,29 @@ def test_one_gate_input_waits_for_both_delayed_controls(width, blocked):
     [(x, y)] = driver.inputs
     assert 589 <= x - (width - 1280) // 2 < 695 and 245 <= y < 391
     assert driver.count >= 15
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+@pytest.mark.parametrize("glyph", ["season", "light"])
+def test_seasonal_offer_requires_shelf_footer_and_proven_close(width, glyph):
+    shift = (width - 1280) // 2
+    full = startup_frame(width, glyph, "shop", "footer", layers=("World",))
+    dev = device_for()
+    for enabled, screen in (
+        (False, full),
+        (True, startup_frame(width, glyph, "footer")),
+        (True, startup_frame(width, glyph, "shop")),
+        (True, startup_frame(width, "shop", "footer")),
+        (True, startup_frame(width, glyph, "shop", "footer", "pass")),
+    ):
+        dev.handle_common_popups = enabled
+        dev.driver.frames.clear()
+        dev.driver.frames.append(screen)
+        with pytest.raises(Takeover, match="PipelineStopped"):
+            NavService(dev).go("map")
+        assert not dev.driver.inputs
+    dev.driver.frames.clear()
+    dev.driver.frames.extend([full, scene("World", width=width)])
+    assert NavService(dev).go("map") == "map"
+    [(x, y)] = dev.driver.inputs
+    assert 1228 <= x - shift < 1264 and 67 <= y < 102

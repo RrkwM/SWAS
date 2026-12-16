@@ -1,0 +1,321 @@
+{
+  "activities": {
+    "magic": {
+      "catalog": {
+        "shops": {
+          "island": {
+            "period": 3600
+          },
+          "guild": {
+            "period": 28800
+          }
+        },
+        "items": {
+          "UnknownScroll": {
+            "shops": [
+              "island",
+              "guild"
+            ],
+            "pack_field": "scroll_pack",
+            "layout": "scroll",
+            "receipt": "scroll"
+          },
+          "AccuracyGem": {
+            "shops": [
+              "guild"
+            ],
+            "quantity": 1,
+            "layout": "gem",
+            "detail": "gem_stat",
+            "members": "gem_members"
+          },
+          "MysticalScroll": {
+            "shops": []
+          },
+          "EngravedScroll": {
+            "shops": []
+          }
+        },
+        "radius": [
+          282,
+          225
+        ],
+        "aliases": 11,
+        "aura": {
+          "guild": [
+            58,
+            44,
+            70,
+            115
+          ],
+          "island": [
+            50,
+            35,
+            51,
+            90
+          ]
+        },
+        "buttons": {
+          "menu": [
+            -365,
+            640,
+            115,
+            76
+          ],
+          "close": [
+            -80,
+            28,
+            70,
+            59
+          ]
+        },
+        "coin_offset": {
+          "scroll": [
+            -37,
+            37
+          ],
+          "gem": [
+            -50,
+            36
+          ]
+        },
+        "row_pitch": [
+          127,
+          184
+        ],
+        "column_pitch": [
+          100,
+          120
+        ],
+        "selection_offset": [
+          37,
+          -97
+        ],
+        "selection_tolerance": 12,
+        "tile_offset": [
+          9,
+          -62,
+          -38
+        ],
+        "cancel_offset": [
+          212,
+          14
+        ],
+        "cancel_tolerance": 10,
+        "dock_width": 510,
+        "quote_band": [
+          380,
+          705
+        ],
+        "clock_reads": [
+          "clock",
+          "clock_check",
+          "clock_retry",
+          "clock_low",
+          "clock_high"
+        ],
+        "clock_tolerance": 8,
+        "guard_seconds": 18,
+        "dialog_offset": [
+          219,
+          0
+        ],
+        "dialog_limit": 9,
+        "stamp_offset": [
+          0,
+          -52
+        ],
+        "stamp_tolerance": 10
+      },
+      "scenes": {
+        "land": "Island",
+        "selected": "Ma4Selection",
+        "shelf": "Ma4Shelf",
+        "island": "Ma4Island",
+        "guild": "Ma4Guild",
+        "detail": "Ma4Quote",
+        "offer": "Ma4Offer",
+        "prompt": "Ma4Payment",
+        "stamped": "Ma4Stamped",
+        "receipt": "Ma4Receipt"
+      },
+      "signals": {
+        "gate": "GateAnchor",
+        "glow": "Ma4Glow",
+        "island_building": "Ma4Book",
+        "guild_building": "Ma4Tent",
+        "menu": "Ma4Menu",
+        "stand": "Ma4Stand",
+        "wallet": "Ma4Wallet",
+        "island_funds": "Ma4Crystals",
+        "guild_funds": "Ma4Points",
+        "hourglass": "Ma4Hourglass",
+        "UnknownScroll": "Ma4Unknown",
+        "AccuracyGem": "Ma4Gem",
+        "mark": "Ma4Mark",
+        "buy": "Ma4Buy",
+        "cancel": "Ma4Cancel",
+        "mana": "Ma4Coin",
+        "close": "Ma4Close",
+        "guild_title": "Ma4GuildTitle",
+        "island_title": "Ma4IslandTitle",
+        "approve": "Ma4Yes",
+        "decline": "Ma4No",
+        "dim_mark": "Ma4DimMark",
+        "stamped": "Ma4Sold",
+        "ack": "Ma4Ack"
+      },
+      "commands": {
+        "island": {
+          "entry": "Ma4SelectBook",
+          "source": "land",
+          "control": "Ma4Book",
+          "targets": [
+            "selected"
+          ]
+        },
+        "guild": {
+          "entry": "Ma4SelectTent",
+          "source": "land",
+          "control": "Ma4Tent",
+          "targets": [
+            "selected"
+          ]
+        },
+        "open": {
+          "entry": "Ma4Enter",
+          "source": "selected",
+          "control": "Ma4Menu",
+          "targets": [
+            "guild",
+            "island"
+          ]
+        },
+        "UnknownScroll": {
+          "entry": "Ma4ViewScroll",
+          "source": "shelf",
+          "control": "Ma4Unknown",
+          "targets": [
+            "detail"
+          ]
+        },
+        "AccuracyGem": {
+          "entry": "Ma4ViewGem",
+          "source": "shelf",
+          "control": "Ma4Gem",
+          "targets": [
+            "detail"
+          ]
+        },
+        "cancel": {
+          "entry": "Ma4Decline",
+          "source": "detail",
+          "control": "Ma4Cancel",
+          "targets": [
+            "shelf"
+          ]
+        },
+        "pay": {
+          "entry": "Ma4Purchase",
+          "source": "offer",
+          "control": "Ma4Buy",
+          "targets": [
+            "prompt"
+          ]
+        },
+        "leave": {
+          "entry": "Ma4Leave",
+          "source": "shelf",
+          "control": "Ma4Close",
+          "targets": [
+            "land"
+          ]
+        },
+        "approve": {
+          "entry": "Ma4Commit",
+          "source": "prompt",
+          "control": "Ma4Yes",
+          "targets": [
+            "stamped"
+          ]
+        },
+        "inspect": {
+          "entry": "Ma4SeeReceipt",
+          "source": "stamped",
+          "control": "Ma4Sold",
+          "targets": [
+            "receipt"
+          ]
+        },
+        "ack": {
+          "entry": "Ma4CloseReceipt",
+          "source": "receipt",
+          "control": "Ma4Ack",
+          "targets": [
+            "stamped"
+          ]
+        }
+      },
+      "local_stops": [],
+      "control_bindings": {
+        "cancel": "cancel",
+        "pay": "buy",
+        "approve": "approve",
+        "ack": "ack"
+      }
+    }
+  },
+  "primary_inputs": {
+    "Ma4SelectBookTap": "task",
+    "Ma4SelectTentTap": "task",
+    "Ma4EnterTap": "task",
+    "Ma4ViewScrollTap": "task",
+    "Ma4ViewGemTap": "task",
+    "Ma4CancelTap": "task",
+    "Ma4PurchaseTap": "task",
+    "Ma4LeaveTap": "task",
+    "Ma4CommitTap": "task",
+    "Ma4SeeReceiptTap": "task",
+    "Ma4CloseReceiptTap": "task"
+  },
+  "public_entries": {
+    "Ma4SelectBook": {
+      "role": "task"
+    },
+    "Ma4SelectTent": {
+      "role": "task"
+    },
+    "Ma4Enter": {
+      "role": "task"
+    },
+    "Ma4ViewScroll": {
+      "role": "task"
+    },
+    "Ma4ViewGem": {
+      "role": "task"
+    },
+    "Ma4Decline": {
+      "role": "task"
+    },
+    "Ma4Purchase": {
+      "role": "task"
+    },
+    "Ma4Leave": {
+      "role": "task"
+    },
+    "Ma4Commit": {
+      "role": "task"
+    },
+    "Ma4SeeReceipt": {
+      "role": "task"
+    },
+    "Ma4CloseReceipt": {
+      "role": "task"
+    }
+  },
+  "center_bands": [
+    "Ma4Yes",
+    "Ma4No",
+    "Ma4Ack"
+  ]
+}

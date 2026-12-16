@@ -1,0 +1,11 @@
+{
+  "activities": {
+    "special": {
+      "catalog": {"titles": {"英雄地下城": "Hero", "活动地下城": "Event", "秘密地下城": "Secret"}},
+      "reads": {
+        "rows": {"roi": [-342, 213, 170, 445], "anchor": "", "threshold": 0.84, "only_rec": false, "pattern": "[一-龥]{2,9}地下城", "substitutions": [], "calibrated": true, "axis": "vertical"}
+      },
+      "ocr": {"Sp4Paid": {"calibrated": false}, "Sp4Row": {"calibrated": true}, "Sp4Pick": {"calibrated": true}, "Sp4Guide": {"calibrated": true}, "Sp4Closed": {"calibrated": true}}
+    }
+  }
+}

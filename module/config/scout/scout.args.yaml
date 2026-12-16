@@ -1,0 +1,15 @@
+ScoutPlan:
+  args:
+    Target: {value: Unset, option: [Unset, Giant, Steel]}
+    Hours: {value: 2, option: [2, 4, 8]}
+    QuoteOnly: true
+    OverrideLuck: false
+    EnergyBudget: {value: 0, ge: 0}
+
+SpecialPlan:
+  args:
+    Target: {value: Unset, option: [Unset, Hero, Event, Secret]}
+    QuoteOnly: true
+    EnergyBudget: {value: 0, ge: 0}
+    Battles: {value: 0, ge: 0}
+    Fragments: {value: 0, ge: 0}

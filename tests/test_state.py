@@ -48,7 +48,7 @@ def test_corruption_quarantine(tmp_path):
     other.save(Ledger(0, None, None, 0))
     for bad in [
         raw[:40],
-        raw.replace(b'"version":3', b'"version":4'),
+        raw.replace(b'"version":4', b'"version":5'),
         raw.replace(b'"tx"', b"null"),
         raw.replace(b":22", b":0"),
         other.path.read_bytes(),
@@ -76,7 +76,7 @@ def test_migrate_v1_only_after_verifying_integrity(tmp_path):
     store.path.write_bytes(raw)
     assert store.read() == original and store.path.read_bytes() == raw
     saved = store.save(original)
-    assert json.loads(store.path.read_bytes())["version"] == 3
+    assert json.loads(store.path.read_bytes())["version"] == 4
     assert saved.crystal_refill_spent == 77 and saved.batch == original.batch
     with pytest.raises(LedgerError, match="PendingConfirmation"):
         saved.require_reconciled()
@@ -100,7 +100,7 @@ def test_v2_preserves_ticket_locks_balances_and_rejects_downgraded_v3(tmp_path):
         msgspec.structs.replace(old, receipts={"One": {"row": Receipt("2026-10-02", 120, "seen")}})
     )
     assert store.read() == new and new.batch == batch and new.friend_spent == 120
-    assert json.loads(store.path.read_bytes())["version"] == 3
+    assert json.loads(store.path.read_bytes())["version"] == 4
     with pytest.raises(LedgerError, match="PendingConfirmation"):
         new.require_reconciled()
     for downgraded in (

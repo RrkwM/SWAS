@@ -1,0 +1,155 @@
+{
+  "card-GuildNPC-GuildRivalPlan": {
+    "_info": {"group": "GuildRivalPlan", "arg": "_info", "card": "card-GuildNPC-GuildRivalPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "GuildNPC",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "GuildNPC",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "GuildRival": {
+      "Mode": {
+        "task": "GuildNPC",
+        "group": "GuildRival",
+        "arg": "Mode",
+        "cls": "GuildRivalPlan",
+        "i18ngroup": "GuildRivalPlan",
+        "dt": "select",
+        "value": "window",
+        "option": ["window", "preview", "battle"]
+      },
+      "Targets": {
+        "task": "GuildNPC",
+        "group": "GuildRival",
+        "arg": "Targets",
+        "cls": "GuildRivalPlan",
+        "i18ngroup": "GuildRivalPlan",
+        "dt": "input",
+        "value": ""
+      },
+      "DailyLimit": {
+        "task": "GuildNPC",
+        "group": "GuildRival",
+        "arg": "DailyLimit",
+        "cls": "GuildRivalPlan",
+        "i18ngroup": "GuildRivalPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 3
+      }
+    }
+  },
+  "card-GuildSubjugation-SubjugationPlan": {
+    "_info": {"group": "SubjugationPlan", "arg": "_info", "card": "card-GuildSubjugation-SubjugationPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "GuildSubjugation",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "GuildSubjugation",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Subjugation": {
+      "Mode": {
+        "task": "GuildSubjugation",
+        "group": "Subjugation",
+        "arg": "Mode",
+        "cls": "SubjugationPlan",
+        "i18ngroup": "SubjugationPlan",
+        "dt": "select",
+        "value": "window",
+        "option": ["window", "battle"]
+      }
+    }
+  },
+  "card-ToA-TowerPlan": {
+    "_info": {"group": "TowerPlan", "arg": "_info", "card": "card-ToA-TowerPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "ToA",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "ToA",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Tower": {
+      "NormalTarget": {
+        "task": "ToA",
+        "group": "Tower",
+        "arg": "NormalTarget",
+        "cls": "TowerPlan",
+        "i18ngroup": "TowerPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "HardTarget": {
+        "task": "ToA",
+        "group": "Tower",
+        "arg": "HardTarget",
+        "cls": "TowerPlan",
+        "i18ngroup": "TowerPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "TowerOrder": {
+        "task": "ToA",
+        "group": "Tower",
+        "arg": "TowerOrder",
+        "cls": "TowerPlan",
+        "i18ngroup": "TowerPlan",
+        "dt": "filter-order",
+        "value": ["Normal", "Hard"],
+        "option": ["Normal", "Hard"],
+        "layout": "vert"
+      },
+      "Strategy": {
+        "task": "ToA",
+        "group": "Tower",
+        "arg": "Strategy",
+        "cls": "TowerPlan",
+        "i18ngroup": "TowerPlan",
+        "dt": "select",
+        "value": "single",
+        "option": ["single", "adaptive"]
+      }
+    }
+  }
+}

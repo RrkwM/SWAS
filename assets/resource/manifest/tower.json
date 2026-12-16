@@ -1,0 +1,478 @@
+{
+  "activities": {
+    "tower": {
+      "catalog": {
+        "segment": 10,
+        "columns": 5,
+        "team_size": 5,
+        "max_pan": 4,
+        "recheck_minutes": 15,
+        "yield_seconds": 35,
+        "patrol_seconds": 255,
+        "segment_seconds": 1230,
+        "reward_grid": {
+          "first": [
+            -288,
+            271
+          ],
+          "pitch": [
+            131,
+            110
+          ],
+          "tolerance": [
+            25,
+            17
+          ]
+        },
+        "focus_bounds": [
+          -400,
+          110,
+          400,
+          651
+        ],
+        "price_anchor": [
+          188,
+          484,
+          28,
+          23
+        ],
+        "start_offset": [
+          53,
+          24,
+          78
+        ],
+        "series_offset": [
+          40,
+          63,
+          133
+        ],
+        "team_spacing": [
+          59,
+          42
+        ],
+        "control_centers": {
+          "title": [
+            -203,
+            176,
+            40
+          ],
+          "peer": [
+            200,
+            176,
+            40
+          ],
+          "card": [
+            -203,
+            388,
+            40
+          ],
+          "normal": [
+            -414,
+            646,
+            28
+          ],
+          "hard": [
+            -414,
+            646,
+            28
+          ],
+          "menu_normal": [
+            -211,
+            435,
+            29
+          ],
+          "menu_hard": [
+            -211,
+            522,
+            29
+          ],
+          "menu_hell": [
+            -211,
+            609,
+            29
+          ],
+          "board_x": [
+            481,
+            73,
+            24
+          ],
+          "prize": [
+            0,
+            258,
+            40
+          ],
+          "lock": [
+            0,
+            417,
+            40
+          ],
+          "confirm": [
+            0,
+            585,
+            35
+          ],
+          "stop": [
+            232,
+            389,
+            40
+          ],
+          "next": [
+            -223,
+            389,
+            64
+          ]
+        }
+      },
+      "scenes": {
+        "world": "World",
+        "island": "Island",
+        "choice": "ToChoice",
+        "board": "ToBoard",
+        "normal": "ToNormalBoard",
+        "hard": "ToHardBoard",
+        "menu": "ToMenu",
+        "ready": "ToReady",
+        "manual": "ToManual",
+        "automatic": "ToAuto",
+        "running": "ToRunning",
+        "won": "ToWon",
+        "lost": "ToLost",
+        "chest": "ToChest",
+        "single": "ToItem",
+        "multi": "ToGroup",
+        "ending": "ToEnding",
+        "boundary": "ToBoundaryWon"
+      },
+      "read_only_signals": [
+        "peer",
+        "menu_hell",
+        "next"
+      ],
+      "signals": {
+        "map_labels": "ToMapLabels",
+        "entry": "ToEntry",
+        "card": "ToCard",
+        "title": "ToTrial",
+        "peer": "ToRival",
+        "board_x": "ToClose",
+        "ready_x": "ToCancelX",
+        "normal": "ToNormalMode",
+        "hard": "ToHardMode",
+        "difficulty": "ToMode",
+        "menu_normal": "ToOptionNormal",
+        "menu_hard": "ToOptionHard",
+        "menu_hell": "ToOptionHell",
+        "forbidden": "ToUnsafe",
+        "focus": "ToFocus",
+        "stamp": "ToCleared",
+        "team": "ToTeam",
+        "bolt": "ToBolt",
+        "start": "ToStart",
+        "series": "ToSeries",
+        "manual": "ToManual",
+        "automatic": "ToAuto",
+        "running": "ToNative",
+        "prize": "ToReward",
+        "lock": "ToLock",
+        "confirm": "ToOK",
+        "stop": "ToStop",
+        "next": "ToFurther",
+        "balance": "ToBalance"
+      },
+      "commands": {
+        "west": {
+          "entry": "ToWest",
+          "source": "world",
+          "control": "ToMapLabels",
+          "targets": [
+            "world"
+          ]
+        },
+        "east": {
+          "entry": "ToEast",
+          "source": "world",
+          "control": "ToMapLabels",
+          "targets": [
+            "world"
+          ]
+        },
+        "locate": {
+          "entry": "ToLocate",
+          "source": "world",
+          "control": "ToEntry",
+          "targets": [
+            "choice"
+          ]
+        },
+        "enter": {
+          "entry": "ToEnter",
+          "source": "choice",
+          "control": "ToCard",
+          "targets": [
+            "board"
+          ]
+        },
+        "openMenu": {
+          "entry": "ToOpenMenu",
+          "source": "board",
+          "control": "ToMode",
+          "targets": [
+            "menu"
+          ]
+        },
+        "chooseNormal": {
+          "entry": "ToChooseNormal",
+          "source": "menu",
+          "control": "ToOptionNormal",
+          "targets": [
+            "normal"
+          ]
+        },
+        "chooseHard": {
+          "entry": "ToChooseHard",
+          "source": "menu",
+          "control": "ToOptionHard",
+          "targets": [
+            "hard"
+          ]
+        },
+        "prepare": {
+          "entry": "ToPrepare",
+          "source": "board",
+          "control": "ToFocus",
+          "targets": [
+            "ready"
+          ]
+        },
+        "cancel": {
+          "entry": "ToCancel",
+          "source": "ready",
+          "control": "ToCancelX",
+          "targets": [
+            "board"
+          ]
+        },
+        "launch": {
+          "entry": "ToLaunch",
+          "source": "ready",
+          "control": "ToStart",
+          "targets": [
+            "won",
+            "lost",
+            "automatic",
+            "manual"
+          ]
+        },
+        "autoRun": {
+          "entry": "ToAutoRun",
+          "source": "ready",
+          "control": "ToSeries",
+          "targets": [
+            "boundary",
+            "lost",
+            "running"
+          ]
+        },
+        "enable": {
+          "entry": "ToEnable",
+          "source": "manual",
+          "control": "ToManual",
+          "targets": [
+            "won",
+            "lost",
+            "automatic"
+          ]
+        },
+        "collect": {
+          "entry": "ToCollect",
+          "source": "won",
+          "control": "ToReward",
+          "targets": [
+            "chest"
+          ]
+        },
+        "unlock": {
+          "entry": "ToUnlock",
+          "source": "chest",
+          "control": "ToLock",
+          "targets": [
+            "single",
+            "multi"
+          ]
+        },
+        "confirmItem": {
+          "entry": "ToConfirmItem",
+          "source": "single",
+          "control": "ToOK",
+          "targets": [
+            "ending"
+          ]
+        },
+        "confirmGroup": {
+          "entry": "ToConfirmGroup",
+          "source": "multi",
+          "control": "ToOK",
+          "targets": [
+            "ending"
+          ]
+        },
+        "halt": {
+          "entry": "ToHalt",
+          "source": "ending",
+          "control": "ToStop",
+          "targets": [
+            "board"
+          ]
+        },
+        "leave": {
+          "entry": "ToLeave",
+          "source": "board",
+          "control": "ToClose",
+          "targets": [
+            "world",
+            "island"
+          ]
+        }
+      },
+      "waits": {
+        "result": {
+          "entry": "ToWaitResult",
+          "targets": [
+            "won",
+            "lost"
+          ]
+        },
+        "segment": {
+          "entry": "ToWaitSegment",
+          "targets": [
+            "boundary",
+            "lost"
+          ]
+        }
+      },
+      "local_stops": [
+        "ToUnsafe"
+      ],
+      "control_bindings": {
+        "launch": "start",
+        "autoRun": "series",
+        "halt": "stop",
+        "cancel": "ready_x",
+        "chooseHard": "menu_hard",
+        "chooseNormal": "menu_normal"
+      }
+    }
+  },
+  "primary_inputs": {
+    "ToWestDo": "task",
+    "ToEastDo": "task",
+    "ToLocateDo": "task",
+    "ToEnterDo": "task",
+    "ToOpenMenuDo": "task",
+    "ToChooseNormalDo": "task",
+    "ToChooseHardDo": "task",
+    "ToPrepareDo": "task",
+    "ToCancelDo": "task",
+    "ToLaunchDo": "task",
+    "ToAutoRunDo": "task",
+    "ToEnableDo": "task",
+    "ToCollectDo": "task",
+    "ToUnlockDo": "task",
+    "ToConfirmItemDo": "task",
+    "ToConfirmGroupDo": "task",
+    "ToHaltDo": "task",
+    "ToLeaveDo": "task"
+  },
+  "public_entries": {
+    "ToWest": {
+      "role": "task"
+    },
+    "ToEast": {
+      "role": "task"
+    },
+    "ToLocate": {
+      "role": "task"
+    },
+    "ToEnter": {
+      "role": "task"
+    },
+    "ToOpenMenu": {
+      "role": "task"
+    },
+    "ToChooseNormal": {
+      "role": "task"
+    },
+    "ToChooseHard": {
+      "role": "task"
+    },
+    "ToPrepare": {
+      "role": "task"
+    },
+    "ToCancel": {
+      "role": "task"
+    },
+    "ToLaunch": {
+      "role": "task"
+    },
+    "ToAutoRun": {
+      "role": "task"
+    },
+    "ToEnable": {
+      "role": "task"
+    },
+    "ToCollect": {
+      "role": "task"
+    },
+    "ToUnlock": {
+      "role": "task"
+    },
+    "ToConfirmItem": {
+      "role": "task"
+    },
+    "ToConfirmGroup": {
+      "role": "task"
+    },
+    "ToHalt": {
+      "role": "task"
+    },
+    "ToLeave": {
+      "role": "task"
+    },
+    "ToWaitResult": {
+      "role": "wait"
+    },
+    "ToWaitSegment": {
+      "role": "wait"
+    }
+  },
+  "center_bands": [
+    "ToHell",
+    "ToHellTitle",
+    "ToHellResult",
+    "ToSpend",
+    "ToEntry",
+    "ToTrial",
+    "ToRival",
+    "ToHeader",
+    "ToGuide",
+    "ToNormalMode",
+    "ToHardMode",
+    "ToOptionNormal",
+    "ToOptionHard",
+    "ToOptionHell",
+    "ToPrepared",
+    "ToSuccess",
+    "ToFailure",
+    "ToTitle",
+    "ToReward",
+    "ToOK",
+    "ToQuantity",
+    "ToGroupTitle",
+    "ToStop",
+    "ToFurther",
+    "ToBoundary",
+    "ToCard",
+    "ToClose",
+    "ToLock"
+  ]
+}

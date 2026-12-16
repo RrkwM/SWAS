@@ -2,6 +2,7 @@
 
 import secrets
 import sqlite3
+from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from alasio.config.table.key import AlasioKeyTable
 from alasio.device.config import DeviceConfig
 from alasio.ext import env
 from alasio.logger import logger
+from msgspec.structs import asdict
 
 from module.config._index.config_generated import ConfigGenerated
 from module.config._index.task_entry import TaskEntryGenerated
@@ -21,7 +23,7 @@ from module.device import MaaDevice
 from sw_core.boss import reserve
 from sw_core.commission import Commission
 from sw_core.contracts import LedgerError, Policy, Stuck, Takeover, UnknownPage
-from sw_core.foreground import Visit, reserve_daily
+from sw_core.foreground import ExclusiveVisit, Visit, reserve_daily
 from sw_core.planning import Plan, gap_plan
 from sw_core.state import Ledger, StateStore
 
@@ -53,6 +55,28 @@ class Config(ConfigGenerated):
         saved = self.mod.config_read(self.config_name, ref)
         return saved.get(task, {}).get("Scheduler", {}).get("Enable") is True
 
+    def purchase_guard(self):
+        """Compare worker-bound settings with one fresh read, without rebinding the task."""
+        task = self.task
+        groups = [
+            (task, key)
+            for key, model in self.mod.task_index_data()[task].group.items()
+            if key != "Scheduler" and model.task == task
+        ]
+        groups.append(("General", "ResourcePolicy"))
+        ref = ModelConfigRef(task=[], group=[*groups, (task, "Scheduler")])
+        bound = {key: deepcopy(asdict(self._dict_group[key])) for key in groups if key in self._dict_group}
+
+        def unchanged():
+            if self.task != task or len(bound) != len(groups):
+                return False
+            saved = self.mod.config_read(self.config_name, ref)
+            return saved.get(task, {}).get("Scheduler", {}).get("Enable") is True and all(
+                saved.get(owner, {}).get(group) == settings for (owner, group), settings in bound.items()
+            )
+
+        return unchanged
+
     def wake_if_enabled(self, task):
         if not self.saved_enabled(task):
             return False
@@ -80,6 +104,7 @@ class Scheduler(TaskEntryGenerated):
         cfg = Config(self.config_name)
         cfg.inspect_farm = self.inspect_farm
         cfg.inspect_front = self.inspect_front
+        cfg.inspect_exclusive = self.inspect_exclusive
         return cfg
 
     def _reserve(self, store, now):
@@ -104,14 +129,40 @@ class Scheduler(TaskEntryGenerated):
             unit=guild["Maze"]["ReservePerLamp"],
         )
 
+    @staticmethod
+    def _lease_due(state, task, now, *, foreground=False):
+        """Yield without launching a second owner, even if no target is configured yet."""
+        state.require_reconciled()
+        active = state.batch
+        if not active or active.task == task:
+            return None
+        if foreground and active.mode not in ("scout", "special"):
+            # Visit re-verifies the minimized online ticket before allowing any input.
+            return None
+        if not active.task or active.ticket == state.last_ticket or active.started > now.timestamp():
+            raise Takeover("UnconfirmedTicket")
+        return now + timedelta(seconds=max(30, active.due - int(now.timestamp())))
+
     def inspect_front(self, domain, run, options):
         if not self.config.saved_enabled(self.config.task):
             self.config.task_stop()
 
         def visit():
             cfg, store, now = self.config, self.state, getnow()
+            due = self._lease_due(store.read(), cfg.task, now, foreground=True)
+            if due:
+                return due, False
             self._reserve(store, now)
-            ctx = Visit(self.device, domain, cfg.task, store, cfg.policy(), now, clock=getnow)
+            ctx = Visit(
+                self.device,
+                domain,
+                cfg.task,
+                store,
+                cfg.policy(),
+                now,
+                clock=getnow,
+                authorize=cfg.purchase_guard(),
+            )
             due = run(ctx, options)
             ctx.check()
             ctx.ledger.require_reconciled()
@@ -133,6 +184,28 @@ class Scheduler(TaskEntryGenerated):
             self.config.wake_if_enabled("FarmDailyGap")
         self.config.task_stop()
 
+    def inspect_exclusive(self, domain, run, options):
+        if not self.config.saved_enabled(self.config.task):
+            self.config.task_stop()
+
+        def visit():
+            cfg, store, now = self.config, self.state, getnow()
+            due = self._lease_due(store.read(), cfg.task, now)
+            if due:
+                return due
+            self._reserve(store, now)
+            ctx = ExclusiveVisit(self.device, domain, cfg.task, store, cfg.policy(), now, clock=getnow)
+            due = run(ctx, options)
+            ctx.check()
+            ctx.ledger.require_reconciled()
+            ctx.panel.clean()
+            if due.utcoffset() is None or due <= now:
+                raise Takeover("InvalidCooldown")
+            return due
+
+        self.config.task_delay(target=self.execute(visit))
+        self.config.task_stop()
+
     def inspect_farm(self, mode):
         if not self.config.saved_enabled(self.config.task):
             self.config.task_stop()
@@ -141,9 +214,11 @@ class Scheduler(TaskEntryGenerated):
             cfg = self.config
             store = self.state
             now = getnow()
+            snapshot = store.read()
+            due = self._lease_due(snapshot, cfg.task, now)
+            if due:
+                return due, False
             if mode == "daily_gap":
-                snapshot = store.read()
-                snapshot.require_reconciled()
                 if not (snapshot.batch and snapshot.batch.task == cfg.task) and (
                     not snapshot.daily or not snapshot.daily.valid(now)
                 ):

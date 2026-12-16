@@ -1,8 +1,8 @@
 # SWAS · 魔灵召唤自动化助手
 
-当前为 **Phase 3 真机校准审计版**。Alasio WebUI 提供六项前台任务、四项互斥的刷本计划和两个离线探针。所有玩法默认关闭。启动 WebUI 不选择设备，离线宿主不创建真机控制器。真机校准使用单独授权的有线设备和隔离配置。连战结算只在本批核账通过后允许原地确认保留未售奖励。旧批次、交易未决和凭据不一致仍须人工接管。
+当前为 **Phase 4 审计版**。Alasio WebUI 提供 14 项前台任务、6 项共享后台独占轨的任务和两个离线探针。所有玩法默认关闭。启动 WebUI 不选择设备，离线宿主不创建真机控制器。真机校准使用单独授权的有线设备和隔离配置。连战结算只在本批核账通过后允许原地确认保留未售奖励。旧批次、交易未决和凭据不一致仍须人工接管。
 
-[无人值守复验](docs/unattended.md) · [Phase 1–3 真机校准报告](docs/live_calibration_phase1_3.md) · [Phase 3 离线报告](docs/phase3.md) · [Phase 2 离线报告](docs/phase2.md) · [Phase 1 离线报告](docs/phase1.md) · [Phase 0 基线](docs/phase0.md) · [离线截图资产索引表](docs/offline_screenshot_index.md) · [开发约定](AGENTS.md) · [资源与架构](docs/architecture_and_resource_map.md) · [资产迁移](docs/legacy_maasw_migration.md) · [v6 协议](docs/reference_maafw_pipeline_v6.md)
+[Phase 4 实测与限制](docs/phase4.md) · [无人值守复验](docs/unattended.md) · [Phase 1–3 真机校准报告](docs/live_calibration_phase1_3.md) · [Phase 3 离线报告](docs/phase3.md) · [Phase 2 离线报告](docs/phase2.md) · [Phase 1 离线报告](docs/phase1.md) · [Phase 0 基线](docs/phase0.md) · [离线截图资产索引表](docs/offline_screenshot_index.md) · [开发约定](AGENTS.md) · [资源与架构](docs/architecture_and_resource_map.md) · [资产迁移](docs/legacy_maasw_migration.md) · [v6 协议](docs/reference_maafw_pipeline_v6.md)
 
 ## 启动
 
@@ -24,6 +24,13 @@
 - 每日免费福利有六个子开关。限时对手只执行玩家勾选的 NPC，拖动顺序只影响已授权的对手。世界首领按当日余次自动预留普通能量，三连模式不会自行降档。
 - 公会迷宫要同时给出每日灯数上限、普通格规则和宝箱偏好。上限包含今天玩家已用的灯。每盏计划用灯默认预留 5 体，可调为零。预留只保护普通体力，开战仍按屏幕报价核账。周期箱可独立授权。
 - 每日任务独立盘点十行及五档，领奖、未知书单抽和符文强化分别授权。刷本补差还需启用 **后台连战 → 每日差额补刷** 并选择补差项。未开启时保留快照，不自动改动开关。加仑丛林外围普通和水之地下城各实打过一场，两条路线还通过了从地图选本到返回地图的双画幅回放。
+
+### Phase 4 设置与可用范围
+
+- **定时魔法商店** 的岛店、公会店分别读取 1 小时、8 小时货架的剩余时间。玩家指定商品顺序、每轮限额和魔力石预算，默认仅核价。达到通用设置的单笔或累计比例上限即拒绝。不会点击手动刷新。未知召唤书按当前货架的份内数量和报价核对到账。未验证购买回执的商品只核价。
+- **兑换与制作** 分周兑换、月兑换、周制作。先拖动顺序，再逐项允许并设置份数。兑换还需按币种设置预算。周制作只接受已审查材料的两种炼化石，二者共用“每周魔力石总预算”，默认 0。启用实际制作后仍需预算充足，且满足单笔与累计比例限制。请将两家定时商店和研究所放在主岛可见范围。研究所未入镜或无法确认目标货架时会在当期内提前复查。本轮实测没有支付任何稀有货币或制作材料。
+- **周期副本** 的试炼之塔只接受普通与困难。目标层填 0 表示跳过。开战前重新核对任务开关、目标与通用资源策略。后台已有最小化连战时，一层一交权，临近巡检会推迟开战。公会战对手只核查窗口和指定 NPC 预览，围剿只核查开放时间，未校准的战斗不会发出。
+- **特殊副本与探索** 与四个原有刷本任务共用一张后台票据。探索默认等幸运归零，显式覆盖只放宽幸运条件。时长为 2、4、8 小时。当前仅验证探索报价、限时地下城入口与未开放状态，尚未开放自动启动。
 
 ### 后台连战设置
 
@@ -63,7 +70,7 @@ python tools/bootstrap.py --prefix $prefix
 - 任务定义在 `module/tasks/`。全局组、前台任务、连战和补差计划、离线探针的 YAML 分别位于 `module/config/general/`、`module/config/front/`、`module/config/farm/`、`module/config/probe/`。入口和 DSL 见 [mod_entry.yaml](module/config/_index/mod_entry.yaml)。中文组名在各导航 `*_i18n.json`，一级导航、队列名称分别由 `nav.index.json` 和 `queue.index.json` 保留。
 - 修改任务注册或 YAML 后先生成，再运行验证。若只做验收，直接运行 `tools/verify.py`。它先验证依赖，连续两次生成并检查文件和 Git 索引，运行 Ruff、pytest、Git 差异与未跟踪文本检查。它不会暂存或提交。发现生成漂移时保留变化并报错供审查。
 - 独立测试可以运行 `.\.venv\python.exe -m pytest -q tests`，不触发代码生成。浏览器测试使用临时 self_mod、临时数据库、回环端口及独立浏览器上下文，实际运行上游后端与工作进程。私图目录和旧项目不属于测试依赖。
-- 默认包含 v6 Schema、控件摘要、原生 Maa 内存模拟、异常诊断和账本损坏保护。仅主集成者可通过 `--replay-root` 追加经审查的 P1–P3 回放，详见 [Phase 3 报告](docs/phase3.md)。回放只向识别器传递脱敏区域，不向仓库写入私图、OCR 模型或旧项目代码。
+- 默认包含 v6 Schema、控件摘要、原生 Maa 内存模拟、异常诊断和账本损坏保护。仅主集成者可通过 `--replay-root` 追加经审查的 P1–P4 回放。可通过 `SWAS_P4_REPLAY` 与 `SWAS_LUCK_REPLAY` 加载仓外脱敏实拍包及幸运样本，详见 [Phase 4 回放步骤](docs/phase4.md#复验方法)。回放只向识别器传递脱敏区域，不向仓库写入私图、OCR 模型或旧项目代码。
 
 ## 公共资源维护
 

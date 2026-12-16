@@ -64,25 +64,6 @@
       }
     }
   },
-  "probe": {
-    "_info": {
-      "i18n": {
-        "zh-CN": "调度验证"
-      }
-    },
-    "card-ProbeAlpha-Probe": {
-      "scheduler": true,
-      "i18n": {
-        "zh-CN": "离线任务甲"
-      }
-    },
-    "card-ProbeBeta-ProbeSecond": {
-      "scheduler": true,
-      "i18n": {
-        "zh-CN": "离线任务乙"
-      }
-    }
-  },
   "farm": {
     "_info": {
       "i18n": {
@@ -111,6 +92,113 @@
       "scheduler": true,
       "i18n": {
         "zh-CN": "每日差额补刷"
+      }
+    }
+  },
+  "tower": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "周期副本"
+      }
+    },
+    "card-GuildNPC-GuildRivalPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "公会战对手"
+      }
+    },
+    "card-GuildSubjugation-SubjugationPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "魔灵围剿战"
+      }
+    },
+    "card-ToA-TowerPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "试炼之塔"
+      }
+    }
+  },
+  "magic": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "定时魔法商店"
+      }
+    },
+    "card-MagicShopIsland-MagicPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "主岛魔法商店"
+      }
+    },
+    "card-MagicShopGuild-MagicGuildPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "公会魔法商店"
+      }
+    }
+  },
+  "exchange": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "兑换与制作"
+      }
+    },
+    "card-WeeklyCraft-WeeklyCraftPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "每周制作"
+      }
+    },
+    "card-ExchangeShopWeekly-WeeklyExchangePlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "每周兑换"
+      }
+    },
+    "card-ExchangeShopMonthly-MonthlyExchangePlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "每月兑换"
+      }
+    }
+  },
+  "scout": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "特殊副本与探索"
+      }
+    },
+    "card-FarmSpecialMonster-SpecialPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "特殊地下城"
+      }
+    },
+    "card-ScoutBattle-ScoutPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "探索战斗"
+      }
+    }
+  },
+  "probe": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "调度验证"
+      }
+    },
+    "card-ProbeAlpha-Probe": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "离线任务甲"
+      }
+    },
+    "card-ProbeBeta-ProbeSecond": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "离线任务乙"
       }
     }
   }

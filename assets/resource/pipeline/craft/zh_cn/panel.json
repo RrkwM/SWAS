@@ -1,0 +1,8 @@
+{
+  "Cr4Magic": {"recognition": "TemplateMatch", "template": ["zh_cn/cr4_magic.png"], "roi": [-548, 648, 315, 66], "method": 10001, "threshold": 0.93},
+  "Cr4Info": {"recognition": "TemplateMatch", "template": ["zh_cn/cr4_info.png"], "roi": [-385, 647, 315, 68], "method": 10001, "threshold": 0.93},
+  "Cr4Title": {"recognition": "TemplateMatch", "template": ["zh_cn/cr4_title.png"], "roi": [0, 8, 0, 64], "method": 10001, "threshold": 0.96},
+  "Cr4Special": {"recognition": "TemplateMatch", "template": ["zh_cn/cr4_special.png"], "roi": [205, 77, 468, 62], "method": 10001, "threshold": 0.96},
+  "Cr4Selected": {"recognition": "TemplateMatch", "template": ["zh_cn/cr4_selected.png"], "roi": [205, 77, 468, 62], "method": 10001, "threshold": 0.96},
+  "Cr4Produce": {"recognition": "TemplateMatch", "template": ["zh_cn/cr4_make.png"], "roi": [0, 580, 0, 72], "method": 10001, "threshold": 0.96}
+}

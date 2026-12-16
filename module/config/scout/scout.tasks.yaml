@@ -1,0 +1,13 @@
+FarmSpecialMonster:
+  groups:
+    Scheduler: SchedulerU00
+    Special: SpecialPlan
+  displays:
+    - [{info: SpecialPlan}, Scheduler, Special]
+
+ScoutBattle:
+  groups:
+    Scheduler: SchedulerU00
+    Scout: ScoutPlan
+  displays:
+    - [{info: ScoutPlan}, Scheduler, Scout]

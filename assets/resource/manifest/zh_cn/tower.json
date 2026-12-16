@@ -1,0 +1,53 @@
+{
+  "activities": {
+    "tower": {
+      "reads": {
+        "energy": {"roi": [170, 7, 245, 46], "pattern": "([0-9]{1,6})/([1-9][0-9]{0,5})", "anchor": "", "only_rec": false, "threshold": 0.84, "calibrated": true, "substitutions": [["(?<=[0-9])[,，](?=[0-9]{3}(?:/|$))", ""]], "origin": "left", "reject": "[0-9]\\s+[0-9]"},
+        "energy_check": {"roi": [215, 12, 161, 37], "pattern": "([0-9]{1,6})/([1-9][0-9]{0,5})", "anchor": "", "only_rec": false, "threshold": 0.84, "calibrated": true, "substitutions": [["(?<=[0-9])[,，](?=[0-9]{3}(?:/|$))", ""]], "origin": "left", "reject": "[0-9]\\s+[0-9]"},
+        "settled": {"roi": [55, 577, 212, 76], "pattern": "([0-9]{1,6})/([1-9][0-9]{0,5})", "anchor": "", "only_rec": false, "threshold": 0.84, "calibrated": true, "substitutions": [["(?<=[0-9])[,，](?=[0-9]{3}(?:/|$))", ""]], "origin": "left", "reject": "[0-9]\\s+[0-9]"},
+        "floor": {"roi": [2, -33, 65, 31], "pattern": "[1-9][0-9]{0,2}", "anchor": "ToFocus", "only_rec": true, "threshold": 0.85, "calibrated": true, "substitutions": []},
+        "prior": {"roi": [-6, -33, 64, 30], "pattern": "[1-9][0-9]{0,2}", "anchor": "ToCleared", "only_rec": true, "threshold": 0.85, "calibrated": true, "substitutions": []},
+        "prepared": {"roi": [-160, 1, 320, 50], "pattern": "试炼之塔[-—]([1-9][0-9]{0,2})层", "anchor": "", "only_rec": false, "threshold": 0.84, "calibrated": true, "substitutions": []},
+        "cost": {"roi": [44, -6, 35, 57], "pattern": "[1-9][0-9]?", "anchor": "ToBolt", "only_rec": true, "threshold": 0.84, "calibrated": true, "substitutions": []},
+        "cost_check": {"roi": [34, 3, 52, 44], "pattern": "[1-9][0-9]?", "anchor": "ToBolt", "only_rec": true, "threshold": 0.8, "calibrated": true, "substitutions": []},
+        "end": {"roi": [-242, 636, 152, 48], "pattern": "[(（]([1-9][0-9]{0,2})层[）)]", "anchor": "", "only_rec": false, "threshold": 0.8, "calibrated": true, "substitutions": [], "origin": "right"},
+        "stage": {"roi": [-192, 10, 191, 83], "pattern": "关卡([1-9][0-9]{0,2})", "anchor": "", "only_rec": false, "threshold": 0.8, "calibrated": true, "substitutions": [], "origin": "right"},
+        "result": {"roi": [-184, 149, 368, 56], "pattern": "试炼之塔([1-9][0-9]{0,2})层[(（](普通|困难)[)）]", "anchor": "", "only_rec": false, "threshold": 0.86, "calibrated": true, "substitutions": []},
+        "awards": {"roi": [-326, 237, 644, 177], "pattern": "([1-9][0-9]{0,2})层", "anchor": "", "only_rec": false, "threshold": 0.85, "calibrated": true, "substitutions": []}
+      },
+      "ocr": {
+        "ToHell": {"calibrated": false},
+        "ToHellTitle": {"calibrated": false},
+        "ToHellResult": {"calibrated": false},
+        "ToSpend": {"calibrated": false},
+        "ToEntry": {"calibrated": true},
+        "ToMapLabels": {"calibrated": true},
+        "ToTrial": {"calibrated": true},
+        "ToRival": {"calibrated": true},
+        "ToHeader": {"calibrated": true},
+        "ToGuide": {"calibrated": true},
+        "ToNormalMode": {"calibrated": true},
+        "ToHardMode": {"calibrated": true},
+        "ToOptionNormal": {"calibrated": true},
+        "ToOptionHard": {"calibrated": true},
+        "ToOptionHell": {"calibrated": true},
+        "ToCleared": {"calibrated": true},
+        "ToPrepared": {"calibrated": true},
+        "ToStart": {"calibrated": true},
+        "ToSeries": {"calibrated": true},
+        "ToNative": {"calibrated": true},
+        "ToSuccess": {"calibrated": true},
+        "ToFailure": {"calibrated": false},
+        "ToTitle": {"calibrated": true},
+        "ToReward": {"calibrated": true},
+        "ToOK": {"calibrated": true},
+        "ToQuantity": {"calibrated": true},
+        "ToGroupTitle": {"calibrated": true},
+        "ToStop": {"calibrated": true},
+        "ToFurther": {"calibrated": true},
+        "ToBoundary": {"calibrated": true}
+      },
+      "catalog": {"modes": {"普通": "normal", "困难": "hard"}}
+    }
+  }
+}

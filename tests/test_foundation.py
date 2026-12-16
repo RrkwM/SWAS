@@ -102,6 +102,16 @@ def test_self_mod_contract():
         "GuildMaze",
         "DailyMission",
         "FarmDailyGap",
+        "MagicShopIsland",
+        "MagicShopGuild",
+        "ExchangeShopWeekly",
+        "ExchangeShopMonthly",
+        "WeeklyCraft",
+        "ToA",
+        "GuildNPC",
+        "GuildSubjugation",
+        "FarmSpecialMonster",
+        "ScoutBattle",
     }
     assert all(callable(getattr(Scheduler, name)) for name in names | {"StopGame", "StopDevice", "GotoMain"})
     for path in CONFIG.rglob("*.json"):

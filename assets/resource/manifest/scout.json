@@ -1,0 +1,66 @@
+{
+  "activities": {
+    "scout": {
+      "catalog": {
+        "task": "ScoutBattle",
+        "mode": "scout",
+        "required_ocr": ["gate", "hint", "duration", "launch", "row", "pick"],
+        "max_pages": 10,
+        "review_minutes": 30,
+        "area": [290, 189, 320, 99],
+        "close": [516, 65, 83, 75],
+        "detail_x": [465, 32, 82, 69],
+        "arrow": [-168, 193, 55, 484],
+        "calibration": {"launch": {"calibrated": false}, "receipt": {"calibrated": false}, "settlement": {"calibrated": false}},
+        "hours": [2, 4, 8],
+        "covered_digits": {"4": "selected_4", "8": "selected_8"},
+        "offers": [[-90, 426, 185, 132], [100, 426, 185, 132], [290, 426, 185, 132]],
+        "launch": [75, 575, 240, 96],
+        "targets": {"Giant": {"calibrated": true}, "Steel": {"calibrated": true}}
+      },
+      "scenes": {"panel": "Sc4Panel", "list": "Sc4List", "gate": "Gate"},
+      "read_only_signals": ["launch"],
+      "signals": {
+        "area": "Sc4Area",
+        "close": "Sc4Close",
+        "detail_x": "Sc4DetailX",
+        "arrow": "Sc4Arrow",
+        "row": "Sc4Row",
+        "hint": "Sc4Empty",
+        "duration": "Sc4Duration",
+        "pick": "Sc4Pick",
+        "gate": "Sc4Entry",
+        "repeat": "RepeatButton",
+        "move": "MoveButton",
+        "check": "Sc4Check",
+        "bolt": "Sc4Bolt",
+        "choice": "Sc4Choice",
+        "selected_4": "Sc4Four",
+        "selected_8": "Sc4Eight",
+        "launch": "Sc4Start"
+      },
+      "commands": {
+        "open": {"entry": "Sc4Open", "source": "gate", "control": "Sc4Entry", "targets": ["panel"]},
+        "close": {"entry": "Sc4ClosePanel", "source": "panel", "control": "Sc4Close", "targets": ["gate"]},
+        "choose": {"entry": "Sc4Choose", "source": "list", "control": "Sc4Choice", "targets": ["list"]},
+        "browse": {"entry": "Sc4Browse", "source": "panel", "control": "Sc4Area", "targets": ["list"]},
+        "more": {"entry": "Sc4More", "source": "list", "control": "Sc4Row", "targets": ["list"]},
+        "pick": {"entry": "Sc4Select", "source": "list", "control": "Sc4Pick", "targets": ["list"]},
+        "back": {"entry": "Sc4Back", "source": "list", "control": "Sc4DetailX", "targets": ["panel"]}
+      },
+      "local_stops": ["Sc4Unsafe"]
+    }
+  },
+  "public_entries": {
+    "Sc4Open": {"role": "task"},
+    "Sc4ClosePanel": {"role": "task"},
+    "Sc4Choose": {"role": "task"},
+    "Sc4Browse": {"role": "task"},
+    "Sc4More": {"role": "task"},
+    "Sc4Select": {"role": "task"},
+    "Sc4Back": {"role": "task"}
+  },
+  "primary_inputs": {"Sc4OpenDo": "task", "Sc4ClosePanelDo": "task", "Sc4ChooseDo": "task", "Sc4BrowseDo": "task", "Sc4MoreDo": "task", "Sc4SelectDo": "task", "Sc4BackDo": "task"},
+  "center_bands": ["Sc4Paid", "Sc4Close", "Sc4DetailX", "Sc4Title", "Sc4Area", "Sc4Empty", "Sc4Duration", "Sc4Start", "Sc4Power", "Sc4Check", "Sc4Bolt", "Sc4Choice", "Sc4Four", "Sc4Eight"],
+  "vertical_lists": ["Sc4Arrow", "Sc4Row", "Sc4Pick"]
+}

@@ -19,7 +19,7 @@ Token = Annotated[str, msgspec.Meta(min_length=1, max_length=128)]
 
 class Batch(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
     ticket: Token
-    mode: Literal["online", "scout", "single"]
+    mode: Literal["online", "scout", "single", "special"]
     status: Literal["starting", "running", "settling"]
     task: str = ""
     target: str = ""
@@ -43,6 +43,8 @@ class Batch(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaul
     prior: Count = 0
     snapshot_at: Count = 0
     minimized: bool = False
+    duration: Count = 0
+    fragments: Count | None = None
 
 
 class Totals(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
@@ -59,6 +61,24 @@ class Receipt(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defa
     status: Token
     due: Count = 0
     values: dict[Token, Count] = msgspec.field(default_factory=dict)
+
+
+class Cycle(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
+    """One refresh, week or month. Item limits and budgets survive process restarts."""
+
+    start: Count
+    end: Count
+    counts: dict[Token, Count] = msgspec.field(default_factory=dict)
+    spent: dict[Token, Count] = msgspec.field(default_factory=dict)
+    opening_mana: Count | None = None
+
+
+class TowerProgress(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
+    """Last verified cleared floor in one monthly window, keyed by difficulty."""
+
+    start: Count
+    floor: Count
+    observed_at: Count
 
 
 class MissionRow(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
@@ -132,6 +152,9 @@ class Ledger(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defau
     paid_floor: Count = 0
     front_spent: Count = 0
     possible_credit: bool = False
+    shop_refresh: dict[Token, Count] = msgspec.field(default_factory=dict)
+    cycles: dict[Token, Cycle] = msgspec.field(default_factory=dict)
+    tower: dict[Token, TowerProgress] = msgspec.field(default_factory=dict)
 
     @property
     def protect_online(self):
@@ -142,6 +165,18 @@ class Ledger(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defau
             raise LedgerError("PendingConfirmation")
         if self.daily is not None and self.daily_floor is not None:
             raise LedgerError("AmbiguousDailyEvidence")
+        for key, cycle in self.cycles.items():
+            if (
+                cycle.start >= cycle.end
+                or cycle.end > self.shop_refresh.get(key, cycle.end)
+                or bool(cycle.spent.get("mana")) != bool(cycle.opening_mana)
+                or cycle.spent.get("mana", 0) > (cycle.opening_mana or 0)
+                or not cycle.counts
+                or not cycle.spent
+                or not all(cycle.counts.values())
+                or not all(cycle.spent.values())
+            ):
+                raise LedgerError("InvalidCycleReceipt")
         if (self.paid_floor or self.front_spent or self.possible_credit) and (
             not self.batch
             or self.batch.mode != "online"
@@ -152,7 +187,7 @@ class Ledger(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defau
 
 
 class Envelope(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
-    version: Literal[1, 2, 3]
+    version: Literal[1, 2, 3, 4]
     profile: str
     data: Ledger
     sha256: str
@@ -182,7 +217,7 @@ class StateStore:
         except (OSError, msgspec.DecodeError, ValueError, TypeError, OverflowError) as exc:
             raise LedgerError("LedgerUnavailable") from exc
 
-    def _pack(self, data: Ledger, version=3) -> bytes:
+    def _pack(self, data: Ledger, version=4) -> bytes:
         digest = hashlib.sha256(msgspec.json.encode([version, self.profile, data])).hexdigest()
         return msgspec.json.encode(Envelope(version, self.profile, data, digest))
 
@@ -200,6 +235,14 @@ class StateStore:
             legacy = msgspec.json.decode(raw)["data"]
             if len(legacy) != 4 or (record.data.batch and len(legacy["batch"]) != 3):
                 raise LedgerError("InvalidLegacyLedger")
+        batch = record.data.batch
+        if record.version < 4 and (
+            record.data.shop_refresh
+            or record.data.cycles
+            or record.data.tower
+            or (batch and (batch.mode == "special" or batch.duration or batch.fragments is not None))
+        ):
+            raise LedgerError("InvalidLegacyLedger")
         if record.version < 3 and (
             record.data.receipts
             or record.data.paid_floor

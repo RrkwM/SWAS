@@ -1,0 +1,21 @@
+{
+  "Ex4Shop": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_shop.png"], "roi": [-297, 635, 280, 78], "method": 10001, "threshold": 0.94},
+  "Ex4Gift": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_gift.png"], "roi": [16, 596, 368, 69], "method": 10001, "threshold": 0.92},
+  "Ex4Exchange": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_exchange.png"], "roi": [14, 426, 340, 76], "method": 10001, "threshold": 0.94},
+  "Ex4Selected": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_selected.png"], "roi": [19, 426, 336, 76], "method": 10001, "threshold": 0.954},
+  "Ex4Dim": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_dim.png"], "roi": [19, 426, 336, 76], "method": 10001, "threshold": 0.95},
+  "Ex4Sold": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_sold.png"], "roi": [0, 286, 0, 91], "method": 10001, "threshold": 0.94},
+  "Ex4TabHonor": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_off_honor.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.989},
+  "Ex4OnHonor": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_on_honor.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.986},
+  "Ex4TabMedal": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_off_medal.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.989},
+  "Ex4OnMedal": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_on_medal.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.986},
+  "Ex4OnLeague": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_on_league.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.986},
+  "Ex4TabGuild": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_off_guild.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.989},
+  "Ex4OnGuild": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_on_guild.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.986},
+  "Ex4TabCrystal": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_off_crystal.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.989},
+  "Ex4OnCrystal": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_on_crystal.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.986},
+  "Ex4TabCoin": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_off_coin.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.989},
+  "Ex4OnCoin": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_on_coin.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.986},
+  "Ex4OnTower": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_on_tower.png"], "roi": [0, 78, 0, 73], "method": 10001, "threshold": 0.986},
+  "Ex4Purchase": {"recognition": "TemplateMatch", "template": ["zh_cn/exc4_buy.png"], "roi": [0, 521, 0, 123], "method": 10001, "threshold": 0.95}
+}

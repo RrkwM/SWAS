@@ -5,6 +5,15 @@
   "RestartGame": {
     "zh-CN": "游戏重启占位（无操作）"
   },
+  "WeeklyCraft": {
+    "zh-CN": "每周制作"
+  },
+  "ExchangeShopWeekly": {
+    "zh-CN": "每周兑换"
+  },
+  "ExchangeShopMonthly": {
+    "zh-CN": "每月兑换"
+  },
   "FarmAmeriaLucky": {
     "zh-CN": "幸运优先"
   },
@@ -35,10 +44,31 @@
   "DailyMission": {
     "zh-CN": "每日任务"
   },
+  "MagicShopIsland": {
+    "zh-CN": "主岛魔法商店"
+  },
+  "MagicShopGuild": {
+    "zh-CN": "公会魔法商店"
+  },
   "ProbeAlpha": {
     "zh-CN": "离线任务甲"
   },
   "ProbeBeta": {
     "zh-CN": "离线任务乙"
+  },
+  "FarmSpecialMonster": {
+    "zh-CN": "特殊地下城"
+  },
+  "ScoutBattle": {
+    "zh-CN": "探索战斗"
+  },
+  "GuildNPC": {
+    "zh-CN": "公会战对手"
+  },
+  "GuildSubjugation": {
+    "zh-CN": "魔灵围剿战"
+  },
+  "ToA": {
+    "zh-CN": "试炼之塔"
   }
 }

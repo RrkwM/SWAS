@@ -1,0 +1,25 @@
+{
+  "activities": {
+    "scout": {
+      "catalog": {"titles": {"巨人地下城": "Giant", "钢铁地下城": "Steel"}, "floors": {"深渊困难": "AbyssHard"}},
+      "reads": {
+        "rows": {"roi": [-342, 213, 170, 445], "anchor": "", "threshold": 0.84, "only_rec": false, "pattern": "[一-龥]{2,9}地下城", "substitutions": [], "calibrated": true, "axis": "vertical"},
+        "stage": {"roi": [31, 239, 330, 50], "anchor": "", "threshold": 0.87, "only_rec": true, "pattern": "(.+地下城)(深渊困难)", "substitutions": [], "calibrated": true},
+        "duration": {"roi": [-69, -2, 68, 34], "anchor": "", "threshold": 0.83, "only_rec": true, "pattern": "([248])?小时", "substitutions": [], "calibrated": true},
+        "price": {"roi": [21, -3, 57, 33], "anchor": "", "threshold": 0.87, "only_rec": true, "pattern": "[1-9][0-9]{0,4}", "substitutions": [], "calibrated": true},
+        "price_check": {"roi": [21, 0, 57, 29], "anchor": "", "threshold": 0.85, "only_rec": true, "pattern": "[1-9][0-9]{0,4}", "substitutions": [], "calibrated": true},
+        "runs": {"roi": [-64, 46, 134, 37], "anchor": "", "threshold": 0.88, "only_rec": true, "pattern": "([1-9][0-9]{0,4})次", "substitutions": [], "calibrated": true},
+        "runs_check": {"roi": [-49, 46, 104, 37], "anchor": "", "threshold": 0.84, "only_rec": true, "pattern": "([1-9][0-9]{0,4})次", "substitutions": [], "calibrated": true}
+      },
+      "ocr": {
+        "Sc4Paid": {"calibrated": false},
+        "Sc4Row": {"calibrated": true},
+        "Sc4Entry": {"calibrated": true},
+        "Sc4Empty": {"calibrated": true},
+        "Sc4Duration": {"calibrated": true},
+        "Sc4Start": {"calibrated": true},
+        "Sc4Pick": {"calibrated": true}
+      }
+    }
+  }
+}

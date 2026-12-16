@@ -125,6 +125,24 @@ def assert_data_boundary(source, filename, names, pages):
             raise AssertionError((filename, node.lineno, "single-target exception"))
 
 
+def test_business_code_does_not_name_scheduler_tasks():
+    tasks = {
+        node.args[0].value
+        for source in (ROOT / "module/tasks").rglob("*.py")
+        for node in ast.walk(ast.parse(source.read_bytes()))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "alasio_task"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+    }
+    assert tasks
+    for file in (ROOT / "sw_core").rglob("*.py"):
+        for node in ast.walk(ast.parse(file.read_bytes())):
+            if isinstance(node, ast.Constant):
+                assert node.value not in tasks, (file, node.lineno, "scheduler task in domain code")
+
+
 def test_architecture_boundary():
     names = resource_names()
     pages = set(json.loads((BUNDLE / "manifest/hub.json").read_bytes())["pages"])
@@ -506,17 +524,17 @@ def test_relative_swipes_in_every_activity(tmp_path):
                 if n.get("recognition") == "ColorMatch":
                     # The same color range can be a live OCR filter for a stop
                     # condition. Move its probe without changing its type or bounds.
-                    n.update(roi=[0, 380, 0, 132], count=1, connected=False)
+                    n.update(roi=[0, 200, 0, 312], count=1, connected=False)
                     continue
                 n.clear()
                 n.update(
                     recognition="TemplateMatch",
                     template=marker,
-                    roi=[0, 380, 0, 132],
+                    roi=[0, 200, 0, 312],
                     method=5,
                     threshold=0.94,
                 )
-    assert len(requests) >= 13
+    assert len(requests) >= 26
     for path, data in pipelines.items():
         write_json(path, data)
     dev = device_for(bundle=root)
@@ -528,15 +546,24 @@ def test_relative_swipes_in_every_activity(tmp_path):
 
     dev.driver.swipe = drag
     for width in (1280, 1680):
-        x, y = width // 2 - w // 2, 430
-        image = np.zeros((720, width, 3), np.uint8)
-        image[y : y + h, x : x + w] = patch
-        dev.driver.frames.clear()
-        dev.driver.frames.append(image)
+        x = width // 2 - w // 2
         for domain, name, action in requests:
+            # The pivot can be in either half of the screen. Relocate the fixture
+            # so both endpoints are strictly inside the native controller canvas.
+            dy = action.get("begin_offset", [0, 0])[1]
+            ey = action["end_offset"][1]
+            y = min(430, 714 - h - max(0, dy, ey))
+            assert y + min(0, dy, ey) >= 5, (domain, name)
+            image = np.zeros((720, width, 3), np.uint8)
+            image[y : y + h, x : x + w] = patch
+            dev.driver.frames.clear()
+            dev.driver.frames.append(image)
             p = Panel(dev, domain, lambda: None)
             events.clear()
-            p.act(name, restrict=(x - 5, y - 5, w + 10, h + 10))
+            try:
+                p.act(name, restrict=(x - 5, y - 5, w + 10, h + 10))
+            except (UnknownPage, Takeover) as error:
+                raise AssertionError((domain, name, width, events)) from error
             [(left, top, right, bottom, duration)] = events
             ox, oy = x + w // 2, y + h // 2
             dx, dy = action.get("begin_offset", [0, 0])[:2]
@@ -707,7 +734,13 @@ def test_false_calibration_table_tracks_all_domains():
     from sw_core.resources import read_manifest
 
     spec = read_manifest(BUNDLE)
-    report = (ROOT / "docs/phase3.md").read_text(encoding="utf8").split("## 待校准的识别项", 1)[1]
+    report = "\n".join(
+        (ROOT / f"docs/phase{phase}.md")
+        .read_text(encoding="utf8")
+        .split("## 待校准的识别项", 1)[1]
+        .split("\n## ", 1)[0]
+        for phase in (3, 4)
+    )
     for name, workflow in [*spec["activities"].items(), ("farm", spec["battle"])]:
         (line,) = [row for row in report.splitlines() if row.startswith("| " + name + " |")]
         cols = line.split("|")
@@ -756,6 +789,103 @@ def test_only_local_close_job_can_enter_its_bound_confirmation(tmp_path, mutatio
     write_json(file, nodes)
     write_json(fragment, data)
     with pytest.raises(ValueError):
+        verify(root)
+    with pytest.raises(Takeover, match="InvalidManifest"):
+        device_for(bundle=root)
+
+
+def test_inventory_dialogs_target_their_own_button_centers():
+    """Quote, capacity, and quality dialogs have different vertical offsets."""
+    commands = json.loads((BUNDLE / "manifest/farm.json").read_bytes())["battle"]["commands"]
+    nodes = json.loads((BUNDLE / "pipeline/farm/battle.json").read_bytes())
+    for key in ("open_bag", "confirm_bag", "confirm_result", "accept_quality", "cancel_quality"):
+        command = commands[key]
+        click = nodes[nodes[command["entry"]]["next"][-1]]
+        assert click["all_of"][0] == command["control"]
+        assert click["action"] == "Click" and click["target_method"] == "Center"
+
+
+@pytest.mark.parametrize(
+    "key, area",
+    [
+        ("unknown", [10, 10, 2]),
+        ("badge", [0, 404]),
+        ("badge", [True, 20, 2]),
+        ("badge", [0, 0, 12]),
+        ("badge", [640, 50, 40]),
+        ("badge", [0, 360, 100]),
+    ],
+)
+def test_reward_control_bounds_must_be_bound_and_local(tmp_path, key, area):
+    root = copy_bundle(tmp_path)
+    file = root / "manifest/guild.json"
+    data = json.loads(file.read_bytes())
+    data["activities"]["guild"]["catalog"]["control_centers"][key] = area
+    write_json(file, data)
+    with pytest.raises(ValueError, match="control"):
+        verify(root)
+    with pytest.raises(Takeover, match="InvalidManifest"):
+        device_for(bundle=root)
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+@pytest.mark.parametrize("domain, key", [("guild", "badge"), ("tower", "menu_hard")])
+def test_control_must_stay_in_its_own_column_or_menu_row(width, domain, key):
+    from sw_core.foreground import View
+    from sw_core.guild_map import centered
+    from tests.test_arena import Frame, workflow
+
+    spec = workflow(domain)
+    frame = Frame(spec, "test", width)
+    dx, y, radius = spec.catalog["control_centers"][key]
+    point = frame.box(640 + dx - 28, y - 15)
+    frame.set(key, point)
+    assert centered(View(spec, frame, ""), key) == point
+    x, y, w, h = point
+    frame.set(key, (x + radius + 1, y, w, h) if domain == "guild" else (x, y + radius + 1, w, h))
+    with pytest.raises(Takeover, match="MisplacedControl"):
+        centered(View(spec, frame, ""), key)
+
+
+@pytest.mark.parametrize(
+    "domain, command, signal",
+    [
+        ("tower", "chooseHard", "menu_hell"),
+        ("tower", "enter", "peer"),
+        ("tower", "halt", "next"),
+        ("tower", "launch", "series"),
+        ("tower", "autoRun", "start"),
+        ("magic", "cancel", "buy"),
+        ("exchange", "cancelmultiple", "purchase"),
+        ("craft", "make", "exit"),
+        ("guild", "opponents", "second"),
+        ("guild", "opponents", "third"),
+        ("guild", "dismiss", "attack"),
+        ("scout", "back", "launch"),
+    ],
+)
+@pytest.mark.parametrize("nested", [False, True])
+def test_forbidden_control_substitutions(tmp_path, domain, command, signal, nested):
+    root = copy_bundle(tmp_path)
+    fragment = root / "manifest" / (domain + ".json")
+    data = json.loads(fragment.read_bytes())
+    workflow = data["activities"][domain]
+    assert signal in workflow.get("read_only_signals", []) or command in workflow["control_bindings"]
+    step = workflow["commands"][command]
+    files = {p: json.loads(p.read_bytes()) for p in (root / "pipeline" / domain).rglob("*.json")}
+    nodes = {name: node for group in files.values() for name, node in group.items()}
+    # Change both sides of the binding so simple graph equality cannot catch the defect.
+    unsafe = workflow["signals"][signal]
+    action = nodes[step["entry"]]["next"][-1]
+    path = next(k for k, content in files.items() if action in content)
+    if nested:
+        alias = "CompositeEvidenceForTest"
+        files[path][alias] = {"recognition": "Or", "any_of": [step["control"], unsafe]}
+        unsafe = alias
+    step["control"] = nodes[action]["all_of"][0] = unsafe
+    write_json(path, files[path])
+    write_json(fragment, data)
+    with pytest.raises(ValueError, match="Read-only signal|Mismatched control binding"):
         verify(root)
     with pytest.raises(Takeover, match="InvalidManifest"):
         device_for(bundle=root)

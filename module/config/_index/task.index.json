@@ -20,6 +20,27 @@
     },
     "config": {"task": ["RestartGame"], "group": []}
   },
+  "WeeklyCraft": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "WeeklyCraft"},
+      "Craft": {"file": "exchange/exchange_model.py", "cls": "WeeklyCraftPlan", "task": "WeeklyCraft"}
+    },
+    "config": {"task": ["WeeklyCraft"], "group": []}
+  },
+  "ExchangeShopWeekly": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "ExchangeShopWeekly"},
+      "Weekly": {"file": "exchange/exchange_model.py", "cls": "WeeklyExchangePlan", "task": "ExchangeShopWeekly"}
+    },
+    "config": {"task": ["ExchangeShopWeekly"], "group": []}
+  },
+  "ExchangeShopMonthly": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "ExchangeShopMonthly"},
+      "Monthly": {"file": "exchange/exchange_model.py", "cls": "MonthlyExchangePlan", "task": "ExchangeShopMonthly"}
+    },
+    "config": {"task": ["ExchangeShopMonthly"], "group": []}
+  },
   "FarmAmeriaLucky": {
     "group": {
       "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "FarmAmeriaLucky"},
@@ -97,6 +118,20 @@
     },
     "config": {"task": ["General"], "group": []}
   },
+  "MagicShopIsland": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "MagicShopIsland"},
+      "Magic": {"file": "magic/magic_model.py", "cls": "MagicPlan", "task": "MagicShopIsland"}
+    },
+    "config": {"task": ["MagicShopIsland"], "group": []}
+  },
+  "MagicShopGuild": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "MagicShopGuild"},
+      "Magic": {"file": "magic/magic_model.py", "cls": "MagicGuildPlan", "task": "MagicShopGuild"}
+    },
+    "config": {"task": ["MagicShopGuild"], "group": []}
+  },
   "ProbeAlpha": {
     "group": {
       "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "ProbeAlpha"},
@@ -110,6 +145,41 @@
       "Probe": {"file": "probe/probe_model.py", "cls": "ProbeSecond", "task": "ProbeBeta"}
     },
     "config": {"task": ["ProbeBeta"], "group": []}
+  },
+  "FarmSpecialMonster": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "FarmSpecialMonster"},
+      "Special": {"file": "scout/scout_model.py", "cls": "SpecialPlan", "task": "FarmSpecialMonster"}
+    },
+    "config": {"task": ["FarmSpecialMonster"], "group": []}
+  },
+  "ScoutBattle": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "ScoutBattle"},
+      "Scout": {"file": "scout/scout_model.py", "cls": "ScoutPlan", "task": "ScoutBattle"}
+    },
+    "config": {"task": ["ScoutBattle"], "group": []}
+  },
+  "GuildNPC": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "GuildNPC"},
+      "GuildRival": {"file": "tower/tower_model.py", "cls": "GuildRivalPlan", "task": "GuildNPC"}
+    },
+    "config": {"task": ["GuildNPC"], "group": []}
+  },
+  "GuildSubjugation": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "GuildSubjugation"},
+      "Subjugation": {"file": "tower/tower_model.py", "cls": "SubjugationPlan", "task": "GuildSubjugation"}
+    },
+    "config": {"task": ["GuildSubjugation"], "group": []}
+  },
+  "ToA": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "ToA"},
+      "Tower": {"file": "tower/tower_model.py", "cls": "TowerPlan", "task": "ToA"}
+    },
+    "config": {"task": ["ToA"], "group": []}
   },
   "_global_bind": {
     "group": {

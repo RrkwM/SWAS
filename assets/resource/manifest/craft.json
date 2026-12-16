@@ -1,0 +1,286 @@
+{
+  "activities": {
+    "craft": {
+      "catalog": {
+        "recheck_minutes": 60,
+        "schedules": {
+          "WeeklyCraft": "weekly"
+        },
+        "items": {
+          "Reappraisal": {
+            "key": "regular",
+            "output": "output",
+            "materials": [
+              "fire",
+              "water",
+              "wind",
+              "pure"
+            ],
+            "currency": "mana",
+            "period": "weekly",
+            "calibrated": true
+          },
+          "AncientReappraisal": {
+            "key": "ancient",
+            "output": "elder",
+            "materials": [
+              "shard",
+              "vortex"
+            ],
+            "currency": "mana",
+            "period": "weekly",
+            "calibrated": true
+          }
+        },
+        "button": [
+          172,
+          619
+        ],
+        "wallet": [
+          399,
+          117
+        ],
+        "fee": [
+          -47,
+          36
+        ],
+        "product": [
+          -102,
+          324
+        ],
+        "list": {
+          "anchor": [
+            -291,
+            111
+          ],
+          "column": -510,
+          "top": 176,
+          "bottom": 428,
+          "minMove": 14,
+          "maxMove": 370,
+          "jitter": 8,
+          "turns": 4
+        },
+        "ground": [
+          -176,
+          -60,
+          22
+        ],
+        "materials": {
+          "stride": 107,
+          "label": 52,
+          "row": 489,
+          "tolerance": 5
+        },
+        "extras": {
+          "creature": {
+            "calibrated": false
+          },
+          "receipt_dialog": {
+            "calibrated": false
+          }
+        },
+        "budget": "mana"
+      },
+      "scenes": {
+        "island": "Island",
+        "building": "Cr4Building",
+        "desk": "Cr4Desk",
+        "recipes": "Cr4Recipes",
+        "detail": "Cr4Detail"
+      },
+      "signals": {
+        "lab": "Cr4Lab",
+        "magic": "Cr4Magic",
+        "info": "Cr4Info",
+        "title": "Cr4Title",
+        "special": "Cr4Special",
+        "selected": "Cr4Selected",
+        "exit": "Cr4Exit",
+        "wallet": "Cr4Wallet",
+        "produce": "Cr4Produce",
+        "mana": "Cr4Mana",
+        "regular": "Cr4Regular",
+        "ancient": "Cr4Ancient",
+        "output": "Cr4Output",
+        "elder": "Cr4Elder",
+        "fire": "Cr4Fire",
+        "water": "Cr4Water",
+        "wind": "Cr4Wind",
+        "pure": "Cr4Pure",
+        "shard": "Cr4Shard",
+        "vortex": "Cr4Vortex",
+        "ground": "Cr4Ground",
+        "layout": "Cr4Layout"
+      },
+      "commands": {
+        "select": {
+          "entry": "Cr4EnterSelect",
+          "source": "island",
+          "control": "Cr4Lab",
+          "targets": [
+            "building"
+          ]
+        },
+        "open": {
+          "entry": "Cr4EnterOpen",
+          "source": "building",
+          "control": "Cr4Magic",
+          "targets": [
+            "desk"
+          ]
+        },
+        "special": {
+          "entry": "Cr4EnterSpecial",
+          "source": "desk",
+          "control": "Cr4Special",
+          "targets": [
+            "recipes"
+          ]
+        },
+        "earlier": {
+          "entry": "Cr4EnterEarlier",
+          "source": "recipes",
+          "control": "Cr4Selected",
+          "targets": [
+            "recipes"
+          ]
+        },
+        "regular": {
+          "entry": "Cr4EnterRegular",
+          "source": "recipes",
+          "control": "Cr4Regular",
+          "targets": [
+            "detail"
+          ]
+        },
+        "ancient": {
+          "entry": "Cr4EnterAncient",
+          "source": "recipes",
+          "control": "Cr4Ancient",
+          "targets": [
+            "detail"
+          ]
+        },
+        "close": {
+          "entry": "Cr4EnterClose",
+          "source": "desk",
+          "control": "Cr4Exit",
+          "targets": [
+            "building",
+            "island"
+          ]
+        },
+        "unselect": {
+          "entry": "Cr4EnterUnselect",
+          "source": "building",
+          "control": "Cr4Ground",
+          "targets": [
+            "island"
+          ]
+        },
+        "make": {
+          "entry": "Cr4EnterMake",
+          "source": "detail",
+          "control": "Cr4Produce",
+          "targets": [
+            "detail"
+          ]
+        }
+      },
+      "waits": {
+        "settle": {
+          "entry": "Cr4WaitSettle",
+          "targets": [
+            "island"
+          ]
+        },
+        "result": {
+          "entry": "Cr4WaitResult",
+          "targets": [
+            "detail"
+          ]
+        }
+      },
+      "local_stops": [],
+      "surfaces": {
+        "grass": {
+          "regions": [
+            [
+              -11,
+              0,
+              22,
+              22
+            ]
+          ],
+          "lower": [
+            124,
+            148,
+            39
+          ],
+          "upper": [
+            167,
+            194,
+            86
+          ],
+          "coverage": 0.985
+        }
+      },
+      "control_bindings": {
+        "make": "produce"
+      }
+    }
+  },
+  "primary_inputs": {
+    "Cr4DoSelect": "task",
+    "Cr4DoOpen": "task",
+    "Cr4DoSpecial": "task",
+    "Cr4DoEarlier": "task",
+    "Cr4DoRegular": "task",
+    "Cr4DoAncient": "task",
+    "Cr4DoClose": "task",
+    "Cr4DoUnselect": "task",
+    "Cr4DoMake": "task"
+  },
+  "public_entries": {
+    "Cr4EnterSelect": {
+      "role": "task"
+    },
+    "Cr4EnterOpen": {
+      "role": "task"
+    },
+    "Cr4EnterSpecial": {
+      "role": "task"
+    },
+    "Cr4EnterEarlier": {
+      "role": "task"
+    },
+    "Cr4EnterRegular": {
+      "role": "task"
+    },
+    "Cr4EnterAncient": {
+      "role": "task"
+    },
+    "Cr4EnterClose": {
+      "role": "task"
+    },
+    "Cr4EnterUnselect": {
+      "role": "task"
+    },
+    "Cr4EnterMake": {
+      "role": "task"
+    },
+    "Cr4WaitSettle": {
+      "role": "wait"
+    },
+    "Cr4WaitResult": {
+      "role": "wait"
+    }
+  },
+  "center_bands": [
+    "Cr4Title",
+    "Cr4Produce",
+    "Cr4Mana"
+  ],
+  "vertical_lists": []
+}

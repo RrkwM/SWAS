@@ -3,7 +3,7 @@
   "pages": {"home": "Island", "map": "World", "portal": "Gate", "routes": "Destinations"},
   "interference": {
     "common": {
-      "owned": {"FbNotices": "NoticeEvidence", "ArCompact": "NoticeX", "FbMailbox": "NoticeX"},
+      "owned": {"FbNotices": "NoticeEvidence", "ArCompact": "NoticeX", "FbMailbox": "NoticeX", "GgPreview": "NoticeX"},
       "guard": "BlockStacked",
       "barrier": "BlockOverlay",
       "actions": {"DismissOffer": "dismiss", "DismissNotice": "dismiss", "DismissWeb": "dismiss", "DismissNextWeb": "dismiss", "DismissCalendar": "dismiss", "DismissPass": "dismiss", "CancelPlatform": "dismiss", "LateOffer": "local_recovery", "LateCalendar": "local_recovery", "LatePass": "local_recovery"}
@@ -19,5 +19,5 @@
     "CloseDestinations": {"role": "edge", "source": "routes", "target": "home"}
   },
   "primary_inputs": {"Begin": "startup", "OpenWorldChecked": "navigation", "BackToIslandChecked": "navigation", "SelectGateChecked": "navigation", "ShowDestinationsChecked": "navigation", "CloseDestinationsChecked": "navigation"},
-  "center_bands": ["Title", "Loading", "NoticeTitle", "PlatformTitle", "WebTitle", "Pending", "BlockInfo", "OfferUpdate", "OfferSelection"]
+  "center_bands": ["Title", "Loading", "NoticeTitle", "PlatformTitle", "WebTitle", "Pending", "BlockInfo", "OfferUpdate", "OfferSelection", "OfferFooter"]
 }

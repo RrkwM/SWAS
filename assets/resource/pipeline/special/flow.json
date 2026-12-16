@@ -1,0 +1,62 @@
+{
+  "Sp4Unsafe": {"recognition": "Or", "any_of": ["Sp4Paid", "BlockInfo", "BlockMailbox"], "action": "StopTask"},
+  "Sp4Close": {"recognition": "TemplateMatch", "template": ["common/rb_exit.png"], "roi": [0, 62, 0, 80], "method": 5, "threshold": 0.91},
+  "Sp4DetailX": {"recognition": "TemplateMatch", "template": ["common/rb_list_x.png"], "roi": [0, 38, 0, 58], "method": 10001, "threshold": 0.92},
+  "Sp4Title": {"recognition": "TemplateMatch", "template": ["zh_cn/rb_list.png"], "roi": [0, 32, 0, 68], "method": 10001, "threshold": 0.91},
+  "Sp4Arrow": {"recognition": "TemplateMatch", "template": ["common/rb_arrow.png"], "roi": [264, 190, 520, 490], "method": 10001, "threshold": 0.9},
+  "Sp4Area": {"recognition": "TemplateMatch", "template": ["zh_cn/rb_cairos.png"], "roi": [0, 330, 0, 74], "method": 10001, "threshold": 0.91},
+  "Sp4Header": {"recognition": "TemplateMatch", "template": ["zh_cn/rb_header.png"], "roi": [0, 65, 0, 72], "method": 10001, "threshold": 0.9},
+  "Sp4EmptyPanel": {"recognition": "TemplateMatch", "template": ["zh_cn/rb_region.png"], "roi": [0, 354, 0, 67], "method": 10001, "threshold": 0.91},
+  "Sp4Panel": {"recognition": "And", "all_of": ["Sp4Header", "Sp4EmptyPanel", "Sp4Area", "Sp4Close"]},
+  "Sp4List": {"recognition": "And", "all_of": ["Sp4Title", "Sp4Guide", "Sp4DetailX"]},
+  "Sp4Empty": {"recognition": "And", "all_of": ["Sp4List", "Sp4Closed", "Sp4Arrow"]},
+  "Sp4Browse": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "Sp4Unsafe", "Sp4BrowseDo"], "timeout": 820},
+  "Sp4BrowseDo": {
+    "recognition": "And",
+    "all_of": ["Sp4Area", "Sp4Panel", "RbFresh"],
+    "action": "Click",
+    "target_method": "Center",
+    "max_hit": 1,
+    "post_delay": 580,
+    "timeout": 6000,
+    "next": ["Sp4List"]
+  },
+  "Sp4More": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "Sp4Unsafe", "Sp4MoreDo"], "timeout": 820},
+  "Sp4MoreDo": {
+    "recognition": "And",
+    "all_of": ["Sp4Row", "Sp4List", "RbFresh"],
+    "action": "Swipe",
+    "begin": true,
+    "begin_method": "Center",
+    "end": true,
+    "end_method": "Center",
+    "end_offset": [0, -260, 0, 0],
+    "duration": 510,
+    "max_hit": 1,
+    "post_delay": 900,
+    "timeout": 6500,
+    "next": ["Sp4List"]
+  },
+  "Sp4Select": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "Sp4Unsafe", "Sp4SelectDo"], "timeout": 820},
+  "Sp4SelectDo": {
+    "recognition": "And",
+    "all_of": ["Sp4Pick", "Sp4List", "RbFresh"],
+    "action": "Click",
+    "target_method": "Center",
+    "max_hit": 1,
+    "post_delay": 800,
+    "timeout": 6500,
+    "next": ["Sp4Empty", "Sp4List"]
+  },
+  "Sp4Back": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "Sp4Unsafe", "Sp4BackDo"], "timeout": 820},
+  "Sp4BackDo": {
+    "recognition": "And",
+    "all_of": ["Sp4DetailX", "Sp4List", "RbFresh"],
+    "action": "Click",
+    "target_method": "Center",
+    "max_hit": 1,
+    "post_delay": 580,
+    "timeout": 6000,
+    "next": ["Sp4Panel"]
+  }
+}

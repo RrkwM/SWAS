@@ -1,0 +1,9 @@
+{
+  "Sc4Paid": {"recognition": "OCR", "expected": ["购买能量|购买确认|确认购买|消耗水晶|补充能量|继续战斗吗|退出战斗吗"], "roi": [0, 228, 0, 169], "threshold": 0.72},
+  "Sc4Row": {"recognition": "OCR", "expected": ["地下城"], "roi": [232, 204, 512, 460], "threshold": 0.8},
+  "Sc4Entry": {"recognition": "OCR", "expected": ["^探索战斗$"], "roi": [-795, 655, 381, 55], "threshold": 0.85},
+  "Sc4Empty": {"recognition": "OCR", "expected": ["请选择进行探索战斗的地下城"], "roi": [0, 354, 0, 67], "threshold": 0.86},
+  "Sc4Duration": {"recognition": "OCR", "expected": ["选择探索战斗时间"], "roi": [0, 376, 0, 53], "threshold": 0.81},
+  "Sc4Start": {"recognition": "OCR", "expected": ["^战斗开始$"], "roi": [0, 580, 0, 80], "threshold": 0.89},
+  "Sc4Pick": {"recognition": "OCR", "expected": ["^(?:巨人|钢铁)地下城$"], "roi": [232, 204, 512, 460], "threshold": 0.9}
+}

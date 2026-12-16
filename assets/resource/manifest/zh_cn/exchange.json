@@ -1,0 +1,242 @@
+{
+  "activities": {
+    "exchange": {
+      "catalog": {
+        "titles": {
+          "devil": "恶魔怪",
+          "rainbow": "5星彩虹怪",
+          "book": "神秘召唤书",
+          "engraved": "刻印的召唤书",
+          "relic": "遗物",
+          "pieces": "传说召唤书碎片"
+        },
+        "quoted": {
+          "rainbow": "5星1级彩虹怪"
+        },
+        "period": {
+          "weekly": "每周",
+          "monthly": "每月"
+        }
+      },
+      "reads": {
+        "balance": {
+          "roi": [
+            62,
+            4,
+            104,
+            34
+          ],
+          "anchor": "",
+          "threshold": 0.89,
+          "only_rec": false,
+          "pattern": "0|(?:[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "balanceWide": {
+          "roi": [
+            40,
+            3,
+            129,
+            38
+          ],
+          "anchor": "",
+          "threshold": 0.89,
+          "only_rec": false,
+          "pattern": "(?:[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "balanceShort": {
+          "roi": [
+            128,
+            6,
+            36,
+            28
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "[0-9]",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "title": {
+          "roi": [
+            64,
+            11,
+            254,
+            49
+          ],
+          "anchor": "",
+          "threshold": 0.86,
+          "only_rec": true,
+          "pattern": ".{1,18}",
+          "substitutions": [],
+          "calibrated": true
+        },
+        "headings": {
+          "roi": [
+            0,
+            181,
+            618,
+            57
+          ],
+          "anchor": "",
+          "threshold": 0.8,
+          "only_rec": false,
+          "pattern": ".{2,20}",
+          "substitutions": [
+            [
+              "喚",
+              "唤"
+            ]
+          ],
+          "calibrated": true
+        },
+        "quota": {
+          "roi": [
+            244,
+            97,
+            121,
+            33
+          ],
+          "anchor": "",
+          "threshold": 0.88,
+          "only_rec": true,
+          "pattern": "(每周|每月)([0-9]+)/([1-9][0-9]*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "pack": {
+          "roi": [
+            70,
+            159,
+            62,
+            31
+          ],
+          "anchor": "",
+          "threshold": 0.71,
+          "only_rec": true,
+          "pattern": "[x×]([1-9][0-9]*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "price": {
+          "roi": [
+            33,
+            1,
+            105,
+            37
+          ],
+          "anchor": "",
+          "threshold": 0.87,
+          "only_rec": true,
+          "pattern": "(?:[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "singleTitle": {
+          "roi": [
+            -143,
+            142,
+            351,
+            43
+          ],
+          "anchor": "",
+          "threshold": 0.85,
+          "only_rec": false,
+          "pattern": "(.+)[×x]([1-9][0-9]*)",
+          "substitutions": [],
+          "calibrated": true
+        },
+        "multipleTitle": {
+          "roi": [
+            -143,
+            90,
+            351,
+            43
+          ],
+          "anchor": "",
+          "threshold": 0.85,
+          "only_rec": false,
+          "pattern": "(.+)[×x]([1-9][0-9]*)",
+          "substitutions": [
+            [
+              "喚",
+              "唤"
+            ]
+          ],
+          "calibrated": true
+        },
+        "singleCost": {
+          "roi": [
+            -58,
+            540,
+            171,
+            37
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "((?:[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+))购买",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "multipleCost": {
+          "roi": [
+            -58,
+            592,
+            171,
+            37
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "((?:[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+))购买",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "units": {
+          "roi": [
+            -97,
+            465,
+            194,
+            35
+          ],
+          "anchor": "",
+          "threshold": 0.86,
+          "only_rec": true,
+          "pattern": "购买数量[:：]([1-9][0-9]*)/([1-9][0-9]*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "stock": {
+          "roi": [
+            -253,
+            396,
+            275,
+            36
+          ],
+          "anchor": "",
+          "threshold": 0.87,
+          "only_rec": true,
+          "pattern": "当前持有量[:：]([0-9]+)(?:/([1-9][0-9]*))?",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        }
+      },
+      "ocr": {}
+    }
+  }
+}

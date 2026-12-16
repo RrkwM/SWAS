@@ -1,0 +1,147 @@
+{
+  "card-FarmSpecialMonster-SpecialPlan": {
+    "_info": {"group": "SpecialPlan", "arg": "_info", "card": "card-FarmSpecialMonster-SpecialPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "FarmSpecialMonster",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "FarmSpecialMonster",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Special": {
+      "Target": {
+        "task": "FarmSpecialMonster",
+        "group": "Special",
+        "arg": "Target",
+        "cls": "SpecialPlan",
+        "i18ngroup": "SpecialPlan",
+        "dt": "select",
+        "value": "Unset",
+        "option": ["Unset", "Hero", "Event", "Secret"]
+      },
+      "QuoteOnly": {
+        "task": "FarmSpecialMonster",
+        "group": "Special",
+        "arg": "QuoteOnly",
+        "cls": "SpecialPlan",
+        "i18ngroup": "SpecialPlan",
+        "dt": "checkbox",
+        "value": true
+      },
+      "EnergyBudget": {
+        "task": "FarmSpecialMonster",
+        "group": "Special",
+        "arg": "EnergyBudget",
+        "cls": "SpecialPlan",
+        "i18ngroup": "SpecialPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "Battles": {
+        "task": "FarmSpecialMonster",
+        "group": "Special",
+        "arg": "Battles",
+        "cls": "SpecialPlan",
+        "i18ngroup": "SpecialPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "Fragments": {
+        "task": "FarmSpecialMonster",
+        "group": "Special",
+        "arg": "Fragments",
+        "cls": "SpecialPlan",
+        "i18ngroup": "SpecialPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      }
+    }
+  },
+  "card-ScoutBattle-ScoutPlan": {
+    "_info": {"group": "ScoutPlan", "arg": "_info", "card": "card-ScoutBattle-ScoutPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "ScoutBattle",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "ScoutBattle",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Scout": {
+      "Target": {
+        "task": "ScoutBattle",
+        "group": "Scout",
+        "arg": "Target",
+        "cls": "ScoutPlan",
+        "i18ngroup": "ScoutPlan",
+        "dt": "select",
+        "value": "Unset",
+        "option": ["Unset", "Giant", "Steel"]
+      },
+      "Hours": {
+        "task": "ScoutBattle",
+        "group": "Scout",
+        "arg": "Hours",
+        "cls": "ScoutPlan",
+        "i18ngroup": "ScoutPlan",
+        "dt": "select",
+        "value": 2,
+        "option": [2, 4, 8]
+      },
+      "QuoteOnly": {
+        "task": "ScoutBattle",
+        "group": "Scout",
+        "arg": "QuoteOnly",
+        "cls": "ScoutPlan",
+        "i18ngroup": "ScoutPlan",
+        "dt": "checkbox",
+        "value": true
+      },
+      "OverrideLuck": {
+        "task": "ScoutBattle",
+        "group": "Scout",
+        "arg": "OverrideLuck",
+        "cls": "ScoutPlan",
+        "i18ngroup": "ScoutPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "EnergyBudget": {
+        "task": "ScoutBattle",
+        "group": "Scout",
+        "arg": "EnergyBudget",
+        "cls": "ScoutPlan",
+        "i18ngroup": "ScoutPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      }
+    }
+  }
+}

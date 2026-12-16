@@ -242,7 +242,8 @@ def test_native_preview_canvas(tmp_path):
             }""",
                 timeout=15000,
             )
-            expect(page.get_by_role("img", name="Waiting")).to_be_visible(timeout=15000)
+            # The worker still has ten native page checks to complete after its first preview.
+            expect(page.get_by_role("img", name="Waiting")).to_be_visible(timeout=60000)
             page.locator("button:has(svg.lucide-circle-pause)").click()
             expect(start).to_be_visible(timeout=15000)
             page.close()
@@ -277,5 +278,74 @@ def test_foreground_and_gap_cards(tmp_path):
             for label in ("当日属性精髓", "剧情目标", "补差顺序"):
                 expect(main.get_by_text(label, exact=True)).to_be_visible()
             expect(main.locator("[data-slot=badge]:visible")).to_have_text(["属性精髓", "剧情探访"])
+            page.close()
+        browser.close()
+
+
+def test_priority_editors_are_independent_across_restarts(tmp_path):
+    """Drag all five purchase plans. Editing order must not enable a task or authorize spending."""
+    root = sandbox(tmp_path / "SWAS")
+    groups = {"定时魔法商店": 2, "兑换与制作": 3}
+    expected = {}
+
+    def open_group(page, group):
+        page.get_by_role("button", name=group, exact=True).click()
+        rows = page.locator("main [data-slot=filter-order-pills]:visible")
+        expect(rows).to_have_count(groups[group])
+        expect(page.get_by_role("button", name="已关闭", exact=True)).to_have_count(groups[group])
+        return [row.locator("[data-slot=badge]") for row in rows.all()]
+
+    def check_flags(page, group):
+        toggles = page.locator("main").get_by_role("checkbox")
+        if group == "定时魔法商店":
+            expect(toggles).to_have_count(2)
+            for toggle in toggles.all():
+                expect(toggle).to_be_checked()
+        else:
+            assert toggles.count() >= 3
+            for toggle in toggles.all():
+                expect(toggle).not_to_be_checked()
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome", headless=True)
+        with serve(root, root) as url:
+            page = login(browser, root, url)
+            for group in groups:
+                lists = open_group(page, group)
+                check_flags(page, group)
+                expected[group] = [badges.all_text_contents() for badges in lists]
+                if group == "定时魔法商店":
+                    # The pack size changes between shelves. The label describes the item only.
+                    assert all("未知召唤书" in map(str.strip, items) for items in expected[group])
+                for index, items in enumerate(expected[group]):
+                    assert len(items) >= 2 and len(set(items)) == len(items)
+                    page.get_by_role("button", name="编辑", exact=True).nth(index).click()
+                    dialog = page.get_by_role("dialog")
+                    expect(dialog).to_be_visible()
+                    # Put a different item at the head in each of the two shared-engine plans.
+                    pick = 1 if index == 0 else len(items) - 1
+                    moved = items[pick]
+                    source = dialog.get_by_role("button", name="拖动排序 " + moved, exact=True)
+                    target = dialog.get_by_role("button", name="拖动排序 " + items[0], exact=True)
+                    source.hover()
+                    box = target.bounding_box()
+                    page.mouse.down()
+                    page.mouse.move(box["x"] + 6, box["y"] + 3, steps=34)
+                    page.mouse.up()
+                    expect(dialog.get_by_role("button", name="上移 " + moved, exact=True)).to_be_disabled()
+                    page.wait_for_timeout(450)
+                    dialog.get_by_role("button", name="保存", exact=True).click()
+                    expect(dialog).to_be_hidden()
+                    items.insert(0, items.pop(pick))
+                    for badges, order in zip(lists, expected[group], strict=True):
+                        expect(badges).to_have_text(order)
+                check_flags(page, group)
+            page.close()
+        with serve(root, tmp_path) as url:
+            page = login(browser, root, url)
+            for group, orders in expected.items():
+                for badges, order in zip(open_group(page, group), orders, strict=True):
+                    expect(badges).to_have_text(order)
+                check_flags(page, group)
             page.close()
         browser.close()

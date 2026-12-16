@@ -1,6 +1,10 @@
 {
+  "exchange/exchange_model.py": {},
   "farm/farm_model.py": {},
   "front/front_model.py": {},
   "general/general_model.py": {},
-  "probe/probe_model.py": {}
+  "magic/magic_model.py": {},
+  "probe/probe_model.py": {},
+  "scout/scout_model.py": {},
+  "tower/tower_model.py": {}
 }

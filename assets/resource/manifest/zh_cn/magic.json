@@ -1,0 +1,442 @@
+{
+  "activities": {
+    "magic": {
+      "ocr": {
+        "Ma4GuildTitle": {
+          "calibrated": true
+        },
+        "Ma4IslandTitle": {
+          "calibrated": true
+        }
+      },
+      "reads": {
+        "clock": {
+          "roi": [
+            -449,
+            134,
+            134,
+            33
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "([0-9]{2}):([0-5][0-9]):([0-5][0-9])",
+          "substitutions": [],
+          "calibrated": true,
+          "origin": "right",
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "clock_retry": {
+          "roi": [
+            -449,
+            132,
+            134,
+            30
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "([0-9]{2}):([0-5][0-9]):([0-5][0-9])",
+          "substitutions": [],
+          "calibrated": true,
+          "origin": "right",
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "clock_check": {
+          "roi": [
+            -453,
+            133,
+            135,
+            28
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "([0-9]{2}):([0-5][0-9]):([0-5][0-9])",
+          "substitutions": [],
+          "calibrated": true,
+          "origin": "right",
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "clock_low": {
+          "roi": [
+            -448,
+            138,
+            127,
+            29
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "([0-9]{2}):([0-5][0-9]):([0-5][0-9])",
+          "substitutions": [],
+          "calibrated": true,
+          "origin": "right",
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "clock_high": {
+          "roi": [
+            -448,
+            131,
+            127,
+            30
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "([0-9]{2}):([0-5][0-9]):([0-5][0-9])",
+          "substitutions": [],
+          "calibrated": true,
+          "origin": "right",
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "wallet": {
+          "roi": [
+            -419,
+            630,
+            138,
+            35
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))(M)?",
+          "substitutions": [],
+          "calibrated": true,
+          "origin": "right",
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "wallet_check": {
+          "roi": [
+            -424,
+            627,
+            143,
+            41
+          ],
+          "anchor": "",
+          "threshold": 0.9,
+          "only_rec": true,
+          "pattern": "((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))(M)?",
+          "substitutions": [],
+          "calibrated": true,
+          "origin": "right",
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "reserve": {
+          "roi": [
+            -200,
+            629,
+            128,
+            37
+          ],
+          "anchor": "",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))",
+          "substitutions": [],
+          "calibrated": true,
+          "origin": "right",
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "scroll_pack": {
+          "roi": [
+            39,
+            39,
+            38,
+            18
+          ],
+          "anchor": "Ma4Unknown",
+          "threshold": 0.88,
+          "only_rec": true,
+          "pattern": "[xX×]([1-9][0-9]?)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "UnknownScroll": {
+          "roi": [
+            -2,
+            -382,
+            223,
+            47
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "未知召唤书[xX×]([1-9][0-9]?)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "MysticalScroll": {
+          "roi": [
+            -2,
+            -382,
+            315,
+            47
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "神秘召唤书(?:[xX×]([1-9][0-9]?))?",
+          "substitutions": [],
+          "calibrated": false
+        },
+        "EngravedScroll": {
+          "roi": [
+            -2,
+            -382,
+            315,
+            47
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "刻印召唤书(?:[xX×]([1-9][0-9]?))?",
+          "substitutions": [],
+          "calibrated": false
+        },
+        "AccuracyGem": {
+          "roi": [
+            20,
+            -281,
+            296,
+            43
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "蕴涵魔力的命中宝石",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "gem_members": {
+          "roi": [
+            -80,
+            -369,
+            236,
+            35
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.94,
+          "only_rec": true,
+          "pattern": "购买的公会成员([0-9]+)/([1-9][0-9]*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "gem_stat": {
+          "roi": [
+            17,
+            -237,
+            195,
+            37
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "攻击力[+]3[~～]7%",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "scroll_owned": {
+          "roi": [
+            -112,
+            -75,
+            250,
+            40
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "当前持有量[:：]((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "scroll_count": {
+          "roi": [
+            32,
+            -75,
+            137,
+            40
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "gem_owned": {
+          "roi": [
+            -82,
+            -55,
+            235,
+            37
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "相同宝石持有量[:：]((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "gem_count": {
+          "roi": [
+            118,
+            -52,
+            40,
+            36
+          ],
+          "anchor": "Ma4Buy",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "scroll_cost": {
+          "roi": [
+            27,
+            -2,
+            128,
+            28
+          ],
+          "anchor": "Ma4Coin",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "([1-9][0-9]{0,2}(?:,[0-9]{3})*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "scroll_check": {
+          "roi": [
+            27,
+            0,
+            136,
+            28
+          ],
+          "anchor": "Ma4Coin",
+          "threshold": 0.91,
+          "only_rec": true,
+          "pattern": "([1-9][0-9]{0,2}(?:,[0-9]{3})*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "gem_cost": {
+          "roi": [
+            26,
+            -2,
+            144,
+            34
+          ],
+          "anchor": "Ma4Coin",
+          "threshold": 0.87,
+          "only_rec": true,
+          "pattern": "([1-9][0-9]{0,2}(?:,[0-9]{3})*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "gem_check": {
+          "roi": [
+            28,
+            0,
+            142,
+            32
+          ],
+          "anchor": "Ma4Coin",
+          "threshold": 0.87,
+          "only_rec": true,
+          "pattern": "([1-9][0-9]{0,2}(?:,[0-9]{3})*)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "price_prompt": {
+          "roi": [
+            -233,
+            249,
+            470,
+            60
+          ],
+          "anchor": "",
+          "threshold": 0.92,
+          "only_rec": true,
+          "pattern": "要用([1-9][0-9]{0,2}(?:,[0-9]{3})*)魔力石购买吗[？?]",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "price_check": {
+          "roi": [
+            -223,
+            251,
+            457,
+            54
+          ],
+          "anchor": "",
+          "threshold": 0.92,
+          "only_rec": true,
+          "pattern": "要用([1-9][0-9]{0,2}(?:,[0-9]{3})*)魔力石购买吗[？?]",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "scroll_title": {
+          "roi": [
+            -102,
+            -393,
+            242,
+            47
+          ],
+          "anchor": "Ma4Ack",
+          "threshold": 0.92,
+          "only_rec": true,
+          "pattern": "未知召唤书[xX×]([1-9][0-9]?)",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "scroll_received": {
+          "roi": [
+            -204,
+            -83,
+            243,
+            42
+          ],
+          "anchor": "Ma4Ack",
+          "threshold": 0.92,
+          "only_rec": true,
+          "pattern": "当前持有量[:：]((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        },
+        "scroll_total": {
+          "roi": [
+            -64,
+            -83,
+            132,
+            40
+          ],
+          "anchor": "Ma4Ack",
+          "threshold": 0.92,
+          "only_rec": true,
+          "pattern": "((?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]{1,8}))",
+          "substitutions": [],
+          "calibrated": true,
+          "reject": "[0-9]\\s+[0-9]"
+        }
+      }
+    }
+  }
+}

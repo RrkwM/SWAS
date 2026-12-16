@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from msgspec.structs import replace
 
-from sw_core.contracts import LedgerError, Policy, Takeover, UnknownPage
+from sw_core.contracts import LedgerError, Policy, Takeover, UnknownPage, verify_energy
 from sw_core.navigation import NavService
 from sw_core.planning import confirmed_online
 from sw_core.resources import Workflow
@@ -133,10 +133,20 @@ class Visit:
     """Compare-and-swap receipts. An interrupted input never grants a second permit."""
 
     def __init__(
-        self, device, domain: str, task: str, store: StateStore, policy: Policy, now: datetime, *, clock=None
+        self,
+        device,
+        domain: str,
+        task: str,
+        store: StateStore,
+        policy: Policy,
+        now: datetime,
+        *,
+        clock=None,
+        authorize=None,
     ):
         self.task, self.store, self.policy = task, store, policy
         self.now, self.clock = now, clock
+        self._authorize = authorize
         if now.utcoffset() is None:
             raise Takeover("MissingTimezone")
         self.day = now.date().isoformat()
@@ -164,8 +174,15 @@ class Visit:
             r.observed_at > int(current.timestamp()) for group in s.receipts.values() for r in group.values()
         ):
             raise Takeover("InvalidClock")
-        if s.batch and (not s.batch.minimized or not confirmed_online(s, current)):
+        if any(c.start > current.timestamp() or c.start >= c.end for c in s.cycles.values()) or any(
+            p.start > p.observed_at or p.observed_at > current.timestamp() for p in s.tower.values()
+        ):
+            raise Takeover("InvalidClock")
+        if s.batch and not self._admitted(s, current):
             raise Takeover("BusyLane")
+
+    def _admitted(self, ledger, now):
+        return ledger.batch.minimized and confirmed_online(ledger, now)
 
     def receipt(self, key):
         return self.ledger.receipts.get(self.task, {}).get(key)
@@ -207,7 +224,43 @@ class Visit:
             if excess:
                 raise Takeover("UnverifiedEnergy")
             return {}
-        paid = max(1, batch.progress, self.ledger.paid_floor)
+        return {**self._background(excess, {}), "front_spent": self.ledger.front_spent + cost}
+
+    def observe_energy(self, before, after, updates=None):
+        """Check successive UI observations without billing a second foreground action."""
+        self.check()
+        changes = dict(updates or {})
+        energy, capacity = before
+        remaining, limit = after
+        if (
+            capacity != limit
+            or capacity <= 0
+            or min(energy, remaining) < 0
+            or any(type(n) is not int for n in (*before, *after))
+        ):
+            raise Takeover("ChangedTowerBalance")
+        batch = self.ledger.batch
+        if not batch or batch.pool != "normal":
+            if remaining < energy:
+                raise Takeover("ChangedTowerBalance")
+            verify_energy(energy, capacity, 0, remaining)
+        elif remaining != energy:
+            if remaining > energy:
+                # During a short confirmation window only one in-flight drop and one
+                # below-cap regeneration tick can explain a rise.
+                maximum = self.panel.device.manifest.battle.catalog["max_energy_drop"]
+                if (
+                    type(maximum) is not int
+                    or maximum < 0
+                    or remaining > energy + maximum + int(energy < capacity)
+                ):
+                    raise Takeover("UnverifiedEnergy")
+            changes.update(self._background(max(0, energy - remaining), changes))
+        return changes
+
+    def _background(self, excess, changes):
+        batch = self.ledger.batch
+        paid = max(1, batch.progress, self.ledger.paid_floor, changes.get("paid_floor", 0))
         if not batch.cost or batch.size not in (10, 30) or paid > batch.size:
             raise Takeover("MissingCommitment")
         # Claim only the minimum number of further payments needed to explain
@@ -217,13 +270,21 @@ class Visit:
             raise Takeover("UnverifiedEnergy")
         return {
             "paid_floor": paid + additional,
-            "front_spent": self.ledger.front_spent + cost,
             "possible_credit": True,
         }
 
     def save(self, **changes):
         self.check()
         self.ledger = self.store.save(replace(self.ledger, **changes))
+
+    def authorize_order(self):
+        self.check()
+        if self._authorize is not None and not self._authorize():
+            raise Takeover("OrderAuthorizationChanged")
+
+    def begin_order(self, operation):
+        self.authorize_order()
+        self.begin(operation)
 
     def begin(self, operation):
         if self._pending:
@@ -250,3 +311,22 @@ class Visit:
 
     def note(self, key, status, due=None, **values):
         self.save(receipts=self.record(key, status, due, **values))
+
+
+class ExclusiveVisit(Visit):
+    """Exclusive extensions claim the existing batch slot before their first irreversible input."""
+
+    def _admitted(self, ledger, now):
+        batch = ledger.batch
+        return (
+            batch.task == self.task
+            and batch.mode in ("scout", "special")
+            and batch.ticket != ledger.last_ticket
+            and 0 < batch.started <= now.timestamp()
+            and batch.observed_at <= now.timestamp()
+        )
+
+    def available(self, energy):
+        if self.ledger.batch:
+            raise Takeover("BusyLane")
+        return super().available(energy)
