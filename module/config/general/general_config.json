@@ -140,6 +140,26 @@
       }
     }
   },
+  "card-General-GameDevice": {
+    "_info": {"group": "GameDevice", "arg": "_info", "card": "card-General-GameDevice"},
+    "GameDevice": {
+      "Serial": {
+        "task": "General",
+        "group": "GameDevice",
+        "arg": "Serial",
+        "dt": "input",
+        "value": ""
+      },
+      "DeviceChange": {
+        "task": "General",
+        "group": "GameDevice",
+        "arg": "DeviceChange",
+        "dt": "select",
+        "value": "ChooseProfile",
+        "option": ["ChooseProfile", "KeepCurrent"]
+      }
+    }
+  },
   "card-General-Optimization": {
     "_info": {"group": "Optimization", "arg": "_info", "card": "card-General-Optimization"},
     "Optimization": {

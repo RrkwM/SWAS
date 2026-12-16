@@ -1,5 +1,7 @@
 """Alasio lifecycle and domain exception mapping. Startup never selects a controller."""
 
+import hmac
+import json
 import secrets
 import sqlite3
 from copy import deepcopy
@@ -107,7 +109,51 @@ class Scheduler(TaskEntryGenerated):
         cfg.inspect_exclusive = self.inspect_exclusive
         return cfg
 
+    def _connect_profile(self, store):
+        cfg = self.config.GameDevice
+        serial = cfg.Serial.strip()
+        if self.device.runtime is not None and self.device._bound_serial in (None, serial):
+            return
+        # A confirmation must match a previously detected device change on this profile.
+        key = "SWAS.DeviceBinding"
+        pending = "SWAS.DeviceChoice"
+        binding = hmac.digest(store.profile.encode(), serial.encode(), "sha256")
+        confirm = cfg.DeviceChange == "KeepCurrent"
+        if confirm:
+            self.config.cross_set("General", "GameDevice", "DeviceChange", "ChooseProfile")
+        try:
+            table = AlasioKeyTable(self.config_name)
+            with table.immediate_transaction() as cursor:
+                saved = table.get_value(key, _cursor_=cursor)
+                choice = table.get_value(pending, _cursor_=cursor)
+                changed = saved is not None and saved != binding
+                ask = changed and not (confirm and choice == binding)
+                if choice or ask:
+                    table.set_value(pending, binding if ask else b"", _cursor_=cursor)
+            if ask:
+                text = Path(__file__).parent / "config/general/general_i18n.json"
+                info = json.loads(text.read_bytes())["GameDevice"]["DeviceChange"]["zh-CN"]
+                logger.warning(info["help"])
+                raise Takeover("ChooseDeviceProfile")
+            if saved != binding:
+                ledger = store.read()
+                ledger.require_reconciled()
+                if ledger.batch:
+                    raise Takeover("ResolveBatchBeforeDeviceChange")
+            # Do not hold the SQLite writer lock during ADB connection or OCR loading.
+            connected = self.device.for_task(serial)
+            with table.immediate_transaction() as cursor:
+                current = table.get_value(key, _cursor_=cursor)
+                if current != saved:
+                    raise Takeover("ChooseDeviceProfile")
+                if current != binding:
+                    table.set_value(key, binding, _cursor_=cursor)
+        except (OSError, sqlite3.Error) as exc:
+            raise LedgerError("ProfileUnavailable") from exc
+        self.device = connected
+
     def _reserve(self, store, now):
+        self._connect_profile(store)
         tasks = self.device.manifest.activities
         ref = ModelConfigRef(task=["WorldBoss", "GuildMaze"], group=[])
         saved = self.config.mod.config_read(self.config.config_name, ref)
@@ -223,8 +269,8 @@ class Scheduler(TaskEntryGenerated):
                     not snapshot.daily or not snapshot.daily.valid(now)
                 ):
                     return now + timedelta(minutes=15), False
-            spec = self.device.manifest.battle
             ledger = self._reserve(store, now)
+            spec = self.device.manifest.battle
             batch = ledger.batch
             if batch is None and mode != "daily_gap":
                 ledger.require_reconciled()

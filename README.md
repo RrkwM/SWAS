@@ -96,6 +96,8 @@
 
 ## 快速开始
 
+**Windows x64 便携版**可从 [GitHub Releases](https://github.com/RrkwM/SWAS/releases/latest) 下载。解压完整 ZIP 后双击 `SWAS.exe`，首次启动需联网。运行游戏任务前，请按[首次使用指南](docs/portable.md)准备 Android SDK Platform-Tools 并填写设备序列号。
+
 ### 1. 运行前准备
 
 - **系统**：Windows 10 / 11（64 位）。

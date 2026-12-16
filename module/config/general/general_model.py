@@ -36,3 +36,11 @@ class ResourcePolicy(a.GroupBase):
     FriendRefillBudget: a.T_INT_GE0 = 0
     CrystalRefillTier: LITERAL_ResourcePolicy_CrystalRefillTier = 'IV'
     ForegroundReserve: a.T_INT_GE0 = 0
+
+
+LITERAL_GameDevice_DeviceChange = t.Literal['ChooseProfile', 'KeepCurrent']
+
+
+class GameDevice(a.GroupBase):
+    Serial: str = ''
+    DeviceChange: LITERAL_GameDevice_DeviceChange = 'ChooseProfile'

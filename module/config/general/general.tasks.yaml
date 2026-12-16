@@ -3,7 +3,9 @@ General:
   groups:
     Diagnostics:
     ResourcePolicy:
+    GameDevice:
   displays:
     - Diagnostics
     - ResourcePolicy
+    - GameDevice
     - [{task: Device, group: Optimization}]

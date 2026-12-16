@@ -1,0 +1,71 @@
+{
+  "version": "0.1.0",
+  "frontend": {
+    "version": "2.0.8",
+    "sha256": "d5d17fc85c1ccbd3dd6d6c443ae6333e12b1168a7536a3b01569bcf8128e3884"
+  },
+  "ocr": {
+    "commit": "dabcd4681ac990dc4361de26416d986abd80e4aa",
+    "files": {
+      "det.onnx": "8c3b7ee97913a7942b8565669dc9acbe8846fbbaf4b63e1d7fdb339005574a33",
+      "keys.txt": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+      "rec.onnx": "31fb844ce3a4aaf13e4bea62ae35f43bd9a509966061980c30db9b248c542a6b"
+    }
+  },
+  "native": {
+    "https://files.pythonhosted.org/packages/b9/89/6b173d2e151517a8a24c3194bc8783643f49186547ae53c8b635be19d310/MaaAgentBinary-1.0.1-py3-none-any.whl": "d97bcc9f35b52add199b287932511ecfcddcb83930c6b532d1c7010b432ec8bf",
+    "https://files.pythonhosted.org/packages/31/4e/efe79be9d6901a1b937e6fef2e998822befd74fc2729eb2f3b36c0ca52c3/maafw-6.0.0-py3-none-win_amd64.whl": "47c2665fb2e643020eaedbe0e7794dccbafc8041584696a4f226eb93cf87b3ae"
+  },
+  "wheels": {
+    "anyio-4.16.0-py3-none-any.whl": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    "attrs-26.1.0-py3-none-any.whl": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+    "cffi-2.1.1-cp312-cp312-win_amd64.whl": "f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a",
+    "exceptiongroup-1.3.2-py3-none-any.whl": "41c6a70dfec22050d3d8b43386b059a4dc0bca3f3d40a40971cb206fff1785af",
+    "h11-0.16.0-py3-none-any.whl": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+    "h2-4.4.1-py3-none-any.whl": "0e25f1462b23c9cb82d9eb02e28bc706dac2a68cb457c6a0d74d63c8a2a5d0e6",
+    "hpack-4.2.0-py3-none-any.whl": "858ac0b02280fa582b5080d68db0899c62a80375e0e5413a74970c5e518b6986",
+    "httpcore2-2.18.1-py3-none-any.whl": "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252",
+    "httpx2-2.18.1-py3-none-any.whl": "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372",
+    "hypercorn-0.18.0-py3-none-any.whl": "225e268f2c1c2f28f6d8f6db8f40cb8c992963610c5725e13ccfcddccb24b1cd",
+    "hyperframe-6.1.0-py3-none-any.whl": "b03380493a519fce58ea5af42e4a42317bf9bd425596f7a0835ffce80f1a42e5",
+    "idna-3.22-py3-none-any.whl": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+    "markdown_it_py-4.3.0-py3-none-any.whl": "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa",
+    "mdurl-0.1.2-py3-none-any.whl": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8",
+    "msgspec-0.23.0-cp312-cp312-win_amd64.whl": "4ea6a15d78dbb61b38ed786913ffde142b2c776c0d8ae517f2419aa3c9e299f9",
+    "msgspecerror-0.23.0.1-py3-none-any.whl": "d52082d97c83ae736269891082377af49d4f8b1deedc07a71a8f94f0543f2fea",
+    "multidict-7.2.1-cp312-cp312-win_amd64.whl": "781ca5dfc2f1d58e47f52216a0c1c7e1ba91ce8aa235459e20de2d402af77fb3",
+    "numpy-2.5.5-cp312-cp312-win_amd64.whl": "919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30",
+    "opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl": "2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa",
+    "outcome-1.3.0.post0-py2.py3-none-any.whl": "e771c5ce06d1415e356078d3bdd68523f284b4ce5419828922b6871e65eda82b",
+    "priority-2.0.0-py3-none-any.whl": "6f8eefce5f3ad59baf2c080a664037bb4725cd0a790d53d59ab4059288faf6aa",
+    "propcache-0.5.4-cp312-cp312-win_amd64.whl": "98914de2c4d7f0f9f4a8c6ea4bf05841f4175796941e3ef7d47eb718f22311fb",
+    "psutil-7.2.2-cp37-abi3-win_amd64.whl": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988",
+    "pycparser-3.12-py3-none-any.whl": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+    "pygments-2.21.0-py3-none-any.whl": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+    "pyjwt-2.15.1-py3-none-any.whl": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
+    "pyyaml-6.0.5-cp312-cp312-win_amd64.whl": "f570b8a68c24563f835c398a63114daabc93edac6d96500018bf944ebe6b3e17",
+    "rich-15.0.0-py3-none-any.whl": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb",
+    "sniffio-1.3.1-py3-none-any.whl": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2",
+    "sortedcontainers-2.4.0-py2.py3-none-any.whl": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0",
+    "starlette-1.10.0-py3-none-any.whl": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+    "strenum-0.5.0-py3-none-any.whl": "f23a35daa03c948885d616463f75ebb0f179cb13acd17c3ac3b2394bfc343967",
+    "trio-0.35.0-py3-none-any.whl": "9a062a029487c1bdbcc1b2543b729a0bde857ce478b1512c84f391f628e0c5c9",
+    "truststore-0.10.5-py3-none-any.whl": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c",
+    "typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "wsproto-1.3.2-py3-none-any.whl": "61eea322cdf56e8cc904bd3ad7573359a242ba65688716b0710a5eb12beab584",
+    "yarl-1.25.1-cp312-cp312-win_amd64.whl": "7d575b54cb3863ef9bc290ea4b009999d55dc237326131e4853cf33e888fee03",
+    "zstandard-0.26.0-cp312-cp312-win_amd64.whl": "9e8bab3f46895deceff6f1476d06023c691ba4915d3b40f593a93af30621212a"
+  },
+  "host_archive": "66c2ff1e9f3e146385ec53205693bfbaa65b3eae314a7fa2214e8c0e0c9e53f7",
+  "conda": {
+    "bzip2": "04767466ee9227c9c57ab2c6503e0149177d34111c7418d2f420297acb1eb229",
+    "libexpat": "aed34f647116abad1bd3e5d49c542efa0a43c3be0468aa9e72eea06693299844",
+    "libffi": "613e8077c5cca5df7fe84ade7d5050301bee3c6c4c450ffe61d34a349ab4f11c",
+    "liblzma": "c8704a72b5f515d1d952fcc0b9ded8c1b525b67443dd3968c7b382aecede0345",
+    "libsqlite": "d54bb174f8366766280a1383561afb923c0053e9eb350d47ac72d670597fe66b",
+    "libzlib": "ee9ff49405717b96ec8d9b586beaaf96b741ffc4d37df6623f1d599ab8bdbb14",
+    "openssl": "21eb85790bfa29ef178a40951afb72ce9b67e08a6ed836ebe5571e68fbbbd512",
+    "python": "c51326f96259254d1f977d131b3bd9a366021f4c96cd3724e9c74ec56fc4983e",
+    "vc14_runtime": "8291fefd950b3cab8770327ce3db243bb9c6cbe9a4fb9e635dd260bb2bb514d7"
+  }
+}

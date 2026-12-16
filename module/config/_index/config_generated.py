@@ -30,6 +30,7 @@ class ConfigGenerated(AlasioConfigBase):
     # ----- General -----
     Diagnostics: "general.Diagnostics"
     ResourcePolicy: "general.ResourcePolicy"
+    GameDevice: "general.GameDevice"
 
     """
     ========== nav: front ==========

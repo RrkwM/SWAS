@@ -8,6 +8,8 @@
 /screenshots/
 /dist/
 /build/
+/toolkit/
+/platform-tools/
 **/__pycache__/
 *.py[cod]
 .pytest_cache/

@@ -15,6 +15,11 @@
         "zh-CN": "全局资源授权"
       }
     },
+    "card-General-GameDevice": {
+      "i18n": {
+        "zh-CN": "游戏设备"
+      }
+    },
     "card-General-Optimization": {
       "i18n": {
         "zh-CN": "优化设置"

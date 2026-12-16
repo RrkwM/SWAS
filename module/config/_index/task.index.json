@@ -114,7 +114,8 @@
   "General": {
     "group": {
       "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"},
-      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"}
+      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"},
+      "GameDevice": {"file": "general/general_model.py", "cls": "GameDevice", "task": "General"}
     },
     "config": {"task": ["General"], "group": []}
   },
@@ -188,7 +189,8 @@
       "Error": {"file": "alasio/device_model.py", "cls": "Error", "task": "Device"},
       "Optimization": {"file": "alasio/device_model.py", "cls": "Optimization", "task": "Device"},
       "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"},
-      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"}
+      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"},
+      "GameDevice": {"file": "general/general_model.py", "cls": "GameDevice", "task": "General"}
     },
     "config": {"task": ["Device", "General"], "group": []}
   }
