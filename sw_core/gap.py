@@ -115,13 +115,22 @@ class SingleRun:
         raise Takeover("NoDailyStage")
 
     def _floors(self, view):
-        name = view.match("chapter")
-        if not name or name[0] != self.target.title:
+        # The header names the region, the arrow points at the selected dungeon.
+        arrow = _one(view.boxes("selected"))
+        name = _one(
+            [
+                t[1]
+                for t, box in view.items("dungeons")
+                if 0 <= arrow[0] - box[0] - box[2] <= 46 and abs(_center_y(box) - _center_y(arrow)) < 24
+            ]
+        )
+        if name != self.target.title:
             raise Takeover("WrongDailyStage")
-        lines = sorted([(b[1], t[0], b) for t, b in view.items("floors")])
-        if not lines or len(set(t for _, t, _ in lines)) != len(lines):
+        lines = sorted(view.items("floors"), key=lambda row: row[1][1])
+        numbers = [int(t[1]) for t, _ in lines]
+        if len(numbers) < 2 or any(b != a + 1 for a, b in zip(numbers, numbers[1:])):
             raise Takeover("AmbiguousFloor")
-        return lines
+        return [(b[1], t[0], b) for t, b in lines]
 
     def _bottom(self):
         p = self.panel
@@ -140,30 +149,23 @@ class SingleRun:
     def _quote(self, view):
         if self.target.level:
             area = view.match("chapter")
-            level = view.match("difficulty")
-            if not area or area[0] != self.target.title or not level or level[1] != self.target.difficulty:
-                raise Takeover("WrongDifficulty")
-            label = _one([b for t, b in view.items("level") if t[1] == self.target.level])
-        else:
-            _, floor, label = self._floors(view)[-1]
-            if floor != self.floor:
-                raise Takeover("UnstableFloor")
-        button = _one(
-            [
-                b
-                for b in view.boxes("fight")
-                if b[0] > label[0] + label[2] and abs(_center_y(b) - _center_y(label)) < 64
-            ]
-        )
-        _one(
-            [
-                b
-                for b in view.boxes("complete")
-                if b[0] < button[0] and abs(_center_y(b) - _center_y(button)) < 39
-            ]
-        )
+            if not area or area[0] != self.target.title:
+                raise Takeover("WrongDailyStage")
+            return chapter_quote(view, self.target, view.spec.commands["episode"].control)
+        _, floor, label = self._floors(view)[-1]
+        if floor != self.floor:
+            raise Takeover("UnstableFloor")
+        button = _one(view.boxes("fight"))
+        stamp = _one(view.boxes("complete"))
+        if not (
+            abs(label[0] - stamp[0]) < 24
+            and label[0] + label[2] < button[0]
+            and abs(_center_y(stamp) - _center_y(button)) < 22
+            and 18 < _center_y(button) - _center_y(label) < 58
+        ):
+            raise Takeover("UnverifiedFloor")
         cost = _one([t for t, _ in view.items("price", button)])
-        return button, int(cost[1])
+        return _inset(button), int(cost[1])
 
     def _repeat_screen(self, v):
         scenes = self.owner.spec.scenes
@@ -211,7 +213,7 @@ class SingleRun:
             scene, action = "tower", "floor"
         quote = self._quote(p.view(scene))
         button, self.price = quote
-        p.act(action, lambda v: same_quote(quote, self._quote(v)), restrict=_inset(button))
+        p.act(action, lambda v: same_quote(quote, self._quote(v)), restrict=button)
         if not self._ready(p.view("ready")):
             raise Takeover("SingleQuoteMismatch")
         self.ready = Screen(
@@ -238,18 +240,34 @@ class SingleRun:
                 self.floor + self.target.difficulty,
                 self.target.title + self.floor + self.target.difficulty,
             }
-        return not v.has("loss") and len([m for m, _ in v.items("victory") if m[0] in signs]) == 1
+        label = v.match("victory")
+        return bool(label and label[0] in signs and not v.has("loss"))
+
+    def _chest(self, view):
+        x, _, width, _ = _one(view.boxes("chest"))
+        return self._won(view) and 235 <= width <= 435 and abs(x + width // 2 - view.width // 2) < 65
+
+    def _close_list(self, dest):
+        if dest in ("tower", "chapter", "dungeons"):
+            dest = self.panel.act("exit_" + dest, lambda v: len(v.boxes("exit")) == 1)
+        if dest not in ("world", "island"):
+            raise Takeover("UnverifiedMapReturn")
+
+    @staticmethod
+    def _reward(view):
+        if view.kind == "receipt":
+            button = _one(view.boxes("close"))
+            return 230 < button[0] + button[2] // 2 - view.width // 2 < 270 and 175 < _center_y(button) < 211
+        x, _, width, _ = _one(view.boxes(view.kind))
+        return abs(x + width // 2 - view.width // 2) < 24
 
     def act(self, command, source, *, admit=None):
         p = self.panel
-        if source != self.ready and source != self.result:
+        if source is None or source not in (self.ready, self.result):
             raise Takeover("UnownedSingle")
         if command == "leave_single" and self.ready:
-            dest = p.act("leave", self._ready)
-            for _ in range(2):
-                if dest == "world":
-                    break
-                dest = p.act("exit_" + dest)
+            self.ready = None
+            self._close_list(p.act("leave", self._ready))
         elif command == "start_single" and self.ready and admit:
             self.ready = None
             dest = p.act("fight", lambda view: self._ready(view) and admit())
@@ -263,9 +281,18 @@ class SingleRun:
             return self.result
         elif command == "close_single" and self.result:
             self.result = None
-            if p.act("advance", self._won) == "receipt":
-                p.act("keep")
-            p.act("world", lambda v: len(v.boxes("world")) == 1)
+            dest = p.act("advance", self._won)
+            if dest == "chest":
+                dest = p.act("open", self._chest)
+            if dest == "receipt":
+                dest = p.act("keep", self._reward)
+            elif dest == "essence" and self.target.loot == "essence":
+                dest = p.act("essence", self._reward)
+            if dest == "event":
+                dest = p.act("event", self._reward)
+            if dest != "menu":
+                raise Takeover("UnexpectedDailyReward")
+            self._close_list(p.act("world", lambda v: self._won(v) and len(v.boxes("world")) == 1))
         else:
             raise Takeover("ExpiredSingle")
         p.clean()

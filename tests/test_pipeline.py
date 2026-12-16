@@ -361,3 +361,123 @@ def test_partial_panel_blocks_underlying_input(width, layers, missing):
     with pytest.raises(Takeover, match="PipelineStopped"):
         NavService(dev).go("map")
     assert not dev.driver.inputs
+
+
+def startup_frame(width, *parts, layers=("Island",)):
+    """Place only public controls on top of a live-looking page, including partial panels."""
+    patches = {
+        "calendar": ("zh_cn/calendar_banner.png", 944, 127),
+        "calendar_x": ("common/calendar_close.png", 1115, 21),
+        "pass": ("zh_cn/dungeon_pass.png", 295, 62),
+        "pass_x": ("common/close_offer.png", 1222, 66),
+        "mail": ("zh_cn/mailbox_tab.png", 208, 50),
+    }
+    frame = scene(*layers, width=width)
+    for key in parts:
+        name, left, top = patches[key]
+        tile = decode((BUNDLE / "image" / name).read_bytes())
+        h, w = tile.shape[:2]
+        left += (width - 1280) // 2
+        frame[top : top + h, left : left + w] = tile
+    return frame
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_startup_web_calendar_and_mail_stop(width):
+    shift = (width - 1280) // 2
+    web = scene("Web", width=width)
+    calendar = startup_frame(width, "calendar", "calendar_x")
+    mail = startup_frame(width, "mail")
+    dev = device_for(web, web, calendar, mail)
+    with pytest.raises(Takeover, match="PipelineStopped"):
+        NavService(dev).go("home")
+    assert dev.driver.inputs == [(1130 + shift, 665)] * 2 + [(1147 + shift, 55)]
+    assert dev.driver.count == 4
+
+    for last in ("third", "partial", "stacked"):
+        frame = web.copy()
+        if last == "partial":
+            frame[650:688, 195 + shift : 375 + shift] = 0
+        if last == "stacked":
+            frame = startup_frame(width, "calendar_x", layers=("Web",))
+        dev.driver.frames.clear()
+        dev.driver.inputs.clear()
+        dev.driver.frames.extend([web, web, frame] if last == "third" else [web, frame])
+        with pytest.raises(Takeover, match="PipelineStopped"):
+            NavService(dev).go("home")
+        assert dev.driver.inputs == [(1130 + shift, 665)] * (2 if last == "third" else 1)
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+@pytest.mark.parametrize("late", [False, True])
+def test_offer_then_pass_only_closes_and_rechecks(width, late):
+    shift = (width - 1280) // 2
+    home = scene("Island", width=width)
+    offer = scene("Offer", width=width)
+    panel = startup_frame(width, "pass", "pass_x")
+    dev = device_for(*([home] if late else []), offer)
+
+    def click(x, y):
+        dev.driver.inputs.append((x, y))
+        dev.driver.frames[0] = panel if len(dev.driver.inputs) == 1 else home
+        return True
+
+    dev.driver.click = click
+    proof = dev.run("Locate", {"Island"})
+    assert proof.nodes[-2:] == ("IslandAfterOffer" if late else "IslandFirst", "Island")
+    first, second = dev.driver.inputs
+    assert 1222 <= first[0] - shift < 1264 and 66 <= first[1] < 105
+    assert second == (1243 + shift, 85)
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_startup_guards_never_click_through(width):
+    dev = device_for()
+    for panel in ("calendar", "pass"):
+        full = startup_frame(width, panel, panel + "_x")
+        cases = [
+            (False, [full]),
+            (False, [scene("Island", width=width), full]),
+            (True, [startup_frame(width, panel)]),
+            (True, [startup_frame(width, panel + "_x")]),
+            (True, [startup_frame(width, panel, panel + "_x", "mail")]),
+            (True, [startup_frame(width, panel, panel + "_x", layers=("Web",))]),
+            (True, [scene("Island", width=width), scene("Island", width=width), full]),
+        ]
+        for enabled, frames in cases:
+            dev.handle_common_popups = enabled
+            dev.driver.frames.clear()
+            dev.driver.frames.extend(frames)
+            with pytest.raises(Takeover, match="PipelineStopped"):
+                NavService(dev).go("map")
+            assert not dev.driver.inputs
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_late_mailbox_blocks_task_input_on_the_island(width):
+    frame = startup_frame(width, "mail")
+    for file, x in [("energy", 523), ("temple", 690)]:
+        patch = decode((BUNDLE / "image/common/harvest" / (file + ".png")).read_bytes())
+        frame[260 : 260 + patch.shape[0], x : x + patch.shape[1]] = patch
+    dev = device_for(frame)
+    step = dev.manifest.activities["harvest"].commands["energy"]
+    assert dev.runtime.observation().match([step.control])[0]
+    with pytest.raises(Takeover, match="PipelineStopped"):
+        dev.runtime.checked(step, lambda _: True)
+    assert not dev.driver.inputs
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+@pytest.mark.parametrize("enabled", [True, False])
+def test_late_mailbox_prevents_reopening_gate_and_entering_a_destination(width, enabled):
+    for kind in ("Gate", "Destinations"):
+        dev = device_for(startup_frame(width, "mail", layers=(kind,)), handle_common_popups=enabled)
+        step = (
+            dev.manifest.battle.commands["reopen"]
+            if kind == "Gate"
+            else dev.manifest.activities["arena"].commands["shut"]
+        )
+        assert dev.runtime.observation().match([step.control])[0]
+        with pytest.raises(Takeover, match="PipelineStopped"):
+            dev.runtime.checked(step, lambda _: True)
+        assert not dev.driver.inputs

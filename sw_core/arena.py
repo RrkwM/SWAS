@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 from sw_core.contracts import Takeover, verify_energy
 from sw_core.foreground import Visit
+from sw_core.vision import verify_shared_cross
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,13 @@ def _names(view):
     return sorted(rows, key=lambda r: _cy(r[1]))
 
 
+def _list_cross(view):
+    cross = _single(view.boxes("close"))
+    verify_shared_cross(cross, view.boxes("news_close"), "UnexpectedRivalOverlay")
+    x = _cx(cross) - view.width // 2
+    return abs(x - (485 if view.kind == "first" else 400)) < 50
+
+
 def _pages(panel, kind):
     """Overlapping scrolls. Search both sides of the initial viewport, stopping at a fixed point."""
     directions = ("gateDown", "gateUp") if kind == "gate" else (kind + "Next", kind + "Prev")
@@ -83,7 +91,11 @@ def _pages(panel, kind):
             if not anchors:
                 break
             anchor = min(anchors, key=lambda b: abs(_cy(b) - 360))
-            panel.act(command, lambda live: _names(live) == names, restrict=_near(anchor))
+            panel.act(
+                command,
+                lambda live: (kind == "gate" or _list_cross(live)) and _names(live) == names,
+                restrict=_near(anchor),
+            )
             view = panel.view(kind)
             if not set(signature).intersection(n for n, _ in _names(view)):
                 raise Takeover("LostListOverlap")
@@ -156,7 +168,9 @@ def _rivals(view, catalog):
             _, status = _single(cooling)
             times = nearby("timer", 49)
             if not times:
-                clocks = view.items("clock", label)
+                # The hourglass can merge with the first digit. Never strip
+                # a guessed glyph from the clock. Read the digits separately.
+                clocks = view.items("clock", label) or view.items("clock_digits", label)
                 if not clocks:
                     continue
                 parsed, clock = _single(clocks)
@@ -233,15 +247,40 @@ def _find(panel, kind, key):
     raise Takeover("MissingRival")
 
 
-def _team(view, catalog, key):
+def _formation(view, catalog):
+    center = view.width // 2
+    for signal in ("stage", "versus"):
+        boxes = view.boxes(signal)
+        if len(boxes) != 1 or abs(_cx(boxes[0]) - center) > 25:
+            return False
+    for signal, side in (("team", -1), ("enemy", 1)):
+        slots = [
+            ((_cx(b) - center) * side, _cy(b)) for b in view.boxes(signal) if (_cx(b) - center) * side > 0
+        ]
+        if len(slots) != catalog["team_size"] or any(
+            sum(abs(x - sx) < 28 and abs(y - sy) < 20 for x, y in slots) != 1
+            for sx, sy in catalog["formation"]
+        ):
+            return False
+    return view.covers("blank_name")
+
+
+def _team(view, catalog, key, *, direct=False):
+    if view.kind != "ready" or view.has("blocked"):
+        return False
     names = view.items("opponent")
-    if view.has("blocked") or len(names) != 1 or catalog["rivals"].get(names[0][0][1]) != key:
+    if names:
+        if len(names) != 1 or catalog["rivals"].get(names[0][0][1]) != key:
+            return False
+    elif not direct or not _formation(view, catalog):
         return False
     positions = []
     for b in view.boxes("team"):
         if _cx(b) < view.width // 2 and all(abs(x - b[0]) >= 57 or abs(y - b[1]) >= 34 for x, y in positions):
             positions.append(b[:2])
-    return len(positions) == catalog["team_size"] and len(view.boxes("fee")) == len(view.boxes("start")) == 1
+    if len(positions) != catalog["team_size"] or len(view.boxes("fee")) != 1 or len(view.boxes("start")) != 1:
+        return False
+    return "named" if names else "formation"
 
 
 def _fight(ctx, kind, key, reserve):
@@ -274,12 +313,35 @@ def _fight(ctx, kind, key, reserve):
         recovered = tick
         return True
 
+    selected_at = None
+
     def valid(view):
-        return wings_match(_balance(view), 0) and _rivals(view, panel.catalog).get(key) == rival
+        nonlocal selected_at
+        if (
+            not _list_cross(view)
+            or not wings_match(_balance(view), 0)
+            or _rivals(view, panel.catalog).get(key) != rival
+        ):
+            return False
+        selected_at = ctx.instant()
+        return True
 
     scene = panel.act(kind + "Pick", valid, restrict=_near(rival.button))
     if scene == "ready":
-        scene = panel.act("launch", lambda v: _team(v, panel.catalog, key))
+        # An unnamed lineup is admissible only directly from this verified
+        # first pick. A pending ledger entry never recreates this proof.
+        def launch(view):
+            direct = (
+                kind == "first"
+                and selected_at is not None
+                and ctx.instant() - selected_at <= timedelta(seconds=panel.catalog["selection_seconds"])
+            )
+            return _team(view, panel.catalog, key, direct=direct)
+
+        identity = launch(panel.view("ready"))
+        if not identity:
+            raise Takeover("UnconfirmedRivalTeam")
+        scene = panel.act("launch", lambda v: launch(v) == identity)
     elif scene == "reuse" and kind == "again":
 
         def confirm_reuse(view):
@@ -328,15 +390,11 @@ def _fight(ctx, kind, key, reserve):
 
 
 def _close(panel, kind):
-    def close(view):
-        x = _cx(_single(view.boxes("close"))) - view.width // 2
-        return abs(x - (485 if view.kind == "first" else 400)) < 50
-
     if kind == "again":
-        panel.act("againClose", close)
+        panel.act("againClose", _list_cross)
         kind = panel.act("stop", lambda v: _cx(_single(v.boxes("halt"))) > v.width // 2)
     if kind == "first":
-        kind = panel.act("firstClose", close)
+        kind = panel.act("firstClose", _list_cross)
     if kind == "landing":
         panel.act("leave")
 

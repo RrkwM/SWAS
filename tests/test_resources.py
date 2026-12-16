@@ -503,6 +503,11 @@ def test_relative_swipes_in_every_activity(tmp_path):
                     replace_symbols.add(nodes[child].get("any_of", [child])[0])
             for symbol in replace_symbols:
                 n = nodes[symbol]
+                if n.get("recognition") == "ColorMatch":
+                    # The same color range can be a live OCR filter for a stop
+                    # condition. Move its probe without changing its type or bounds.
+                    n.update(roi=[0, 380, 0, 132], count=1, connected=False)
+                    continue
                 n.clear()
                 n.update(
                     recognition="TemplateMatch",

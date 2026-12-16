@@ -78,6 +78,23 @@ class MaaBattlePort:
         self.source = current
         if current.kind == "gate":
             current = self._step("reopen", current)
+        if current.kind == "running" and current.fields.get("transition"):
+            # The luck meter can advance before the round counter. Do not
+            # authorize a click against either side of the victory animation.
+            self.source = None
+            wait = self.spec.waits["round_transition"]
+            proof = self.runtime.run(wait.entry, {self.spec.scenes[k] for k in wait.targets})
+            fresh = self.peek()
+            if (
+                fresh.kind not in wait.targets
+                or self.spec.scenes[fresh.kind] != proof.terminal
+                or fresh.fields.get("transition")
+                or any(
+                    fresh.fields.get(k) != current.fields.get(k) for k in ("target", "floor", "pool", "size")
+                )
+            ):
+                raise Takeover("UnstableRoundTransition")
+            current = self.source = fresh
         if current.kind == "panel":
             self.preparation = None
         return current
@@ -86,6 +103,8 @@ class MaaBattlePort:
         wanted = self.spec.targets.get(target)
         if not wanted:
             raise Takeover("MissingTarget")
+        if wanted.observation_only:
+            raise Takeover("ObservationOnlyTarget")
         region = self.spec.regions[wanted.region]
         if source.fields.get("pool") and source.fields["pool"] != wanted.pool:
             source = self._step(region.switch, source)
@@ -138,7 +157,7 @@ class MaaBattlePort:
                 return stage
             reader = Reader(self.spec, self.runtime.observation())
             if reader.locate(control):
-                selected = self._step(wanted.select, stage)
+                selected = self._step(wanted.select, stage, verify=lambda r: r.selectable(wanted))
                 selected.require(target=target, region=wanted.region)
                 return selected
             # A separate column scrolls the dungeons. Never press a nearby row
@@ -237,7 +256,13 @@ class MaaBattlePort:
                 ):
                     raise Takeover("MissingSaleQuote")
             self.quality_quote = None
-            dest = self._step(command, native)
+            if command in {"confirm_bag", "confirm_result", "accept_quality"}:
+                admit = params.get("admit")
+                if not callable(admit):
+                    raise Takeover("MissingInputPermit")
+                dest = self._step(command, native, verify=lambda _: admit())
+            else:
+                dest = self._step(command, native)
             if dest.kind in {"bag_quote", "result_quote"}:
                 return Screen("sale_confirm", dest.fields)
             if dest.kind == "quality":

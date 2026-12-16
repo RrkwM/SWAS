@@ -4,6 +4,16 @@ from sw_core.contracts import Screen, Takeover
 from sw_core.resources import Battle
 
 
+def verify_shared_cross(cross, shared, reason):
+    # Wide screens may recognize a panel's own X as a notice control too.
+    # A second position belongs to a distinct layer.
+    x, y, w, h = cross
+    if len(shared) > 1 or any(
+        not (x <= u + a // 2 < x + w and y <= v + b // 2 < y + h) for u, v, a, b in shared
+    ):
+        raise Takeover(reason)
+
+
 class Reader:
     def __init__(self, spec: Battle, frame):
         self.spec = spec
@@ -73,6 +83,23 @@ class Reader:
                 items[tier]["rect"] = tuple(box)
         return items
 
+    def selectable(self, target):
+        """Prove that the matched control and its full row identify the same target."""
+        if target.observation_only:
+            return False
+        if not target.row_read:
+            return True
+        boxes = self.frame.boxes(self.spec.reads[target.row_read].anchor)
+        if len(boxes) != 1:
+            return False
+        left, top, width, height = self.spec.reads["stage_rows"].roi
+        x, y, w, h = boxes[0]
+        left += self.frame.width // 2
+        if not (left <= x + w // 2 < left + width and top <= y < y + h <= top + height):
+            return False
+        title = self.match(target.row_read, boxes[0])
+        return bool(title and title[0] == target.title)
+
     def stage(self, key):
         if key in self.spec.catalog["titles"]:
             full = self.match(self.spec.catalog["titles"][key])
@@ -80,8 +107,10 @@ class Reader:
                 import re
 
                 for code, t in self.spec.targets.items():
-                    if t.pattern and re.fullmatch(t.pattern, full[0]):
-                        return dict(target=code, floor=t.level)
+                    if t.pattern and (match := re.fullmatch(t.pattern, full[0])):
+                        if t.loot == "awakening" and not self.match("awakening_required"):
+                            return {}
+                        return dict(target=code, floor=match.groupdict().get("floor", t.level))
                     if t.loot == "essence" and full[0].startswith(t.title):
                         floor = full[0][len(t.title) :]
                         if floor:
@@ -89,7 +118,12 @@ class Reader:
         text = self.match(key)
         if text:
             for code, t in self.spec.targets.items():
-                if not t.level and t.loot != "essence" and text[0].startswith(t.title):
+                if (
+                    not t.pattern
+                    and not t.observation_only
+                    and t.loot != "essence"
+                    and text[0].startswith(t.title)
+                ):
                     floor = text[0][len(t.title) :]
                     if floor:
                         return dict(target=code, floor=floor)
@@ -112,6 +146,8 @@ class Reader:
                 if kind == "running":
                     out["done"] = out["progress"]
                     out["sold"] = self.has("Stamp")
+                    if self.match("round_victory"):
+                        out["transition"] = True
                     if self.has("Moon"):
                         out["moon"] = True
             if kind == "result":
@@ -135,22 +171,33 @@ class Reader:
             regions = [name for name, region in self.spec.regions.items() if self.has(region.header)]
             if len(regions) == 1:
                 out["region"] = regions[0]
-            title = self.match("selected_stage")
-            floor = self.match("floor")
+            candidates = {k: t for k, t in self.spec.targets.items() if t.region == out.get("region")}
+            prefix = "dimension_" if any(t.pool == "dimension" for t in candidates.values()) else ""
+            title = self.match(prefix + "selected_stage")
+            floor = self.match(prefix + "floor")
             cost = self.match("unit")
             if title and floor and cost:
-                ids = [
-                    code
-                    for code, t in self.spec.targets.items()
-                    if t.title == title[0] and t.region == out.get("region")
-                ]
+                ids = [code for code, t in candidates.items() if t.title == title[0]]
                 if len(ids) == 1:
+                    level = floor.groupdict().get("floor", floor[0])
+                    rows = self.match(prefix + "list_rows")
+                    if rows and rows.groupdict().get("floor", level) != level:
+                        raise Takeover("InconsistentFloor")
+                    if rows and "number" in floor.groupdict():
+                        # The localized list grammar pairs each level with its clear stamp.
+                        rule = self.spec.reads[prefix + "floor"]
+                        labels = [rule.parse(part) for part in rows[0].split("|")[::2]]
+                        if not all(labels) or len(labels) < 2:
+                            raise Takeover("InconsistentFloor")
+                        numbers = [int(label["number"]) for label in labels]
+                        if any(b != a + 1 for a, b in zip(numbers, numbers[1:])):
+                            raise Takeover("InconsistentFloor")
                     out.update(
                         target=ids[0],
-                        floor=floor[0],
+                        floor=level,
                         cleared=self.has("Cleared"),
                         fight=self.has("Fight"),
-                        rows=(rows[0] if (rows := self.match("list_rows")) else ""),
+                        rows=rows[0] if rows else "",
                         price=int(cost[0]),
                     )
         elif kind == "chapter":
@@ -169,7 +216,12 @@ class Reader:
             if quote := self.match("quote"):
                 out.update(price=int(quote[1]), size=int(quote[2]))
             target = self.spec.targets.get(out.get("target"))
-            if target and target.loot == "awakening" and (percent := self.match("awakening")):
+            if (
+                target
+                and target.loot == "awakening"
+                and self.spec.reads["awakening"].calibrated
+                and (percent := self.match("awakening"))
+            ):
                 out["awakening"] = int(percent[1])
         elif kind == "full":
             out["inventory"] = "rune"

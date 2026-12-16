@@ -108,7 +108,7 @@ class Board:
             "summon": f"召唤3次魔灵({self.progress['summon']}/3)",
             "enhance": "强化1次符文(0/1)",
             "stock": f"持有数量：{self.stock}",
-            "draw_cost": "317",
+            "draw_cost": "317" if self.selected else "0",
             "rune_cost": "1,049",
             "slots": "101/101" if self.issue == "full" else "1/101",
             "draw_wallet": "123M" if self.issue == "millions" else str(self.wallet),
@@ -128,7 +128,7 @@ class Board:
         shift = delta // 2
         if key == "checks":
             return [(221 + delta * 3 // 10 + i * (180 + delta // 9), 279, 25, 25) for i in range(self.checks)]
-        if key == self.issue:
+        if key == self.issue or (self.scene == "circle" and not self.selected and key in {"ten", "selected"}):
             return []
         controls = {
             "launch": (580, 492, 120, 28),
@@ -155,7 +155,7 @@ class Board:
         return [(x + shift, y, w, h)]
 
     def has(self, key):
-        return {"detail": self.scene == "detail", "zero": not self.selected, "selected": self.selected}[key]
+        return {"detail": self.scene == "detail", "selected": self.selected}[key]
 
     def act(self, command, check=None, *, restrict=None):
         transition = self.spec.commands[command]

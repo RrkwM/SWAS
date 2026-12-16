@@ -151,6 +151,12 @@ class Scheduler(TaskEntryGenerated):
             spec = self.device.manifest.battle
             ledger = self._reserve(store, now)
             batch = ledger.batch
+            if batch is None and mode != "daily_gap":
+                ledger.require_reconciled()
+                target = spec.targets.get(cfg.Farming.Target)
+                if target and target.observation_only:
+                    logger.warning("Observation-only target selected. No farming input scheduled.")
+                    return now + timedelta(minutes=15), False
             runner = Commission(self.device.farm_port, store, cfg.policy(), spec.catalog, clock=getnow)
             if mode == "daily_gap":
                 choice = cfg.Gap

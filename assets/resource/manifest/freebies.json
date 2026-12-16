@@ -28,8 +28,8 @@
         "gift_ack": {"entry": "FbEnterGiftAck", "source": "dispatched", "control": "FbGiftOk", "targets": ["recommendations"]},
         "recommendations_close": {"entry": "FbEnterRecommendationsClose", "source": "recommendations", "control": "FbStoreX", "targets": ["island"]},
         "mail_open": {"entry": "FbEnterMailOpen", "source": "island", "control": "FbInbox", "targets": ["mailbox"]},
-        "mail_gift": {"entry": "FbEnterMailGift", "source": "mailbox", "control": "FbCollect", "targets": ["mailbox"]},
-        "mail_close": {"entry": "FbEnterMailClose", "source": "mailbox", "control": "FbMailX", "targets": ["island"]},
+        "mail_gift": {"entry": "FbEnterMailGift", "source": "mailbox", "control": "FbCollect", "targets": ["mailbox"], "overlay": "common"},
+        "mail_close": {"entry": "FbEnterMailClose", "source": "mailbox", "control": "FbMailX", "targets": ["island"], "overlay": "common"},
         "social_open": {"entry": "FbEnterSocialOpen", "source": "island", "control": "FbSocial", "targets": ["friend_list", "members", "social"]},
         "friends_tab": {"entry": "FbEnterFriendsTab", "source": "social", "control": "FbFriendsTab", "targets": ["friend_list"]},
         "guild_tab": {"entry": "FbEnterGuildTab", "source": "social", "control": "FbGuildTab", "targets": ["members", "social"]},
@@ -40,7 +40,7 @@
         "guild_claim": {"entry": "FbEnterGuildClaim", "source": "attendance", "control": "FbGuildOn", "targets": ["guild_receipt"]},
         "guild_ack": {"entry": "FbEnterGuildAck", "source": "guild_receipt", "control": "FbGuildOk", "targets": ["attended"]},
         "attendance_close": {"entry": "FbEnterAttendanceClose", "source": "attendance", "control": "FbGuildX", "targets": ["members"]},
-        "rewards_preview": {"entry": "FbEnterRewardsPreview", "source": "mailbox", "control": "FbAllMail", "targets": ["no_mail", "summary"]},
+        "rewards_preview": {"entry": "FbEnterRewardsPreview", "source": "mailbox", "control": "FbAllMail", "targets": ["no_mail", "summary"], "overlay": "common"},
         "rewards_collect": {"entry": "FbEnterRewardsCollect", "source": "summary", "control": "FbCollectBatch", "targets": ["mailbox"]},
         "rewards_cancel": {"entry": "FbEnterRewardsCancel", "source": "summary", "control": "FbCancelBatch", "targets": ["mailbox"]},
         "rewards_ack": {"entry": "FbEnterRewardsAck", "source": "no_mail", "control": "FbNoMailOK", "targets": ["mailbox"]}
@@ -50,7 +50,7 @@
         "crystal_gain": 3,
         "friend_gain": 20,
         "friend_scrolls": 26,
-        "bounds": {"wish_accept": [-210, 380, 195, 115], "wish_cancel": [12, 380, 195, 115], "move_accept": [-210, 380, 195, 115], "move_cancel": [12, 380, 195, 115], "rift_close": [247, 111, 120, 93], "rift_store": [228, 165, 121, 94], "rift_accept": [-301, 475, 298, 160], "rift_cancel": [0, 458, 337, 170], "purchase_ack": [-165, 337, 330, 180], "membership_close": [410, 0, 137, 117], "news_follow": [244, 149, 144, 117], "gift_ack": [-116, 510, 232, 108], "guild_claim": [-138, 551, 276, 132], "attendance_close": [340, 0, 158, 120], "guild_ack": [-130, 460, 260, 112], "rewards_collect": [-340, 540, 332, 157], "rewards_ack": [-169, 353, 338, 150], "rewards_cancel": [0, 540, 342, 157]},
+        "bounds": {"mail_close": [476, 80, 78, 68], "wish_accept": [-210, 380, 195, 115], "wish_cancel": [12, 380, 195, 115], "move_accept": [-210, 380, 195, 115], "move_cancel": [12, 380, 195, 115], "rift_close": [247, 111, 120, 93], "rift_store": [228, 165, 121, 94], "rift_accept": [-301, 475, 298, 160], "rift_cancel": [0, 458, 337, 170], "purchase_ack": [-165, 337, 330, 180], "membership_close": [410, 0, 137, 117], "news_follow": [244, 149, 144, 117], "gift_ack": [-116, 510, 232, 108], "guild_claim": [-138, 551, 276, 132], "attendance_close": [340, 0, 158, 120], "guild_ack": [-130, 460, 260, 112], "rewards_collect": [-340, 540, 332, 157], "rewards_ack": [-169, 353, 338, 150], "rewards_cancel": [0, 540, 342, 157]},
         "preview_grid": [-389, 172, 778, 405]
       }
     }

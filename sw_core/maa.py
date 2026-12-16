@@ -147,7 +147,10 @@ class Recognition:
     def items(self, field, box):
         """Keep line geometry for row association, including labels with no counter."""
         result = self._ocr(field, box)
-        if not result or not result.hit:
+        if result is None or not result.hit:
+            # A filtered token is evidence of unreadable text, not of an empty label.
+            if field.require_all and (result is None or result.all_results or result.filtered_results):
+                raise Takeover("PartialField")
             return []
         matches = [
             (match, tuple(token.box))

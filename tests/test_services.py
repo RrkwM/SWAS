@@ -505,6 +505,35 @@ def test_tick_during_payment_dialog_does_not_trigger_unnecessary_purchase(store)
     assert run.port.calls[-1][0] == "quote_refill" and store.read().pending
 
 
+@pytest.mark.parametrize("scope", ["result", "bag"])
+@pytest.mark.parametrize("action", ["confirm_sale", "accept_quality"])
+def test_sale_rechecks_reservation_on_input_frame(store, scope, action):
+    steps = sell(scope, AFTER, warning=True, accept=True)
+    if scope == "result":
+        store.save(update(store.read(), batch=BATCH))
+    else:
+        steps.insert(0, ("open_bag", BAG))
+    svc = service(store, *steps, allow_quality_warning=True)
+    act = svc.port.act
+
+    def before_click(command, source, **params):
+        if command != action:
+            return act(command, source, **params)
+        state = store.read()
+        changed = update(state, bag_lock="other") if scope == "bag" else update(state, batch=None)
+        store.save(changed)
+        params["admit"]()
+        pytest.fail("Stale sale reached input")
+
+    svc.port.act = before_click
+    with pytest.raises(LedgerError, match="StaleService"):
+        if scope == "result":
+            svc.settle(RESULT, BATCH.ticket)
+        else:
+            svc.clear(FULL)
+    assert store.read().pending
+
+
 @pytest.mark.parametrize("change_lock", [True, False])
 def test_bag_quality_approval_cannot_survive_transaction_change(store, change_lock):
     def switch():
@@ -553,3 +582,33 @@ def test_visible_conflict_on_sale_dialog_blocks_input(store, index, conflict):
     with pytest.raises(Takeover):
         service(store, *steps, allow_quality_warning=True).settle(RESULT, BATCH.ticket)
     assert store.read().pending
+
+
+@pytest.mark.parametrize("channel", ["Mail", "Crystal"])
+@pytest.mark.parametrize("change_at_click", ["time", "revision"])
+def test_refill_revalidates_permit_inside_final_input(store, channel, change_at_click):
+    expired = False
+
+    def clock():
+        if expired:
+            raise Takeover("ReinspectBeforeCommit")
+
+    steps = [("find_refill", MAIL)] if channel == "Mail" else purchase(CRYSTAL)[:2]
+    svc = service(store, *steps, refill_order=(channel,))
+    act = svc.port.act
+
+    def before_click(command, source, **params):
+        nonlocal expired
+        if command not in ("pay_refill", "claim_mail"):
+            return act(command, source, **params)
+        if change_at_click == "time":
+            expired = True
+        else:
+            store.save(update(store.read(), foreground={"Other": 10}))
+        params["admit"]()
+        pytest.fail("Expired payment reached input")
+
+    svc.port.act = before_click
+    with pytest.raises(Takeover, match="ReinspectBeforeCommit|StaleService"):
+        svc.refill(READY, before_payment=clock)
+    assert store.read().pending and not store.read().crystal_refill_spent

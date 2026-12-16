@@ -5,6 +5,7 @@ from datetime import datetime
 
 from sw_core.contracts import Fault, Takeover
 from sw_core.foreground import Visit
+from sw_core.vision import verify_shared_cross
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,12 @@ def _inside(box, area):
 
 def _act(panel, command, check=None, restrict=None):
     def permit(view):
+        if view.kind == "mailbox":
+            cross = _one(view, "mail_close")
+            x, y, w, h = panel.catalog["bounds"]["mail_close"]
+            if not cross or not _inside(cross, (view.width // 2 + x, y, w, h)):
+                return False
+            verify_shared_cross(cross, view.boxes("news_close"), "UnexpectedMailOverlay")
         hits = [b for b in view.boxes(command) if not restrict or _inside(b, restrict)]
         if len(hits) != 1:
             return False

@@ -57,8 +57,77 @@ def _inset(view, signal, left, right):
 
 def _stock(view):
     book = _one(view, "book")
-    if book and (stock := view.match("stock", book)):
+    if not book:
+        return None
+    # A final title can still be visible after its counter has entered the footer.
+    _, top, _, height = view.spec.reads["books"].roi
+    _, dy, _, h = view.spec.reads["stock"].roi
+    if book[1] + dy + h // 2 >= top + height:
+        return None
+    if stock := view.match("stock", book):
         return _number(stock[1])
+
+
+def _book_rows(view):
+    rows = [(m[1], _center(box)[1]) for m, box in view.items("books")]
+    return dict(rows) if len(rows) >= 2 and len(dict(rows)) == len(rows) else {}
+
+
+def _price(view, single):
+    x, y = _center(single)
+    coins = [
+        b for b in view.boxes("draw_mana") if abs(_center(b)[0] - x) < 92 and 18 < _center(b)[1] - y < 72
+    ]
+    if len(coins) == 1 and (price := view.match("draw_cost", coins[0])):
+        return _number(price[0])
+
+
+def _unselected(view):
+    if view.has("selected") or view.boxes("ten"):
+        return False
+    single = _one(view, "single")
+    return single is not None and _price(view, single) == 0
+
+
+def _choose_book(panel, view):
+    """Scroll only the idle list. A cut-off title alone never authorizes selection."""
+    layout = panel.catalog["book_list"]
+    rows = None
+    for page in range(layout["pages"]):
+        books = view.boxes("book")
+        if not _unselected(view) or len(books) > 1:
+            return None
+        stock = _stock(view)
+        if stock is not None:
+            if not stock:
+                return None
+            panel.act(
+                "select_book",
+                lambda v: _unselected(v) and v.boxes("book") == books and _stock(v) == stock,
+            )
+            chosen = panel.view("circle")
+            return chosen if chosen.has("selected") and _stock(chosen) == stock else None
+        if rows is None:
+            rows = _book_rows(view)
+        if not rows or page + 1 == layout["pages"] or not (tail := view.box("book_tail")):
+            return None
+        # Keep the endpoint inside the scrollable area, even with a high last row.
+        long_swipe = not books and _center(tail)[1] >= layout["long_from"]
+        panel.act(
+            "scroll_books" if long_swipe else "reveal_book",
+            lambda v: (
+                _unselected(v)
+                and v.box("book_tail") == tail
+                and v.boxes("book") == books
+                and _book_rows(v) == rows
+            ),
+        )
+        view = panel.view("circle")
+        following = _book_rows(view)
+        shifts = [rows[k] - following[k] for k in rows.keys() & following.keys()]
+        if not shifts or min(shifts) < layout["min_shift"] or max(shifts) - min(shifts) > layout["jitter"]:
+            return None
+        rows = following
 
 
 def _balance(view):
@@ -94,24 +163,21 @@ def _draw_quote(view: View):
         not 135 < right - x < 365
         or abs(baseline - y) > 18
         or abs(_center(empty)[1] - _center(large)[1]) > 21
-        or abs(_center(empty)[0] - _center(large)[0]) > 200
+        or not 0 < _center(large)[0] - _center(empty)[0] < 200
     ):
         return None
-    coins = [
-        b for b in view.boxes("draw_mana") if abs(_center(b)[0] - x) < 92 and 18 < _center(b)[1] - y < 72
-    ]
-    if len(coins) != 1 or not (price := view.match("draw_cost", coins[0])):
-        return None
-    if int(slots[1]) < int(slots[2]):
-        return Draw(stock, int(slots[1]), int(slots[2]), _number(price[0]), *wallet)
+    price = _price(view, single)
+    if price is not None and price > 0 and int(slots[1]) < int(slots[2]):
+        return Draw(stock, int(slots[1]), int(slots[2]), price, *wallet)
 
 
 def _draw(ctx, budget):
     panel = ctx.panel
     view = panel.view("circle")
-    if not view.has("selected") and view.has("zero") and _stock(view):
-        panel.act("select_book", lambda v: v.has("zero") and not v.has("selected") and bool(_stock(v)))
-        view = panel.view("circle")
+    if not view.has("selected"):
+        view = _choose_book(panel, view)
+        if not view:
+            return None
     quote = _draw_quote(view)
     if not quote or not budget.permits(ctx.policy, quote.low, quote.cost, quote.high):
         return None
@@ -212,16 +278,24 @@ def _rune(ctx, budget):
 def perform(ctx: Visit, key: str, row: MissionRow, budget: Round):
     """Return to the island. Successful evidence stays pending until mission progress is confirmed."""
     panel = ctx.panel
+    initial = panel.view("detail")
+    dx, top, width, height = panel.catalog["launch"]
+    left = initial.width // 2 + dx
 
     def permitted(view):
         detail = view.match(key)
-        return detail and int(detail[1]) == row.current and _inset(view, "launch", -124, 124)
+        # The dimmed list behind the dialog can contain the same button label.
+        count = sum(
+            left <= x < x + w <= left + width and top <= y < y + h <= top + height
+            for x, y, w, h in view.boxes("launch")
+        )
+        return detail and view.width == initial.width and int(detail[1]) == row.current and count == 1
 
-    if not permitted(panel.view("detail")):
+    if not permitted(initial):
         panel.act("cancel")
         panel.act("close")
         return None
-    scene = panel.act(key, permitted)
+    scene = panel.act(key, permitted, restrict=(left, top, width, height))
     if key == "summon":
         evidence = _draw(ctx, budget)
         panel.act("close_circle")

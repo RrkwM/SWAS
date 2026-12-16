@@ -3,7 +3,7 @@
   "MzSpend": {"recognition": "OCR", "expected": ["^(使用|消耗|花费).*(红水晶|水晶|公会分数)"], "roi": [0, 189, 0, 150], "threshold": 0.72},
   "MzEntry": {"recognition": "OCR", "expected": ["^塔尔塔洛斯迷宫$"], "roi": [138, 112, 1125, 385], "threshold": 0.78},
   "MzMapLabels": {"recognition": "OCR", "expected": ["^[一-龥]{3,12}$"], "roi": [100, 141, 1130, 401], "threshold": 0.8},
-  "MzPrompt": {"recognition": "OCR", "expected": ["^是否进入[【\\[]塔尔塔洛斯迷宫[】\\]][？?]$"], "roi": [0, 177, 0, 177], "threshold": 0.78},
+  "MzPrompt": {"recognition": "OCR", "expected": ["^是否进入[【\\[]塔尔塔洛斯迷[宫宮][】\\]][？?]$"], "roi": [0, 177, 0, 177], "threshold": 0.78},
   "MzYes": {"recognition": "OCR", "expected": ["^是$"], "roi": [0, 369, 0, 130], "threshold": 0.8},
   "MzPrize": {"recognition": "OCR", "expected": ["^奖励$"], "roi": [-820, 626, 693, 92], "threshold": 0.8},
   "MzShop": {"recognition": "OCR", "expected": ["^公会商店$"], "roi": [-365, 620, 340, 100], "threshold": 0.8},
@@ -36,6 +36,8 @@
   "MzSale": {"recognition": "OCR", "expected": ["^出售$"], "roi": [0, 474, 0, 179], "threshold": 0.8},
   "MzPower": {"recognition": "OCR", "expected": ["^强化$"], "roi": [0, 474, 0, 179], "threshold": 0.8},
   "MzLegacy": {"recognition": "OCR", "expected": ["太古遗产"], "roi": [0, 50, 0, 161], "threshold": 0.81},
+  "MzRewardTitle": {"recognition": "OCR", "expected": ["^探险奖励$"], "roi": [0, 0, 0, 90], "threshold": 0.85},
+  "MzLegacyLock": {"recognition": "OCR", "expected": ["^成功攻略塔尔塔洛斯时[，,] *即可开启太古遗产[。.]$"], "roi": [0, 140, 0, 80], "threshold": 0.85},
   "MzPersonal": {"recognition": "OCR", "expected": ["个人(贡献度|积分|分数)"], "roi": [0, 177, 0, 163], "threshold": 0.81},
   "MzClaim": {"recognition": "OCR", "expected": ["^领取$"], "roi": [320, 250, 950, 367], "threshold": 0.85},
   "MzTaken": {"recognition": "OCR", "expected": ["^已领取$"], "roi": [320, 250, 950, 367], "threshold": 0.84}

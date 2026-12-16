@@ -232,10 +232,12 @@ def regions():
     allow("m719", (797, 59, 99, 43), (802, 98, 436, 57))
     allow("m713 m721", (544, 629, 194, 68))
     allow("m777 m327", (1133, 47, 37, 42))
+    # Both the panel and result use the same 48 by 50 close control.
+    repeat_exit = (1171, 77, 48, 50)
     allow(
         "m775 m795",
         (95, 77, 162, 51),
-        (1170, 77, 48, 49),
+        repeat_exit,
         (510, 143, 48, 52),
         (565, 145, 111, 46),
         (611, 151, 142, 37),
@@ -252,7 +254,7 @@ def regions():
         (510, 143, 48, 52),
         (563, 142, 226, 53),
         (812, 145, 408, 54),
-        (1171, 78, 53, 49),
+        repeat_exit,
     )
     allow("m780 m782 m784 m306 m328", (66, 588, 68, 72), (503, 585, 280, 76))
     allow(
@@ -675,6 +677,8 @@ def story(r):
         assert port.act("leave", ready).kind == "idle"
         assert len(exit_taps) == 5
         assert 1219 <= exit_taps[2][0] < 1268 and 1133 <= exit_taps[3][0] < 1170
+        x, y = exit_taps[4]
+        assert 1171 <= x < 1219 and 77 <= y < 127
     with r.sequence("m775", "m777", "m779", "m780", scene("Island")) as taps:
         port = MaaBattlePort(r.dev)
         store = StateStore(r.tmp, "story")

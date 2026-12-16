@@ -105,7 +105,7 @@
     "AllowFriendRefill": {
       "zh-CN": {
         "name": "允许友情点补体",
-        "help": "同时受友情点预算限制。"
+        "help": "受累计预算限制。遇到未核实限购与付款步骤的滑条商店时跳过，不会自动支付。"
       }
     },
     "FriendRefillBudget": {
@@ -117,7 +117,7 @@
     "CrystalRefillTier": {
       "zh-CN": {
         "name": "红水晶补体档位",
-        "help": "只购买所选档位，预算不足即停。",
+        "help": "只购买所选档位，预算不足即停。简版确认弹窗只核实过 IV，其他档位不在此界面下单。",
         "option_i18n": {
           "I": "I",
           "II": "II",

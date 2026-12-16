@@ -37,6 +37,8 @@ class Screen:
         self.spec, self.kind = owner.spec, state
         self.signals, self.fields = {}, {}
         self.names = {state}
+        if state == "mailbox":
+            self.mark("mail_close", owner.positioned(491, 93, 46, 40))
         if state in {"friend_list", "members"}:
             self.names.add("social")
         if state in {"spent", "sold", "attended"}:

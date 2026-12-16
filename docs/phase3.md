@@ -109,9 +109,9 @@
 
 按回放顺序计算首次使用的不同截图，主岛 5 张，社交与免费福利 25 张，NPC 和迷宫 28 张，世界首领 21 张，每日任务 22 张，剧情补差 16 张。双画幅落点检查复用了上述素材。
 
-七个新增模块有 27/82 个读取字段、85/212 个 OCR 节点待校准。计入共享连战域后分别为 43/129 和 103/245，逐项见下表。剧情补差当前只开放一个可选目标 `GarenOutskirts`，默认未选择。剩余 1–9 场的独立单场、首次 NPC 准备、迷宫周期箱与部分免费福利仍缺完整的实图证据。
+离线签收基线中，连战和前台各域共有 43/129 个读取字段、103/245 个 OCR 节点待校准。下表随当前清单更新，包含其后的真机校准。
 
-单项与端到端真机验证均未执行。当前审批范围止于 Phase 3 离线交付。
+本页上文记录离线签收时的结果。后续实机证据、人工接管和剩余限制见[真机校准报告](live_calibration_phase1_3.md)。
 
 ## 待校准的识别项
 
@@ -120,10 +120,10 @@
 | 资源域 | 读取字段 | OCR 节点 |
 |---|---|---|
 | harvest | 无 | 无 |
-| mission | `summon`、`enhance`、`levels` | `MiZero`、`MiDrawTitle`、`MiDrawOK`、`MiInfo`、`MiRuneTab`、`MiRuneLabel`、`MiManage` |
-| freebies | `card_name`、`card_gain`、`card_today`、`card_paid`、`rift_wallet`、`quote_stock`、`free_tag`、`friend_rows`、`preview_risk` | `FbWheelButton`、`FbInfo`、`FbEdit`、`FbPrice`、`FbShopHeader`、`FbFreeCard`、`FbCrystalsThree`、`FbHeld`、`FbCancel`、`FbFreeOnce`、`FbQuotePrice`、`FbPurchaseDone`、`FbPurchased`、`FbPurchaseOK`、`FbDailyOne`、`FbCardName`、`FbNotice`、`FbMemberHeader`、`FbMemberCrystal`、`FbMemberSummon`、`FbRecommend`、`FbLimited`、`FbInbox`、`FbUnsafeMail`、`FbSocial` |
-| arena | `destinations`、`move`、`opponent` | `ArCard`、`ArMove`、`ArForeign`、`ArPlayers`、`ArTownName`、`ArDuel`、`ArChallenge`、`ArTownBack`、`ArStage`、`ArStartKey`、`ArEndKey`、`ArFailure` |
-| boss | 无 | `WbGuide`、`WbOpt1`、`WbOpt3` |
-| maze | `period`、`personal`、`legacy` | `MzDanger`、`MzSpend`、`MzMapLabels`、`MzLockInfo`、`MzOk`、`MzProtected`、`MzFailure`、`MzStoneName`、`MzLegacy`、`MzPersonal`、`MzClaim`、`MzTaken` |
-| gap | `chapter`、`dungeons`、`floors`、`level`、`difficulty`、`price`、`title`、`amount`、`victory` | `SgRepeat`、`SgRecharge`、`SgCairos`、`SgCairosTitle`、`SgDungeon`、`SgFloorTitle`、`SgLevel`、`SgUnit`、`SgCleared`、`SgFight`、`SgGaren`、`SgGarenTitle`、`SgLevelName`、`SgReadyTitle`、`SgStart`、`SgEnd`、`SgFee`、`SgVictory`、`SgDefeat`、`SgAward`、`SgConfirm`、`SgMap`、`SgAgain`、`SgListName`、`SgDragName`、`SgDragFloor` |
-| farm | `awakening`、`balance_friend`、`invoice`、`mail_gain`、`mail_empty`、`mail_energy`、`friend_cost`、`friend_gain`、`friend_currency`、`friend_quantity`、`available`、`friend_available`、`crystal_quantity`、`defeat`、`option_quantity`、`option_limit` | `RbOpenMail`、`RbInboxTitle`、`RbInboxBody`、`RbClaim`、`RbInvoice`、`RbPay`、`RbFriendItem`、`RbDimensionTab`、`RbNormalTab`、`RbDimensionRegion`、`RbDimList`、`RbStageSteel`、`RbStageJudgment`、`RbStageDimension`、`RbStageAwakening`、`RbStageDimensionRaid`、`RbStageFire`、`RbStageMagic` |
+| mission | 无 | 无 |
+| freebies | `preview_risk` | `FbPrice`、`FbQuotePrice`、`FbMemberHeader`、`FbMemberCrystal`、`FbMemberSummon`、`FbUnsafeMail` |
+| arena | `opponent` | `ArForeign`、`ArOtherArena`、`ArPlayers`、`ArFailure` |
+| boss | 无 | `WbGuide` |
+| maze | `period`、`personal`、`legacy` | `MzDanger`、`MzSpend`、`MzLockInfo`、`MzOk`、`MzFailure`、`MzStoneName`、`MzPersonal`、`MzClaim`、`MzTaken` |
+| gap | 无 | `SgRepeat`、`SgRecharge`、`SgDefeat` |
+| farm | `awakening`、`invoice`、`mail_empty`、`friend_quantity`、`available`、`friend_available`、`crystal_quantity`、`defeat`、`option_quantity`、`option_limit` | 无 |

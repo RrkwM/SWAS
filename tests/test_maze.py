@@ -41,7 +41,10 @@ def screen(kind, width=1280, lamps=5, energy=120, points="0+20/80"):
         ]
     if kind == "rune":
         f.set("rune_x", b(863, 163, 70, 66))
-        f.fields["reward_set"] = "精巧的暴走符文(2)"
+        f.tokens["reward_set"] = [("精巧的暴走符文(2)", b(497, 178, 280, 42))]
+    if kind == "locked_cycle":
+        f.set("reward_title", b(578, 25, 120, 35)).set("legacy_lock", b(400, 160, 480, 33))
+        f.set("room_x", (width - 67, 27, 46, 40))
     if kind in {"cycle", "awarded"}:
         f.fields.update(period="2026.12.10~2026.12.23", personal="个人贡献度:320/300")
         f.tokens["legacy"] = [("太古遗产宝箱", b(419, 350, 150, 30))]
@@ -356,7 +359,7 @@ def test_player_spending_counts_against_authorized_daily_limit():
 @pytest.mark.parametrize("width", [1280, 1680])
 def test_complete_set_name_and_energy_drops(width, title):
     sim = run_frames(width)
-    sim.frames[9].fields["reward_set"] = title
+    sim.frames[9].tokens["reward_set"] = [(title, sim.frames[9].box(497, 178, 280, 42))]
     sim.frames[11].fields["energy"] = "119/90"
     maze.visit(sim.ctx, OPTIONS)
     assert "keep" in sim.calls and sim.state.pending is None
@@ -377,7 +380,7 @@ def test_maze_drop_without_repeat_ticket():
 )
 def test_chest_result_must_match_the_selected_set(reward):
     sim = run_frames()
-    sim.frames[9].fields["reward_set"] = reward
+    sim.frames[9].tokens["reward_set"] = [(reward, (497, 178, 280, 42))]
     with pytest.raises(Takeover, match="UnconfirmedRuneSet"):
         maze.visit(sim.ctx, OPTIONS)
     assert sim.state.pending and "keep" not in sim.calls

@@ -24,6 +24,8 @@ def board(name, width=1280):
         "warning": [("rb_warning", 334, 211), ("rb_quality_yes", 437, 438)],
         "blocked": [("rb_team", 140, 199), ("rb_start", 1048, 545), ("rb_checked", 991, 431)],
         "store": [("rb_store", 1076, 87), ("rb_crystal", 540, 517)],
+        "mail": [("rb_mail_energy", 765, 224), ("rb_mail_energy", 765, 320), ("btn_close_x", 1131, 93)],
+        "other": [("gift_mail", 765, 224), ("rb_mail_energy", 765, 320), ("btn_close_x", 1131, 93)],
     }
     image = np.zeros((720, width, 3), dtype=np.uint8)
     for key, x, y in layout[name]:
@@ -215,6 +217,20 @@ def test_battle_marks_and_stage_center(width):
 
 
 @pytest.mark.parametrize("scope", ["bag", "result"])
+@pytest.mark.parametrize("warning", [True, False])
+def test_native_sale_needs_input_admission(scope, warning):
+    dev = device_for()
+    port = dev.farm_port
+    port.scope = scope
+    quote = Screen(scope + "_quote", dict(scope=scope, count=2, mana=300))
+    port.source = Screen("quality", dict(scope=scope)) if warning else quote
+    port.quality_quote = quote if warning else None
+    with pytest.raises(Takeover, match="MissingInputPermit"):
+        port.act("accept_quality" if warning else "confirm_sale", port.source)
+    assert not dev.driver.inputs
+
+
+@pytest.mark.parametrize("scope", ["bag", "result"])
 def test_quality_without_direct_quote_is_never_accepted(scope):
     dev = device_for(board("warning"))
     port = dev.farm_port
@@ -335,6 +351,91 @@ def test_reject_visible_unexpected_pack_size(spec, value):
         RefillUI(SimpleNamespace(_step=None))._shop(reader, "Crystal", "IV")
 
 
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_mail_balance_excludes_luck_and_amount_follows_icon(spec, width):
+    from sw_core.maa import Recognition
+
+    regions = []
+
+    def recognize(kind, params, image):
+        assert kind == "OCR" and params.only_rec
+        regions.append(params.roi)
+
+    offset = (width - 1280) // 2
+    reader = Reader(spec, Recognition(board("mail", width), recognize))
+    reader.match("mail_energy")
+    reader.match("mail_gain", (765 + offset, 224, 42, 42))
+    (x, y, w, h), (u, v, a, b) = regions
+    assert width - 170 <= x <= width - 138 and width - 26 <= x + w <= width
+    assert y <= 22 < 41 <= y + h < 56
+    assert 733 + offset <= u <= 763 + offset and 808 + offset <= u + a < 836 + offset
+    assert 266 <= v <= 268 < 291 <= v + b < 310
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_mail_binds_first_row_and_rejects_neighboring_evidence(width):
+    dev = device_for(board("mail", width))
+    spec = dev.manifest.battle
+    ui = dev.farm_port.refill
+    ui.origin = Screen("ready", dict(energy=3939, capacity=500))
+    shift = (width - 1280) // 2
+    icon = (765 + shift, 224, 42, 42)
+    claim = (1008 + shift, 234, 62, 39)
+    shared = (1138 + shift, 94, 39, 42)
+    texts = {"mail_energy": "3,939/500", "mail_gain": "+50", "mail_empty": ""}
+    controls = {spec.signals["Claim"]: [claim], spec.signals["InboxSharedX"]: [shared]}
+
+    def text(rule, anchor):
+        key = next(k for k in texts if rule == spec.reads[k])
+        if key == "mail_gain":
+            assert tuple(anchor) == icon
+        return rule.parse(texts[key])
+
+    def read():
+        native = dev.runtime.observation()
+        frame = SimpleNamespace(
+            width=width,
+            text=text,
+            boxes=lambda name: controls[name] if name in controls else native.boxes(name),
+            match=lambda names: (names[0], (1, 1, 1, 1)),
+        )
+        return ui._mail(Reader(spec, frame))
+
+    read().require(currency="Mail", product="energy", energy=3939, gain=50, cost=0, quantity=1)
+    for signal, boxes in [
+        ("Claim", []),
+        ("Claim", [claim, claim]),
+        ("Claim", [(claim[0], 330, 62, 39)]),
+        ("Claim", [(claim[0], 269, 62, 16)]),
+        ("InboxSharedX", [(948 + shift, 94, 39, 42)]),
+        ("InboxSharedX", [shared, shared]),
+    ]:
+        name = spec.signals[signal]
+        original, controls[name] = controls[name], boxes
+        with pytest.raises(Takeover):
+            read()
+        controls[name] = original
+    for key, bad in [
+        ("mail_energy", "500 3,939/500"),
+        ("mail_energy", "5003939/500"),
+        ("mail_energy", "3,939/501"),
+        ("mail_gain", "50"),
+        ("mail_gain", "+5 0"),
+        ("mail_gain", "+0"),
+        ("mail_empty", "没有礼物"),
+    ]:
+        original, texts[key] = texts[key], bad
+        with pytest.raises(Takeover):
+            read()
+        texts[key] = original
+    # A crystal reward above an energy reward must never borrow the lower row's icon.
+    dev.driver.frames.clear()
+    dev.driver.frames.append(board("other", width))
+    with pytest.raises(Takeover):
+        read()
+    assert not dev.driver.inputs
+
+
 def test_mail_uses_public_exit_before_inbox():
     from tests.memory import scene
 
@@ -430,3 +531,28 @@ def test_refill_same_visit_survives_idle_navigation(monkeypatch, spec):
     offer = port.act("find_refill", ready, channel="Crystal", tier="IV")
     assert port.act("quote_refill", offer).kind == "refill_confirm" and port.refill is ui
     assert events == ["leave_ready", "portal", "reopen", "open_shop", "quote_crystal"]
+
+
+@pytest.mark.parametrize("changed", [None, "floor", "pool", "size", "target", "transition"])
+def test_victory_animation_resamples_once_before_accounting(monkeypatch, changed):
+    port = device_for().farm_port
+    base = dict(floor="last", pool="normal", target="Giant", size=10, luck=455)
+    first = Screen("running", dict(base, done=5, transition=True))
+    fresh = Screen("running", dict(base, done=6) | ({changed: True} if changed else {}))
+    observations = iter([first, fresh])
+    monkeypatch.setattr(port, "peek", lambda: next(observations))
+    waits = []
+
+    def wait(entry, targets):
+        assert entry == port.spec.waits["round_transition"].entry
+        waits.append(entry)
+        return SimpleNamespace(terminal=port.spec.scenes["running"])
+
+    monkeypatch.setattr(port.runtime, "run", wait)
+    if changed:
+        with pytest.raises(Takeover, match="UnstableRoundTransition"):
+            port.read()
+        assert port.source is None
+    else:
+        assert port.read() == port.source == fresh
+    assert len(waits) == 1 and not port.device.driver.inputs

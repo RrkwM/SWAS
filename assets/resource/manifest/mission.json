@@ -3,6 +3,8 @@
     "mission": {
       "catalog": {
         "recheck_minutes": 30,
+        "launch": [-124, 463, 248, 93],
+        "book_list": {"pages": 12, "long_from": 510, "min_shift": 15, "jitter": 20},
         "targets": {"login": 1, "enhance": 1, "summon": 3, "friends": 5, "arena": 5, "story": 10, "essence": 10, "luck_one": 250, "luck_two": 500, "guild": 3},
         "tiers": [20, 40, 60, 80, 100],
         "list": {"min_y": 369, "max_y": 667, "baseline": 20, "jitter": 15, "margin": [12, 8]},
@@ -42,7 +44,7 @@
         "tier_claim": "MiTierClaim",
         "rune_tab": "MiRuneTab",
         "manage": "MiManage",
-        "zero": "MiZero"
+        "book_tail": "MiBookPage"
       },
       "commands": {
         "open": {"entry": "MiStartOpen", "source": "island", "control": "TaskButton", "targets": ["list"]},
@@ -54,6 +56,8 @@
         "row": {"entry": "MiStartRow", "source": "list", "control": "MiCollect", "targets": ["list"]},
         "tiers": {"entry": "MiStartTiers", "source": "list", "control": "MiTierClaim", "targets": ["list"]},
         "summon": {"entry": "MiStartSummon", "source": "detail", "control": "MiLaunch", "targets": ["circle"]},
+        "scroll_books": {"entry": "MiStartScrollBooks", "source": "circle", "control": "MiBookPage", "targets": ["circle"]},
+        "reveal_book": {"entry": "MiStartRevealBook", "source": "circle", "control": "MiBookPage", "targets": ["circle"]},
         "select_book": {"entry": "MiStartSelectBook", "source": "circle", "control": "MiBook", "targets": ["circle"]},
         "draw": {"entry": "MiStartDraw", "source": "circle", "control": "MiSingle", "targets": ["drawn"]},
         "accept_draw": {"entry": "MiStartAcceptDraw", "source": "drawn", "control": "MiDrawOK", "targets": ["circle"]},
@@ -68,7 +72,7 @@
         "close_quote": {"entry": "MiStartCloseQuote", "source": "quote", "control": "MiQuoteX", "targets": ["bag"]},
         "close_item": {"entry": "MiStartCloseItem", "source": "item", "control": "MiX", "targets": ["bag"]},
         "close_bag": {"entry": "MiStartCloseBag", "source": "bag", "control": "MiX", "targets": ["runes"]},
-        "close_monsters": {"entry": "MiStartCloseMonsters", "source": "runes", "control": "MiX", "targets": ["island"]}
+        "close_monsters": {"entry": "MiStartCloseMonsters", "source": "runes", "control": "MiMonsterX", "targets": ["island"]}
       },
       "local_stops": []
     }
@@ -83,6 +87,8 @@
     "MiDoRow": "task",
     "MiDoTiers": "task",
     "MiDoSummon": "task",
+    "MiDoScrollBooks": "task",
+    "MiDoRevealBook": "task",
     "MiDoSelectBook": "task",
     "MiDoDraw": "task",
     "MiDoAcceptDraw": "task",
@@ -109,6 +115,8 @@
     "MiStartRow": {"role": "task"},
     "MiStartTiers": {"role": "task"},
     "MiStartSummon": {"role": "task"},
+    "MiStartScrollBooks": {"role": "task"},
+    "MiStartRevealBook": {"role": "task"},
     "MiStartSelectBook": {"role": "task"},
     "MiStartDraw": {"role": "task"},
     "MiStartAcceptDraw": {"role": "task"},

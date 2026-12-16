@@ -3,10 +3,10 @@
   "pages": {"home": "Island", "map": "World", "portal": "Gate", "routes": "Destinations"},
   "interference": {
     "common": {
-      "owned": {"FbNotices": "NoticeEvidence", "ArCompact": "NoticeX"},
+      "owned": {"FbNotices": "NoticeEvidence", "ArCompact": "NoticeX", "FbMailbox": "NoticeX"},
       "guard": "BlockStacked",
       "barrier": "BlockOverlay",
-      "actions": {"DismissOffer": "dismiss", "DismissNotice": "dismiss", "DismissWeb": "dismiss", "CancelPlatform": "dismiss", "LateOffer": "local_recovery"}
+      "actions": {"DismissOffer": "dismiss", "DismissNotice": "dismiss", "DismissWeb": "dismiss", "DismissNextWeb": "dismiss", "DismissCalendar": "dismiss", "DismissPass": "dismiss", "CancelPlatform": "dismiss", "LateOffer": "local_recovery", "LateCalendar": "local_recovery", "LatePass": "local_recovery"}
     }
   },
   "public_entries": {

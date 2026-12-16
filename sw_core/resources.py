@@ -146,6 +146,8 @@ class Target(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
     pattern: str = ""
     fight: str = ""
     successor: str = ""
+    observation_only: bool = False
+    row_read: str = ""
 
 
 class Region(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
@@ -265,6 +267,24 @@ class Battle(Workflow, kw_only=True):
             if region.header not in self.signals or {region.enter, region.switch} - self.commands.keys():
                 raise ValueError("Invalid region")
         for target in self.targets.values():
+            if target.observation_only:
+                if not target.title or any(
+                    (
+                        target.region,
+                        target.select,
+                        target.fight,
+                        target.level,
+                        target.pattern,
+                        target.row_read,
+                    )
+                ):
+                    raise ValueError("Read-only target cannot have a battle route")
+                continue
+            if target.row_read:
+                row = self.reads.get(target.row_read)
+                command = self.commands.get(target.select)
+                if not row or not command or row.anchor != command.control:
+                    raise ValueError("Missing row evidence")
             if target.level:
                 if (
                     not target.difficulty

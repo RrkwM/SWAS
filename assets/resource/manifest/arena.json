@@ -1,19 +1,21 @@
 {
+  "interference": {"common": {"owned": {"ArFirst": "NoticeX"}}},
   "activities": {
     "arena": {
-      "catalog": {"wing_cost": 1, "prizes": [2, 3], "team_size": 4, "max_pages": 14, "wing_minutes": 30, "unknown_minutes": 15},
+      "catalog": {"wing_cost": 1, "prizes": [2, 3], "team_size": 4, "max_pages": 14, "wing_minutes": 30, "unknown_minutes": 15, "selection_seconds": 18, "formation": [[180, 224], [310, 154], [310, 294], [440, 224]]},
+      "surfaces": {"blank_name": {"regions": [[28, 79, 563, 49]], "lower": [3, 3, 3], "upper": [50, 50, 50], "coverage": 0.998}},
       "scenes": {"gate": "Destinations", "landing": "ArTown", "first": "ArFirst", "again": "ArCompact", "ready": "ArReady", "reuse": "ArRepeat", "won": "ArWon", "lost": "ArLost", "choice": "ArChoice", "island": "Island", "world": "World", "manual": "ArOff", "automatic": "ArOn"},
-      "signals": {"wing": "ArWing", "prize": "ArPrize", "team": "ArTeam", "fee": "ArFee", "active": "ArActive", "move": "ArMove", "close": "ArCross", "blocked": "ArUnsafe", "yes": "ArReuseYes", "strike": "ArStrike", "start": "ArStartKey", "continue": "ArReturnList", "halt": "ArHalt", "challenge": "ArChallenge", "manual": "ArOff", "automatic": "ArOn"},
+      "signals": {"wing": "ArWing", "prize": "ArPrize", "team": "ArTeam", "enemy": "ArEnemy", "stage": "ArStage", "versus": "ArVersus", "fee": "ArFee", "active": "ArActive", "move": "ArMove", "close": "ArCross", "news_close": "NoticeX", "blocked": "ArUnsafe", "yes": "ArReuseYes", "strike": "ArStrike", "start": "ArStartKey", "continue": "ArReturnList", "halt": "ArHalt", "challenge": "ArChallenge", "manual": "ArOff", "automatic": "ArOn"},
       "commands": {
         "enter": {"entry": "ArEnter", "source": "gate", "control": "ArMove", "targets": ["landing", "first"]},
         "shut": {"entry": "ArShut", "source": "gate", "control": "ArGateCross", "targets": ["island"]},
         "gateDown": {"entry": "ArGateDown", "source": "gate", "control": "ArCard", "targets": ["gate"]},
         "gateUp": {"entry": "ArGateUp", "source": "gate", "control": "ArCard", "targets": ["gate"]},
         "open": {"entry": "ArOpen", "source": "landing", "control": "ArChallenge", "targets": ["first"]},
-        "firstNext": {"entry": "ArFirstNext", "source": "first", "control": "ArScrollName", "targets": ["first"]},
-        "firstPrev": {"entry": "ArFirstPrev", "source": "first", "control": "ArScrollName", "targets": ["first"]},
-        "firstPick": {"entry": "ArFirstPick", "source": "first", "control": "ArStrike", "targets": ["ready"]},
-        "firstClose": {"entry": "ArFirstClose", "source": "first", "control": "ArCross", "targets": ["landing", "island"]},
+        "firstNext": {"entry": "ArFirstNext", "source": "first", "control": "ArScrollName", "targets": ["first"], "overlay": "common"},
+        "firstPrev": {"entry": "ArFirstPrev", "source": "first", "control": "ArScrollName", "targets": ["first"], "overlay": "common"},
+        "firstPick": {"entry": "ArFirstPick", "source": "first", "control": "ArStrike", "targets": ["ready"], "overlay": "common"},
+        "firstClose": {"entry": "ArFirstClose", "source": "first", "control": "ArCross", "targets": ["landing", "island"], "overlay": "common"},
         "againNext": {"entry": "ArAgainNext", "source": "again", "control": "ArScrollName", "targets": ["again"], "overlay": "common"},
         "againPrev": {"entry": "ArAgainPrev", "source": "again", "control": "ArScrollName", "targets": ["again"], "overlay": "common"},
         "againPick": {"entry": "ArAgainPick", "source": "again", "control": "ArStrike", "targets": ["reuse", "ready"], "overlay": "common"},
@@ -54,6 +56,6 @@
     "ArStop": {"role": "task"},
     "ArLeave": {"role": "task"}
   },
-  "center_bands": ["ArForeign", "ArPlayers", "ArHeader", "ArCompactTitle", "ArCross", "ArStage", "ArReuseText", "ArReuseAsk", "ArReuseYes", "ArSuccess", "ArFailure", "ArStageEnd", "ArRewards", "ArReturnList", "ArHalt"],
+  "center_bands": ["ArForeign", "ArOtherArena", "ArPlayers", "ArHeader", "ArCompactTitle", "ArCross", "ArStage", "ArVersus", "ArReuseText", "ArReuseAsk", "ArReuseYes", "ArSuccess", "ArFailure", "ArStageEnd", "ArRewards", "ArReturnList", "ArHalt"],
   "vertical_lists": ["ArName", "ArStrike", "ArWing", "ArPrize", "ArScrollName"]
 }

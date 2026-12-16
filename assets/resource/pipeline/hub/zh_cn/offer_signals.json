@@ -1,5 +1,8 @@
 {
   "OfferTitle": {"recognition": "Or", "any_of": ["OfferUpdate", "OfferSelection"]},
   "OfferUpdate": {"recognition": "TemplateMatch", "template": ["zh_cn/offer.png"], "roi": [0, 40, 0, 95], "method": 10001, "threshold": 0.93},
-  "OfferSelection": {"recognition": "TemplateMatch", "template": ["zh_cn/offer_alt.png"], "roi": [0, 40, 0, 95], "method": 10001, "threshold": 0.93}
+  "OfferSelection": {"recognition": "TemplateMatch", "template": ["zh_cn/offer_alt.png"], "roi": [0, 40, 0, 95], "method": 10001, "threshold": 0.93},
+  "CalendarBanner": {"recognition": "TemplateMatch", "template": ["zh_cn/calendar_banner.png"], "roi": [-584, 114, 435, 68], "method": 10001, "threshold": 0.94},
+  "DungeonPassTitle": {"recognition": "TemplateMatch", "template": ["zh_cn/dungeon_pass.png"], "roi": [165, 52, 645, 69], "method": 10001, "threshold": 0.94},
+  "BlockMailbox": {"recognition": "TemplateMatch", "template": ["zh_cn/mailbox_tab.png"], "roi": [150, 36, 450, 76], "method": 10001, "threshold": 0.94, "action": "StopTask"}
 }

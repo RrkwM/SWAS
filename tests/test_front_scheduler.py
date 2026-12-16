@@ -272,6 +272,18 @@ def test_maze_estimate_is_independent_from_the_actual_price(scheduler, monkeypat
     assert scheduler._reserve(scheduler.state, getnow() + timedelta(days=1)).foreground == {"GuildMaze": 12}
 
 
+def test_observation_only_target_yields_without_opening_game_panel(scheduler, monkeypatch):
+    task = "FarmDimension"
+    init(scheduler, monkeypatch, [task])
+    scheduler.config.cross_set(task, "Farming", "Target", "DimensionRaid")
+    dev = scheduler.device
+    before = getnow()
+    due = dispatch(scheduler, task)
+    assert before + timedelta(minutes=15) <= due <= getnow() + timedelta(minutes=15)
+    assert "farm_port" not in dev.__dict__ and dev.driver.count == 0 and not dev.driver.inputs
+    assert scheduler.state.read().batch is None
+
+
 def test_no_snapshot_without_injected_controller(scheduler):
     assert scheduler.device.runtime is None
     cfg = scheduler.config

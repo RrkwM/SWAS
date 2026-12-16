@@ -49,6 +49,17 @@ class Services:
             raise LedgerError("StaleService")
         return self.port.act(command, source, **params)
 
+    def _commit(self, reserved: Ledger, command: str, quote: Screen, before_payment=None) -> Screen:
+        def admit():
+            if before_payment:
+                before_payment()
+            if self.store.read() != reserved:
+                raise LedgerError("StaleService")
+            return True
+
+        admit()
+        return self.port.act(command, quote, admit=admit)
+
     def _reserve(self, state: Ledger, purpose: str, *, bag=False) -> Ledger:
         # Never clear this marker on exceptions. Only observed receipts may release it.
         token = purpose + "/" + token_hex(12)
@@ -143,9 +154,7 @@ class Services:
                 gain = offer.number("gain", 1)
                 offer.require(cost=0)
                 state = self._reserve(state, f"{channel}/{energy}/{gain}")
-                if before_payment:
-                    before_payment()
-                credit = self._act(state, "claim_mail", offer)
+                credit = self._commit(state, "claim_mail", offer, before_payment)
                 observe(_check(credit, "ready", pool="normal"), gain)
                 self.store.save(replace(state, pending=None))
                 return True
@@ -182,9 +191,7 @@ class Services:
             if energy >= required:
                 # The quote is already open. Never pay after the deficit disappears.
                 raise Takeover("RefillNoLongerNeeded")
-            if before_payment:
-                before_payment()
-            credit = self._act(state, "pay_refill", confirm)
+            credit = self._commit(state, "pay_refill", confirm, before_payment)
             observe(_check(credit, "ready", pool="normal", balance=balance - cost), gain)
             self.store.save(replace(state, pending=None, crystal_refill_spent=crystal, friend_spent=friend))
             return True
@@ -274,7 +281,7 @@ class Services:
         if scope == "bag" or "count" in confirm.fields:
             count = _verify_count(confirm, count, maximum)
         mana = confirm.number("mana", 1)
-        receipt = self._act(state, "confirm_sale", confirm)
+        receipt = self._commit(state, "confirm_sale", confirm)
         if receipt.kind == "quality":
             # The warning immediately follows our quote under the same persisted lock.
             # It normally omits both numbers. Recheck any it does show.
@@ -286,7 +293,7 @@ class Services:
                 count = _verify_count(receipt, count, maximum)
             if self.policy.allow_quality_warning is not True:
                 return self._act(state, "cancel_quality", receipt), 0
-            receipt = self._act(state, "accept_quality", receipt)
+            receipt = self._commit(state, "accept_quality", receipt)
         return receipt, count
 
 

@@ -46,7 +46,7 @@
   "WbSkipMovie": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "WbSkipMovieInput"], "timeout": 1100},
   "WbSkipMovieInput": {"recognition": "And", "all_of": ["WbSkip", "WbSkip", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 700, "timeout": 120000, "next": ["WbSheet"]},
   "WbCollect": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "WbCollectInput"], "timeout": 1100},
-  "WbCollectInput": {"recognition": "And", "all_of": ["WbName", "WbSheet", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 800, "timeout": 16000, "next": ["WbDoneOne", "WbDoneThree"]},
+  "WbCollectInput": {"recognition": "And", "all_of": ["WbName", "WbSheet", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 2400, "timeout": 16000, "next": ["WbDoneOne", "WbDoneThree"]},
   "WbConfirm": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "WbConfirmInput"], "timeout": 1100},
   "WbConfirmInput": {"recognition": "And", "all_of": ["WbOK", "WbDoneOne", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 550, "timeout": 7000, "next": ["WbSheet"]},
   "WbLeaveRewards": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "WbLeaveRewardsInput"], "timeout": 1100},

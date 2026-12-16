@@ -58,9 +58,31 @@ def _single(boxes):
     return boxes[0]
 
 
-def _bounds(box):
+def _bounds(box, dx=6, dy=5):
     x, y, w, h = box
-    return (x - 6, y - 5, w + 12, h + 10)
+    return x - dx, y - dy, w + 2 * dx, h + 2 * dy
+
+
+def _same_box(first, second, margin):
+    # Re-detection in the click ROI can shift each edge independently.
+    x, y, w, h = first
+    a, b, c, d = second
+    return max(abs(x - a), abs(y - b), abs(x + w - a - c), abs(y + h - b - d)) <= margin
+
+
+def _pan(panel, command, anchor):
+    area = _bounds(anchor, 18, 14)
+
+    def verified(view):
+        if view.has("entry"):
+            return False
+        x, y, w, h = area
+        labels = [
+            b for b in view.boxes("map_labels") if x <= _center(b)[0] < x + w and y <= _center(b)[1] < y + h
+        ]
+        return len(labels) == 1 and _same_box(anchor, labels[0], 10)
+
+    panel.act(command, verified, restrict=area)
 
 
 def _enter(panel):
@@ -82,11 +104,7 @@ def _enter(panel):
                 break
             seen.add(signature)
             anchor = min(labels, key=lambda b: abs(view.width // 2 - _center(b)[0]))
-            panel.act(
-                command,
-                lambda v: anchor in v.boxes("map_labels") and not v.has("entry"),
-                restrict=_bounds(anchor),
-            )
+            _pan(panel, command, anchor)
     return False
 
 
@@ -196,8 +214,18 @@ def _pick(view, choices, catalog):
     allowed = {}
     for i, (name, box) in enumerate(labels):
         x, y = _center(box)
-        if abs(x - view.width // 2 - (i - 1) * 171) > 55 or not 247 <= y <= 308:
+        if (
+            abs(x - view.width // 2 - (i - 1) * 171) > 55
+            or not 247 <= y <= 308
+            or not 0 < box[2] <= 140
+            or not 0 < box[3] <= 55
+        ):
             raise Takeover("MisplacedRuneSet")
+        if i:
+            previous = labels[i - 1][1]
+            left, _, width, _ = _bounds(previous)
+            if left + width > _bounds(box)[0]:
+                raise Takeover("AmbiguousRuneSets")
         allowed[("left", "middle", "right")[i]] = (name, box)
         if name in catalog["sets"]:
             allowed[catalog["sets"][name]] = (name, box)
@@ -216,14 +244,18 @@ def _settle(panel, scene, detail, choices):
         raise Takeover("UnconfirmedMazeResult")
     scene = panel.act("award")
     if scene == "chest":
-        desired = _pick(panel.view("chest"), choices, panel.catalog)
-        panel.act(
-            "choose", lambda v: _pick(v, choices, panel.catalog) == desired, restrict=_bounds(desired[1])
-        )
+        name, box = _pick(panel.view("chest"), choices, panel.catalog)
+
+        def unchanged(view):
+            current, position = _pick(view, choices, panel.catalog)
+            return current == name and _same_box(box, position, 3)
+
+        panel.act("choose", unchanged, restrict=_bounds(box))
 
         def verified(view):
-            label = view.match("reward_set")
-            return bool(label and label["set"] == desired[0] and len(view.boxes("rune_x")) == 1)
+            # The title band also clips the icon. Require a single complete title.
+            titles = view.items("reward_set")
+            return len(titles) == 1 and titles[0][0]["set"] == name and len(view.boxes("rune_x")) == 1
 
         if not verified(panel.view("rune")):
             raise Takeover("UnconfirmedRuneSet")
@@ -279,6 +311,8 @@ def _spend(ctx, choices, detail, lamps, energy, spent, options):
 
 
 def _cycle(view, catalog, today):
+    if view.has("legacy_lock"):
+        raise Takeover("UnverifiedLegacy")
     period = view.match("period")
     points = view.match("personal")
     if not period or not points:
@@ -306,9 +340,24 @@ def _cycle(view, catalog, today):
     return start.toordinal(), int(points[1]), bool(taken), next(iter(claims), None)
 
 
+def _locked_cycle(view):
+    close = view.boxes("room_x")
+    return (
+        len(close) == 1
+        and _center(close[0])[0] > view.width - 120
+        and len(view.boxes("reward_title")) == len(view.boxes("legacy_lock")) == 1
+        and not any(view.has(key) for key in ("personal", "claim", "taken"))
+        and not any(view.items(key) or view.match(key) for key in ("period", "personal"))
+    )
+
+
 def _legacy(ctx):
     panel = ctx.panel
-    panel.act("rewards", lambda v: len(v.boxes("prize")) == 1)
+    scene = panel.act("rewards", lambda v: len(v.boxes("prize")) == 1)
+    if scene == "locked_cycle":
+        panel.act("closeLocked", _locked_cycle)
+        ctx.note("locked_cycle", "observed")
+        return
 
     def read(view):
         return _cycle(view, panel.catalog, ctx.instant().date())
