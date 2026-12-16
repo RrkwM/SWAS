@@ -32,7 +32,7 @@ class MaaBattlePort:
             screen = Screen("ready", self.preparation | screen.fields)
         return screen
 
-    def _step(self, name, source, *, verify=None, restrict=None):
+    def _step(self, name, source, *, verify=None, restrict=None, confirm=None):
         transition = self.spec.commands.get(name)
         if not transition or source.kind != transition.source or self.source != source:
             raise Takeover("InvalidTransition")
@@ -44,7 +44,7 @@ class MaaBattlePort:
                     not verify or verify(Reader(self.spec, frame))
                 )
 
-            proof = self.runtime.checked(transition, confirmed, restrict=restrict)
+            proof = self.runtime.checked(transition, confirmed, restrict=restrict, confirm=confirm)
             expected = next(t for t in transition.targets if self.spec.scenes[t] == proof.terminal)
             current = self._observe(self.runtime.observation(), expected)
             if current.kind == "gate" and "idle" in transition.targets:
@@ -271,6 +271,19 @@ class MaaBattlePort:
                 self.quality_quote = native
                 return Screen(dest.kind, dest.fields | dict(scope=self.scope))
             return dest
-        if command in {"minimize", "toggle", "close_result", "open_bag"}:
+        if command == "close_result":
+            admit = params.get("admit")
+            if not callable(admit) or not self.spec.commands[command].confirmation:
+                raise Takeover("UnownedResult")
+
+            def close(reader):
+                reader.centered_control("Exit")
+                return admit()
+
+            def keep(frame):
+                return Reader(self.spec, frame).verify_retention() and admit()
+
+            return self._step(command, source, verify=close, confirm=keep)
+        if command in {"minimize", "toggle", "open_bag"}:
             return self._step(command, source)
         raise Takeover("UnknownFarmAction")

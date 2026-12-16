@@ -86,8 +86,11 @@ class SingleRun:
         self.panel = Panel(owner.device, "gap", self._check)
         self.ready = None
         self.result = None
+        self.receipt = None
 
     def _check(self):
+        if self.receipt is not None and not self.receipt():
+            raise Takeover("StaleReceipt")
         if self.owner.runtime.bridge.input_failed:
             raise Takeover("InputUnconfirmed")
 
@@ -258,8 +261,22 @@ class SingleRun:
         if view.kind == "receipt":
             button = _one(view.boxes("close"))
             return 230 < button[0] + button[2] // 2 - view.width // 2 < 270 and 175 < _center_y(button) < 211
-        x, _, width, _ = _one(view.boxes(view.kind))
-        return abs(x + width // 2 - view.width // 2) < 24
+        if view.has("unsafe_loot") or view.items("reward_risk"):
+            return False
+        if view.kind in ("unit", "item"):
+            keys = ("unit_name", "stars") if view.kind == "unit" else ("item_name",)
+            for key in keys:
+                x, _, w, _ = _one(view.boxes(key))
+                if abs(x + w // 2 - view.width // 2) > view.spec.catalog["reward_center"]:
+                    return False
+        # A second confirmation at another height is evidence of a stack.
+        x, y, width, height = _one(view.boxes(view.kind))
+        ack = _one(view.boxes("acknowledge"))
+        return (
+            abs(x + width // 2 - view.width // 2) < 24
+            and x <= ack[0] + ack[2] // 2 < x + width
+            and y <= _center_y(ack) < y + height
+        )
 
     def act(self, command, source, *, admit=None):
         p = self.panel
@@ -280,7 +297,10 @@ class SingleRun:
             self.result = Screen("single_result", source.fields | dict(done=1, won=True))
             return self.result
         elif command == "close_single" and self.result:
+            if not callable(admit):
+                raise Takeover("MissingConfirmationPermit")
             self.result = None
+            self.receipt = admit
             dest = p.act("advance", self._won)
             if dest == "chest":
                 dest = p.act("open", self._chest)
@@ -288,6 +308,8 @@ class SingleRun:
                 dest = p.act("keep", self._reward)
             elif dest == "essence" and self.target.loot == "essence":
                 dest = p.act("essence", self._reward)
+            elif dest in ("item", "unit"):
+                dest = p.act(dest, self._reward)
             if dest == "event":
                 dest = p.act("event", self._reward)
             if dest != "menu":

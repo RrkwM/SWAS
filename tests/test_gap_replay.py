@@ -124,7 +124,7 @@ def _run(root, dev, target, width):
     ready.require(target=target, size=1, price=3 if story else 6, cleared=True, highest=True)
     result = single.act("start_single", ready, admit=lambda: True)
     result.require(won=True, done=1, floor=ready.fields["floor"])
-    assert single.act("close_single", result).kind == "idle" and not route
+    assert single.act("close_single", result, admit=lambda: True).kind == "idle" and not route
 
     def read(image, scene):
         display(image)

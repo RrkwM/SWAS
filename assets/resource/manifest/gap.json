@@ -1,9 +1,9 @@
 {
   "activities": {
     "gap": {
-      "scenes": {"world": "World", "island": "Island", "dungeons": "SgAreas", "tower": "SgFloors", "chapter": "SgChapter", "ready": "SgReady", "manual": "SgOff", "auto": "SgOn", "win": "SgWon", "lost": "SgLost", "receipt": "SgReceipt", "menu": "SgMenu", "chest": "SgChest", "essence": "SgMaterial", "event": "SgBonus"},
-      "signals": {"energy": "SgBolt", "exit": "SgReturn", "fight": "SgFloorFight", "start": "SgStart", "complete": "SgCleared", "manual": "SgOff", "automatic": "SgOn", "loss": "SgDefeat", "area": "SgCairos", "chapter": "SgGaren", "selected": "SgArrow", "win": "SgVictory", "world": "SgMap", "NextEpisode": "SgFollowing", "chest": "SgGold", "close": "SgRuneExit", "essence": "SgConfirm", "event": "SgBonusOK"},
-      "catalog": {"main": "enter_cairos", "room": "enter_garen", "scrolls": 9, "story_band": [30, 72], "story_step": [115, 149]},
+      "scenes": {"world": "World", "island": "Island", "dungeons": "SgAreas", "tower": "SgFloors", "chapter": "SgChapter", "ready": "SgReady", "manual": "SgOff", "auto": "SgOn", "win": "SgWon", "lost": "SgLost", "receipt": "SgReceipt", "menu": "SgMenu", "chest": "SgChest", "essence": "SgMaterial", "event": "SgBonus", "item": "SgPlainItem", "unit": "SgLowUnit"},
+      "signals": {"energy": "SgBolt", "exit": "SgReturn", "fight": "SgFloorFight", "start": "SgStart", "complete": "SgCleared", "manual": "SgOff", "automatic": "SgOn", "loss": "SgDefeat", "area": "SgCairos", "chapter": "SgGaren", "selected": "SgArrow", "win": "SgVictory", "world": "SgMap", "NextEpisode": "SgFollowing", "chest": "SgGold", "close": "SgRuneExit", "essence": "SgConfirm", "event": "SgBonusOK", "item": "SgLootOK", "unit": "SgLootOK", "unsafe_loot": "SgLootRisk", "acknowledge": "SgLootOK", "stars": "SgLowStars", "unit_name": "SgUnitName", "item_name": "SgItemName"},
+      "catalog": {"main": "enter_cairos", "room": "enter_garen", "scrolls": 9, "reward_center": 102, "story_band": [30, 72], "story_step": [115, 149]},
       "local_stops": ["SgRejectRepeat", "SgRejectPurchase"],
       "commands": {
         "enter_cairos": {"entry": "SgOpenDungeons", "source": "world", "control": "SgCairos", "targets": ["dungeons"]},
@@ -19,17 +19,19 @@
         "exit_chapter": {"entry": "SgExitChapter", "source": "chapter", "control": "SgReturn", "targets": ["world"]},
         "fight": {"entry": "SgBegin", "source": "ready", "control": "SgStart", "targets": ["manual", "auto", "win", "lost"]},
         "auto": {"entry": "SgToggle", "source": "manual", "control": "SgOff", "targets": ["auto", "win", "lost"]},
-        "advance": {"entry": "SgAdvance", "source": "win", "control": "SgVictory", "targets": ["chest", "receipt", "menu"]},
+        "advance": {"entry": "SgAdvance", "source": "win", "control": "SgVictory", "targets": ["chest", "receipt", "essence", "event", "item", "unit", "menu"]},
         "keep": {"entry": "SgKeep", "source": "receipt", "control": "SgRuneExit", "targets": ["event", "menu"]},
         "world": {"entry": "SgFinish", "source": "menu", "control": "SgMap", "targets": ["tower", "chapter", "dungeons", "world", "island"], "offset": [0, -40, 0, 0]},
-        "open": {"entry": "SgOpen", "source": "chest", "control": "SgGold", "targets": ["receipt", "essence", "menu"]},
+        "open": {"entry": "SgOpen", "source": "chest", "control": "SgGold", "targets": ["receipt", "essence", "event", "item", "unit", "menu"]},
         "essence": {"entry": "SgEssence", "source": "essence", "control": "SgConfirm", "targets": ["event", "menu"]},
+        "item": {"entry": "SgAcceptItem", "source": "item", "control": "SgLootOK", "targets": ["event", "menu"]},
+        "unit": {"entry": "SgAcceptUnit", "source": "unit", "control": "SgLootOK", "targets": ["event", "menu"]},
         "event": {"entry": "SgEvent", "source": "event", "control": "SgBonusOK", "targets": ["menu"]}
       },
       "waits": {"outcome": {"entry": "SgObserve", "targets": ["win", "lost"]}}
     }
   },
-  "primary_inputs": {"SgOpenDungeonsInput": "task", "SgOpenChapterInput": "task", "SgPickStageInput": "task", "SgNextStagesInput": "task", "SgNextFloorInput": "task", "SgStageInput": "task", "SgEpisodeInput": "task", "SgBackInput": "task", "SgExitTowerInput": "task", "SgExitAreasInput": "task", "SgExitChapterInput": "task", "SgBeginInput": "task", "SgToggleInput": "task", "SgAdvanceInput": "task", "SgKeepInput": "task", "SgFinishInput": "task", "SgOpenInput": "task", "SgEssenceInput": "task", "SgEventInput": "task"},
+  "primary_inputs": {"SgOpenDungeonsInput": "task", "SgOpenChapterInput": "task", "SgPickStageInput": "task", "SgNextStagesInput": "task", "SgNextFloorInput": "task", "SgStageInput": "task", "SgEpisodeInput": "task", "SgBackInput": "task", "SgExitTowerInput": "task", "SgExitAreasInput": "task", "SgExitChapterInput": "task", "SgBeginInput": "task", "SgToggleInput": "task", "SgAdvanceInput": "task", "SgKeepInput": "task", "SgFinishInput": "task", "SgOpenInput": "task", "SgEssenceInput": "task", "SgEventInput": "task", "SgAcceptItemInput": "task", "SgAcceptUnitInput": "task"},
   "public_entries": {
     "SgOpenDungeons": {"role": "task"},
     "SgOpenChapter": {"role": "task"},
@@ -50,7 +52,9 @@
     "SgObserve": {"role": "wait"},
     "SgOpen": {"role": "task"},
     "SgEssence": {"role": "task"},
+    "SgAcceptItem": {"role": "task"},
+    "SgAcceptUnit": {"role": "task"},
     "SgEvent": {"role": "task"}
   },
-  "center_bands": ["SgRepeat", "SgRecharge", "SgCairosTitle", "SgCleared", "SgReadyTitle", "SgVictory", "SgDefeat", "SgAward", "SgAgain", "SgRuneName", "SgSale", "SgPower", "SgMaterialText", "SgEventText", "SgInventory", "SgConfirm", "SgBonusOK", "SgEssenceName", "SgEventName", "SgFloorFight", "SgGold", "SgRuneExit"]
+  "center_bands": ["SgRepeat", "SgRecharge", "SgCairosTitle", "SgCleared", "SgReadyTitle", "SgVictory", "SgDefeat", "SgAward", "SgAgain", "SgRuneName", "SgSale", "SgPower", "SgMaterialText", "SgEventText", "SgInventory", "SgConfirm", "SgBonusOK", "SgEssenceName", "SgEventName", "SgFloorFight", "SgGold", "SgRuneExit", "SgItemName", "SgLootNote", "SgUnitName", "SgLowStars", "SgLootOK", "SgLootRisk"]
 }

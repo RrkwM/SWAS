@@ -40,6 +40,18 @@ class Reader:
             raise Takeover("MisplacedButton")
         return tuple(boxes[0])
 
+    def verify_retention(self):
+        self.centered_control("Exit")
+        questions = self.frame.boxes(self.spec.signals["Drop"])
+        yes = self.centered_control("KeepYes")
+        no = self.centered_control("KeepNo")
+        if len(questions) != 1 or self.has("Team"):
+            return False
+        left, top, width, height = questions[0]
+        return left < yes[0] + yes[2] // 2 < self.frame.width // 2 < no[0] + no[
+            2
+        ] // 2 < left + width and top + height < min(yes[1], no[1])
+
     def match(self, key, box=None):
         rule = self.spec.reads[key]
         if box is None and rule.anchor:

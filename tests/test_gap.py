@@ -444,3 +444,21 @@ def test_same_quote_bounds_ocr_jitter_without_accepting_another_row(live, ok):
     from sw_core.gap import same_quote
 
     assert same_quote(((1222, 249, 97, 61), 3), live) is ok
+
+
+def test_revision_change_during_single_loot_stops_before_return(tmp_path):
+    store, runner, selected, port = prepare(tmp_path, essence=9)
+    original = port.act
+
+    def during_close(command, source, **params):
+        if command == "close_single":
+            assert params["admit"]()
+            store.save(store.read())
+            params["admit"]()
+            pytest.fail("stale reward confirmation")
+        return original(command, source, **params)
+
+    port.act = during_close
+    with pytest.raises(Takeover, match="StaleReceipt"):
+        runner.visit(selected, NOW)
+    assert store.read().batch.status == "settling" and "close_single" not in port.actions

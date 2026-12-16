@@ -585,13 +585,44 @@ def test_cross_day_first_sample_rebases_then_verifies_live_deltas(tmp_path):
     Script(tmp_path, active(done=11, luck=471), ("minimize", IDLE)).visit(now=now + timedelta(minutes=1))
 
 
-def test_lucky_ticket_missing_basis_cannot_authorize_sale(tmp_path):
+@pytest.mark.parametrize("mode", ["lucky", "dump"])
+def test_normal_ticket_missing_basis_cannot_authorize_sale(tmp_path, mode):
     state = launch(tmp_path)
     run = Script(tmp_path, result(), policy=replace(POLICY, sell_own_batch=True))
     run.store.save(update(state, batch=update(state.batch, pre_luck=None)))
     with pytest.raises(Takeover, match="UnconfirmedTicket"):
-        run.visit(now=NOW + timedelta(minutes=30))
+        run.visit(replace(PLAN, mode=mode), now=NOW + timedelta(minutes=30))
     assert not run.inputs
+
+
+@pytest.mark.parametrize("energy", [10, 400])
+def test_dump_missing_luck_refuses_refill_and_start(tmp_path, energy):
+    quote = ready(energy=energy)
+    del quote.fields["luck"]
+    port = Script(tmp_path, quote, policy=replace(POLICY, refill=True))
+    with pytest.raises(Takeover, match="InvalidNumber"):
+        port.visit(replace(PLAN, mode="dump", stop="rounds", limit=1))
+    assert not port.inputs and not port.store.read().batch
+
+
+@pytest.mark.parametrize("remaining", [0, 1, None])
+def test_dump_enforces_depleted_luck_on_settlement(tmp_path, remaining):
+    plan = replace(PLAN, mode="dump")
+    port = Script(tmp_path, ready(luck=0), ("start", active(luck=0)), ("minimize", IDLE))
+    due = port.visit(plan)
+    assert port.store.read().batch.pre_luck == 0
+    receipt = result(luck=remaining)
+    if remaining == 0:
+        settle = Script(tmp_path, receipt, ("close_result", IDLE))
+        settle.visit(plan, due)
+        assert settle.store.read().last_luck == 0 and not settle.store.read().batch
+        return
+    if remaining is None:
+        del receipt.fields["luck"]
+    settle = Script(tmp_path, receipt, policy=replace(POLICY, sell_own_batch=True))
+    with pytest.raises(Takeover, match="UnverifiedLuck|InvalidNumber"):
+        settle.visit(plan, due)
+    assert not settle.inputs and settle.store.read().batch.status == "running"
 
 
 def test_depleted_luck_cannot_erase_previously_proven_defeats(tmp_path):
@@ -610,3 +641,49 @@ def test_impossible_same_second_progress(tmp_path):
     with pytest.raises(Takeover, match="InvalidProgressTime"):
         run.visit()
     assert not run.inputs
+
+
+@pytest.mark.parametrize("at", ["close", "confirm"])
+def test_reconciled_receipt_cannot_authorize_any_input_after_revision_change(tmp_path, at):
+    launch(tmp_path)
+    port = Script(tmp_path, result())
+    issued = []
+
+    def close(command, source, **kw):
+        assert command == "close_result" and source == result()
+        ledger = port.store.read()
+        assert ledger.batch.status == "settling" and ledger.batch.wins == 29
+        assert ledger.batch.ticket and not ledger.batch.sale_done
+        if at == "confirm":
+            assert kw["admit"]()
+            issued.append("close")
+        port.store.save(ledger)
+        kw["admit"]()
+        pytest.fail("A stale receipt must not authorize an input")
+
+    port.act = close
+    with pytest.raises(Takeover, match="StaleReceipt"):
+        port.visit(now=NOW + timedelta(hours=1))
+    assert issued == (["close"] if at == "confirm" else [])
+    assert port.store.read().batch.status == "settling"
+    orphan = Script(tmp_path, Screen("keep", {}))
+    with pytest.raises(Takeover):
+        orphan.visit(now=NOW + timedelta(hours=1))
+    assert not orphan.inputs and not orphan.store.read().totals
+
+
+@pytest.mark.parametrize("duplicate", [True, False])
+def test_foreign_save_between_settlement_and_close_cannot_mint_a_ticket(tmp_path, duplicate):
+    launch(tmp_path)
+    port = Script(tmp_path, result())
+    original = port.runner.services.settle
+
+    def stale(*a, **kw):
+        screen, saved = original(*a, **kw)
+        port.store.save(update(saved, last_ticket=saved.batch.ticket) if duplicate else saved)
+        return screen, saved
+
+    port.runner.services.settle = stale
+    with pytest.raises(Takeover, match="StaleReceipt"):
+        port.visit(now=NOW + timedelta(hours=1))
+    assert not port.inputs and port.store.read().batch.status == "settling"

@@ -121,6 +121,17 @@ class Commission:
         if self._act(ledger, command, source).kind != "idle":
             raise Takeover("UnconfirmedExit")
 
+    def _close_reward(self, ledger: Ledger, source: Screen, command: str):
+        # A permit lives only on this stack, never in a resumed settlement.
+        def admit():
+            if self.store.read() != ledger:
+                raise Takeover("StaleReceipt")
+            return True
+
+        if self._act(ledger, command, source, admit=admit).kind != "idle":
+            raise Takeover("UnconfirmedExit")
+        admit()
+
     def visit(self, plan: Plan, now: datetime) -> datetime:
         if now.utcoffset() is None:
             raise Takeover("MissingTimezone")
@@ -138,7 +149,7 @@ class Commission:
             # A crash between intent and positive acknowledgement cannot authorize a retry.
             if (
                 not confirmed_online(ledger, now)
-                or (plan.mode == "lucky" and batch.pre_luck is None)
+                or (plan.mode in ("lucky", "dump") and batch.pre_luck is None)
                 or (plan.mode == "daily_gap") != bool(batch.mission_row)
                 or (
                     batch.mission_row
@@ -253,13 +264,7 @@ class Commission:
         if decision != "start":
             raise Takeover("UnexpectedDecision")
 
-        luck = (
-            frame.number("luck")
-            if plan.pool == "normal"
-            and plan.loot != "story"
-            and (plan.mode in ("lucky", "daily_gap") or "luck" in frame.fields)
-            else None
-        )
+        luck = frame.number("luck") if plan.pool == "normal" and plan.loot != "story" else None
         now = current_time()
         if plan.mode == "daily_gap":
             require_gap(plan, ledger, now)
@@ -371,17 +376,19 @@ class Commission:
         settling = replace(
             batch, status="settling", progress=done, wins=wins, observed_at=int(now.timestamp())
         )
-        self.store.save(replace(ledger, batch=settling))
-        receipt = self.services.settle(frame, batch.ticket)
-        latest = self.store.read()
+        reserved = self.store.save(replace(ledger, batch=settling))
+        receipt, latest = self.services.settle(frame, batch.ticket, revision=reserved.revision)
         latest.require_reconciled()
+        if latest != self.store.read() or latest.last_ticket == batch.ticket:
+            raise Takeover("StaleReceipt")
         if latest.batch != replace(settling, sale_done=receipt.flag("sold")) or _result(
             receipt, settling
         ) != (done, wins):
             raise Takeover("StaleReceipt")
         if batch.pre_luck is not None:
             receipt.require(luck=luck)
-        self._exit(latest, receipt, "close_result")
+
+        self._close_reward(latest, receipt, "close_result")
         totals = latest.totals.get(batch.task, Totals())
         updated = Totals(totals.batches + 1, totals.wins + wins, totals.energy + done * batch.cost)
         self.store.save(
@@ -408,7 +415,7 @@ class Commission:
         result.require(won=True)
         marked = replace(intent, status="settling", progress=1, wins=1)
         ledger = self.store.save(replace(ledger, batch=marked))
-        self._exit(ledger, result, "close_single")
+        self._close_reward(ledger, result, "close_single")
         # The victory animation carries no balance. Reopen the shared idle panel
         # after returning to the map, without starting another battle.
         check = self.port.read()

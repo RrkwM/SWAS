@@ -125,5 +125,5 @@
 | arena | `opponent` | `ArForeign`、`ArOtherArena`、`ArPlayers`、`ArFailure` |
 | boss | 无 | `WbGuide` |
 | maze | `period`、`personal`、`legacy` | `MzDanger`、`MzSpend`、`MzLockInfo`、`MzOk`、`MzFailure`、`MzStoneName`、`MzPersonal`、`MzClaim`、`MzTaken` |
-| gap | 无 | `SgRepeat`、`SgRecharge`、`SgDefeat` |
+| gap | `reward_risk` | `SgRepeat`、`SgRecharge`、`SgDefeat`、`SgItemName`、`SgLootNote`、`SgUnitName`、`SgLowStars`、`SgLootOK`、`SgLootRisk` |
 | farm | `awakening`、`invoice`、`mail_empty`、`friend_quantity`、`available`、`friend_available`、`crystal_quantity`、`defeat`、`option_quantity`、`option_limit` | 无 |

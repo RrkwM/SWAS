@@ -88,6 +88,67 @@ def test_single_ticket_releases_only_one_slice(left, width):
     assert not sim.state.pending and sim.calls.count("start_one") == 1
 
 
+@pytest.mark.parametrize("left", [1, 2])
+@pytest.mark.parametrize("changed", ["valid", "wrong", "counter", "disabled"])
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_retained_triple_selection_with_disabled_fight_can_change_to_single(left, changed, width):
+    sim = service(left=left, width=width)
+    retained = fight_frames(count=3, left=left, width=width)[1]
+    retained.rects.pop("fight")
+    selected = sim.frames[1]
+    sim.frames[1:1] = [retained, Frame(sim.spec, "choice", width)]
+    if changed == "wrong":
+        selected.rects["triple"] = selected.rects.pop("single")
+    elif changed == "counter":
+        selected.fields["attempts"] = "剩余次数 0/3"
+    elif changed == "disabled":
+        selected.rects.pop("fight")
+        sim.frames[4:] = sim.frames[-1:]
+    if changed in ("wrong", "counter"):
+        with pytest.raises(Takeover, match="UnverifiedModeChange"):
+            boss.visit(sim.ctx, boss.Options())
+        assert "prepare" not in sim.calls
+    else:
+        boss.visit(sim.ctx, boss.Options())
+        assert ("start_one" in sim.calls) == (changed == "valid")
+    assert sim.calls[2:4] == ["open_three", "choose_one"]
+    assert "start_three" not in sim.calls and not sim.state.pending
+
+
+def test_over_cap_energy_reads_the_whole_counter_even_if_detection_drops_the_thousands_digit():
+    energy = workflow("boss").reads["energy"]
+    assert energy.only_rec
+    for counter, expected in [
+        ("3,780/500", ("3780", "500")),
+        ("3，771/500", ("3771", "500")),
+        ("7/500", ("7", "500")),
+        ("12,345/120", ("12345", "120")),
+    ]:
+        assert energy.parse(counter).groups() == expected
+    for invalid in ("3,78/500", "3 780/500", "3,7801500", "3,780/500 3", "3,780/0"):
+        assert not energy.parse(invalid)
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_attempts_cover_centered_panel_and_edge_anchored_variant(width):
+    field = workflow("boss").reads["attempts"]
+    assert field.origin == "center"
+    x, y, w, h = field.roi
+    x += width // 2
+    assert x + w <= width and y <= 521 < 550 <= y + h
+    for shift in ((width - 1280) // 2, width - 1280):
+        assert x <= 922 + shift and 1049 + shift <= x + w
+
+
+def test_whole_score_rejects_appended_or_malformed_digits():
+    score = workflow("boss").reads["damage"]
+    assert score.only_rec and score.origin == "center"
+    for text in ("1,947,496", "1，947，496", "1.947.496", "1,947.496", "1947496"):
+        assert score.parse(text).groups() == ("1947496",)
+    for text in ("1.947.49", "9 1947496", "0,001", "1947-496", "1947.496", "1947.4965", "1,947,496-"):
+        assert not score.parse(text)
+
+
 def test_native_tab_anchors_cover_the_entire_formation_range():
     spec = workflow("boss")
     labels = json.loads((BUNDLE / "pipeline/boss/zh_cn/ocr.json").read_bytes())

@@ -165,20 +165,23 @@ def visit(ctx: Visit, options: Options) -> datetime:
     if previous and previous.day == ctx.day and left > previous.values["left"]:
         raise Takeover("AttemptsIncreased")
     retry = min(ctx.midnight, ctx.instant() + timedelta(minutes=15))
+    # A retained triple selection disables the fight button at 1/3 or 2/3.
+    # Its dropdown is still active. Check the button in the requested mode.
+    mode = _mode(detail)
+    if left >= count and mode not in (options.mode, "unlabeled") and _funds(ctx, detail, count):
+        panel.act(
+            "open_one" if mode == "single" else "open_three", lambda v: _left(v) == left and _mode(v) == mode
+        )
+        panel.act("choose_one" if options.mode == "single" else "choose_three")
+        detail = panel.view("detail")
+        if _mode(detail) != options.mode or _left(detail) != left:
+            raise Takeover("UnverifiedModeChange")
     if left < count or not detail.has("fight") or not _funds(ctx, detail, count):
         due = ctx.midnight if left < count else retry
         _record(ctx, left, "complete" if not left else "deferred", due)
         panel.act("close", lambda v: _left(v) == left)
         return due
     _record(ctx, left, "observed", retry)
-    mode = _mode(detail)
-    if mode != options.mode and mode != "unlabeled":
-        panel.act(
-            "open_one" if mode == "single" else "open_three", lambda v: _left(v) == left and _mode(v) == mode
-        )
-        panel.act("choose_one" if options.mode == "single" else "choose_three")
-        if _mode(panel.view("detail")) != options.mode:
-            raise Takeover("UnverifiedModeChange")
     # Older single-attempt screens have no mode dropdown. The native button quote
     # and the actual team counts below remain mandatory before the first paid tap.
     before = None

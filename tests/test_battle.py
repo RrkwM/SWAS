@@ -14,13 +14,33 @@ from sw_core.refill import RefillUI, invoice
 from sw_core.resources import BUNDLE
 from sw_core.state import StateStore
 from sw_core.vision import Reader
-from tests.memory import device_for
+from tests.memory import device_for, scene
 
 
 def board(name, width=1280):
     layout = {
         "full": [("rb_full", 361, 237), ("rb_yes", 437, 394)],
         "bag": [("rb_wallet", 955, 341)],
+        "summary": [
+            ("rb_header", 99, 80),
+            ("rb_result", 323, 216),
+            ("rb_again", 623, 600),
+            ("rb_exit", 1171, 77),
+        ],
+        "region": [
+            ("rb_header", 99, 80),
+            ("rb_region", 320, 373),
+            ("btn_energy_plus", 755, 147),
+            ("rb_cairos", 976, 345),
+        ],
+        "entering": [("rb_list", 524, 47)],
+        "floors": [("rb_list", 524, 47), ("rb_fight", 1029, 611)],
+        "retain": [
+            ("rb_pending", 422, 257),
+            ("rb_exit", 1171, 77),
+            ("rb_keep_yes", 496, 406),
+            ("rb_keep_no", 664, 394),
+        ],
         "warning": [("rb_warning", 334, 211), ("rb_quality_yes", 437, 438)],
         "blocked": [("rb_team", 140, 199), ("rb_start", 1048, 545), ("rb_checked", 991, 431)],
         "store": [("rb_store", 1076, 87), ("rb_crystal", 540, 517)],
@@ -352,6 +372,24 @@ def test_reject_visible_unexpected_pack_size(spec, value):
 
 
 @pytest.mark.parametrize("width", [1280, 1680])
+def test_small_luck_digits_do_not_capture_the_animated_margin(spec, width):
+    from sw_core.maa import Recognition
+
+    regions = []
+
+    def recognize(kind, params, image):
+        assert kind == "OCR" and params.only_rec and params.threshold >= 0.8
+        regions.append(params.roi)
+
+    reader = Reader(spec, Recognition(board("mail", width), recognize))
+    icon = (width // 2 - 124, 146, 34, 28)
+    reader.match("luck", icon)
+    [(x, y, w, h)] = regions
+    assert icon[0] <= x and x + w <= icon[0] + icon[2]
+    assert w >= 32 and y == icon[1] + icon[3] and 18 <= h <= 24
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
 def test_mail_balance_excludes_luck_and_amount_follows_icon(spec, width):
     from sw_core.maa import Recognition
 
@@ -556,3 +594,107 @@ def test_victory_animation_resamples_once_before_accounting(monkeypatch, changed
     else:
         assert port.read() == port.source == fresh
     assert len(waits) == 1 and not port.device.driver.inputs
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+@pytest.mark.parametrize("variant", ["confirm", "direct", "stale", "missing", "other", "duplicate"])
+def test_native_keep_is_a_one_use_continuation(width, variant):
+    from sw_core.vision import Reader
+
+    dx = (width - 1280) // 2
+    gate = scene("Gate", width=width)
+    dialog = board("retain", width)
+    if variant == "missing":
+        dialog[394:474, dx + 664 : dx + 842] = 0
+    elif variant == "other":
+        dialog[406:463, dx + 155 : dx + 215] = dialog[406:463, dx + 496 : dx + 556]
+        dialog[406:463, dx + 496 : dx + 556] = 0
+    elif variant == "duplicate":
+        dialog[406:463, dx + 155 : dx + 215] = dialog[406:463, dx + 496 : dx + 556]
+    dev = device_for(board("summary", width))
+    driver, spec = dev.driver, dev.manifest.battle
+    cmd = spec.commands["close_result"]
+    with pytest.raises(Takeover, match="InvalidEntry"):
+        dev.run(cmd.confirmation.input, {spec.scenes["idle"]})
+    with pytest.raises(Takeover, match="MissingConfirmationPermit"):
+        dev.runtime.checked(cmd, lambda _: True)
+    seen = []
+
+    def hit(x, y):
+        driver.inputs.append((x - dx, y))
+        driver.frames.clear()
+        driver.frames.append(dialog if len(driver.inputs) == 1 and variant != "direct" else gate)
+        return True
+
+    def permit(frame):
+        seen.append((dev.runtime.bridge.frames, len(driver.inputs)))
+        reader = Reader(spec, frame)
+        if len(driver.inputs):
+            return reader.verify_retention() and variant != "stale"
+        return bool(reader.centered_control("Exit"))
+
+    driver.click = hit
+    if variant in {"confirm", "direct"}:
+        proof = dev.runtime.checked(cmd, permit, confirm=permit)
+        assert proof.terminal == spec.scenes["idle"]
+        assert (cmd.confirmation.input in proof.nodes) == (variant == "confirm")
+    else:
+        with pytest.raises(Takeover, match="PipelineStopped"):
+            dev.runtime.checked(cmd, permit, confirm=permit)
+    assert seen[0][1] == 0
+    if variant not in {"direct", "missing"}:
+        assert len(seen) == 2 and seen[1][1] == 1 and seen[1][0] > seen[0][0]
+    assert driver.inputs == [(1195, 102)] + ([(526, 434)] if variant == "confirm" else [])
+    assert dev.runtime.guard.check is None
+    # An orphaned prompt (even after a successful job) never has a second permit.
+    driver.frames.clear()
+    driver.frames.append(board("retain", width))
+    with pytest.raises(Takeover, match="PipelineStopped"):
+        dev.run(dev.manifest.entry_for("observe"), set(dev.manifest.pages.values()))
+    assert len(driver.inputs) == (2 if variant == "confirm" else 1)
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+@pytest.mark.parametrize("moved", [True, False])
+def test_misplaced_or_duplicate_result_cross_denies_even_the_first_click(width, moved):
+    from sw_core.vision import Reader
+
+    dx = (width - 1280) // 2
+    image = board("summary", width)
+    image[77:127, dx + 568 : dx + 616] = image[77:127, dx + 1171 : dx + 1219]
+    if moved:
+        image[77:127, dx + 1171 : dx + 1219] = 0
+    dev = device_for(image)
+    spec = dev.manifest.battle
+    close = spec.commands["close_result"]
+    with pytest.raises((Takeover, UnknownPage)):
+        dev.runtime.checked(
+            close,
+            lambda frame: bool(Reader(spec, frame).centered_control("Exit")),
+            confirm=lambda _: pytest.fail("unexpected second input"),
+        )
+    assert not dev.driver.inputs and dev.runtime.guard.check is None
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_delayed_floor_buttons_require_passive_wait_not_a_second_entry(width):
+    dev = device_for(board("region", width))
+    driver = dev.driver
+    spec = dev.manifest.battle
+    browse = spec.commands["browse"]
+    early = board("entering", width)
+    stable = board("floors", width)
+
+    def enter(x, y):
+        driver.inputs.append((x - (width - 1280) // 2, y))
+        driver.frames.clear()
+        # Title is already visible while the last-row control is still sliding in.
+        driver.frames.extend([early] * 13 + [stable])
+        return True
+
+    driver.click = enter
+    proof = dev.runtime.checked(browse, lambda _: True)
+    assert proof.terminal == spec.scenes["floors"]
+    assert len(driver.inputs) == 1 and driver.count >= 15
+    x, y = driver.inputs[0]
+    assert 976 <= x < 1192 and 345 <= y < 389

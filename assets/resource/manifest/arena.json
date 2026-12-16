@@ -2,7 +2,7 @@
   "interference": {"common": {"owned": {"ArFirst": "NoticeX"}}},
   "activities": {
     "arena": {
-      "catalog": {"wing_cost": 1, "prizes": [2, 3], "team_size": 4, "max_pages": 14, "wing_minutes": 30, "unknown_minutes": 15, "selection_seconds": 18, "formation": [[180, 224], [310, 154], [310, 294], [440, 224]]},
+      "catalog": {"close_dx": {"first": 485, "again": 400}, "close_tolerance": 50, "wing_cost": 1, "prizes": [2, 3], "team_size": 4, "max_pages": 14, "wing_minutes": 30, "unknown_minutes": 15, "selection_seconds": 18, "formation": [[180, 224], [310, 154], [310, 294], [440, 224]]},
       "surfaces": {"blank_name": {"regions": [[28, 79, 563, 49]], "lower": [3, 3, 3], "upper": [50, 50, 50], "coverage": 0.998}},
       "scenes": {"gate": "Destinations", "landing": "ArTown", "first": "ArFirst", "again": "ArCompact", "ready": "ArReady", "reuse": "ArRepeat", "won": "ArWon", "lost": "ArLost", "choice": "ArChoice", "island": "Island", "world": "World", "manual": "ArOff", "automatic": "ArOn"},
       "signals": {"wing": "ArWing", "prize": "ArPrize", "team": "ArTeam", "enemy": "ArEnemy", "stage": "ArStage", "versus": "ArVersus", "fee": "ArFee", "active": "ArActive", "move": "ArMove", "close": "ArCross", "news_close": "NoticeX", "blocked": "ArUnsafe", "yes": "ArReuseYes", "strike": "ArStrike", "start": "ArStartKey", "continue": "ArReturnList", "halt": "ArHalt", "challenge": "ArChallenge", "manual": "ArOff", "automatic": "ArOn"},

@@ -22,6 +22,7 @@ class FrameBridge(CustomController):
         self.receive = receive
         self.invalidate = invalidate
         self.frames = 0
+        self.inputs = 0
         self.failed = False
         self.input_failed = False
         super().__init__()
@@ -59,6 +60,7 @@ class FrameBridge(CustomController):
             return False
         try:
             if post(*args).wait().succeeded:
+                self.inputs += 1
                 return True
         except Exception:
             pass
@@ -222,21 +224,22 @@ class Runtime:
             rules = spec.region_rules()
             if rules and not self.resource.override_pipeline(rules):
                 raise ValueError("Invalid regional OCR")
-            for workflow, cmd in self.manifest.bindings():
-                act = self.resource.get_node_data(links[cmd.entry][-1])
+            tails = {cmd.confirmation.input for _, cmd in self.manifest.bindings() if cmd.confirmation}
+            for name, control, scene, offset in self.manifest.guarded_inputs(links):
+                act = self.resource.get_node_data(name)
                 reco = act["recognition"]
                 args = reco["param"]
                 params = act["action"]["param"]
-                if cmd.offset and act["action"]["type"] != "Click":
+                if (offset or name in tails) and act["action"]["type"] != "Click":
                     raise ValueError("Unexpected offset")
                 if params.get("target", True) is not True or tuple(params.get("target_offset", [0] * 4)) != (
-                    cmd.offset or (0, 0, 0, 0)
+                    offset or (0, 0, 0, 0)
                 ):
                     raise ValueError("Misplaced input")
                 if (
                     reco["type"] != "And"
                     or args["box_index"] != 0
-                    or args["all_of"] != [cmd.control, workflow.scenes[cmd.source], spec.guard]
+                    or args["all_of"] != [control, scene, spec.guard]
                     or act["max_hit"] != 1
                     or act["repeat"] != 1
                     or act["inverse"]
@@ -284,10 +287,12 @@ class Runtime:
 
         return Recognition(self.bridge.cached_image, recognize)
 
-    def checked(self, transition, check, *, restrict=None):
+    def checked(self, transition, check, *, restrict=None, confirm=None):
         spec = next((spec for spec, cmd in self.manifest.bindings() if cmd == transition), None)
         if spec is None:
             raise Takeover("UnboundTransition")
+        if bool(transition.confirmation) != callable(confirm):
+            raise Takeover("MissingConfirmationPermit")
         if restrict is not None:
             if (
                 not isinstance(restrict, (tuple, list))
@@ -310,7 +315,16 @@ class Runtime:
                     and y + h + max(0, dy) <= frame.image.shape[0]
                 ):
                     return False
-            return check(frame)
+            if not check(frame):
+                return False
+            if confirm:
+                # Same job only. The first check has already been consumed.
+                # A retry, a new visit or the initiating frame cannot reuse it.
+                at, inputs = self.bridge.frames, self.bridge.inputs
+                self.guard.check = lambda fresh: (
+                    self.bridge.frames > at and self.bridge.inputs == inputs + 1 and confirm(fresh)
+                )
+            return True
 
         self.guard.verified = False
         self.guard.check = bounded

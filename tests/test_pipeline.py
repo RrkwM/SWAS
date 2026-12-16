@@ -481,3 +481,33 @@ def test_late_mailbox_prevents_reopening_gate_and_entering_a_destination(width, 
         with pytest.raises(Takeover, match="PipelineStopped"):
             dev.runtime.checked(step, lambda _: True)
         assert not dev.driver.inputs
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+@pytest.mark.parametrize("blocked", [False, True])
+def test_one_gate_input_waits_for_both_delayed_controls(width, blocked):
+    island = scene("Island", width=width)
+    driver_device = device_for(island)
+    driver = driver_device.driver
+    transition = np.zeros_like(island)
+    target = scene("Gate", width=width)
+
+    def enter(x, y):
+        driver.inputs.append((x, y))
+        driver.frames.clear()
+        driver.frames.extend([transition] * 12)
+        if blocked:
+            # A visible target behind the modal must never outrank the stop.
+            driver.frames.append(scene("Pending", "Gate", width=width))
+        driver.frames.append(target)
+        return True
+
+    driver.click = enter
+    if blocked:
+        with pytest.raises(Takeover, match="PipelineStopped"):
+            NavService(driver_device).go("portal")
+    else:
+        assert NavService(driver_device).go("portal") == "portal"
+    [(x, y)] = driver.inputs
+    assert 589 <= x - (width - 1280) // 2 < 695 and 245 <= y < 391
+    assert driver.count >= 15

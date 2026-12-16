@@ -28,9 +28,15 @@
   "SgPower": {"recognition": "OCR", "expected": ["^强化$"], "roi": [0, 474, 0, 179], "threshold": 0.8},
   "SgMaterialText": {"recognition": "OCR", "expected": ["^魔灵觉醒材料[。.]?$"], "roi": [0, 246, 0, 100], "threshold": 0.8},
   "SgEventText": {"recognition": "OCR", "expected": ["^掉落率提升[:：]?$"], "roi": [0, 246, 0, 100], "threshold": 0.8},
-  "SgInventory": {"recognition": "OCR", "expected": ["^当前持有量(?:[:：]\\s*[\\d,]+)?$"], "roi": [0, 404, 0, 82], "threshold": 0.8},
+  "SgInventory": {"recognition": "OCR", "expected": ["^当前持有量(?:\\s*[:：]?\\s*\\d[\\d,]*)?$"], "roi": [0, 404, 0, 82], "threshold": 0.8},
   "SgConfirm": {"recognition": "OCR", "expected": ["^确认$"], "roi": [0, 596, 0, 94], "threshold": 0.8},
   "SgBonusOK": {"recognition": "OCR", "expected": ["^确认$"], "roi": [0, 504, 0, 92], "threshold": 0.8},
   "SgEssenceName": {"recognition": "OCR", "expected": ["^[上中下]级(火之|水之|风之|光之|黑暗|魔力)精髓\\s*[xX×][1-9]\\d*$"], "roi": [0, 130, 0, 91], "threshold": 0.8},
-  "SgEventName": {"recognition": "OCR", "expected": ["^特别装饰\\s*[xX×][1-9]\\d*$"], "roi": [0, 130, 0, 91], "threshold": 0.8}
+  "SgEventName": {"recognition": "OCR", "expected": ["^[一-龥A-Za-z0-9·\\-]{1,24}\\s*[xX×][1-9]\\d*$"], "roi": [0, 130, 0, 91], "threshold": 0.8},
+  "SgItemName": {"recognition": "OCR", "expected": ["^(?:未知(?:的)?召唤书|魔法制作材料|魔法尘埃|魔法粉末|魔力之石|魔力石碎片|符文碎片|和谐符文碎片|超越符文碎片|混沌符文碎片|(?:纯净|凝聚|闪耀)的魔力结晶|(?:火之|水之|风之|光之|黑暗)结晶)(?:\\s*[xX×][1-9]\\d*)?$"], "roi": [0, 131, 0, 112], "threshold": 0.8},
+  "SgLootNote": {"recognition": "OCR", "expected": ["^(?:可?用于(?:魔法)?制作.{1,16}|魔法制作材料|用于召唤[1-3][~～\\-][1-3]星魔灵)[。.]?$"], "roi": [0, 242, 0, 144], "threshold": 0.8},
+  "SgUnitName": {"recognition": "OCR", "expected": ["^(?:(?:[Ll][Vv]\\.?\\s*1\\s+)[一-龥]{2,10}|彩虹怪|地狱犬|森林守护者|风元素|水元素|火元素|(?:火|水|风)史莱姆)$"], "roi": [0, 114, 0, 166], "threshold": 0.8},
+  "SgLowStars": {"recognition": "OCR", "expected": ["^(?:[1-3]\\s*星(?:魔灵)?|★{1,3})$"], "roi": [0, 177, 0, 174], "threshold": 0.8},
+  "SgLootOK": {"recognition": "OCR", "expected": ["^确认$"], "roi": [0, 503, 0, 179], "threshold": 0.8},
+  "SgLootRisk": {"recognition": "OCR", "expected": ["购买|消耗|扣除|出售|取消|放弃|强化|分解|使用水晶|充值|卖出|支付|确定使用|确认使用|是否使用|需要花费"], "roi": [0, 493, 0, 179], "threshold": 0.65}
 }

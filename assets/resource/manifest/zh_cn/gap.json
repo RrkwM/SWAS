@@ -2,6 +2,7 @@
   "activities": {
     "gap": {
       "reads": {
+        "reward_risk": {"roi": [-320, 103, 640, 510], "pattern": ".*(?:[4-6四五六]星|★{4,}|购买|消耗|扣除|出售|取消|放弃|强化|分解|使用水晶|充值|卖出|支付|确定使用|确认使用|是否使用|需要花费).*", "origin": "center", "axis": "vertical", "threshold": 0.6, "only_rec": false, "substitutions": [], "calibrated": false, "anchor": ""},
         "chapter": {"roi": [-423, 22, 204, 64], "pattern": "(.+)", "origin": "right", "threshold": 0.75, "only_rec": false, "substitutions": [["[-—－【】\\[\\]（）()]", ""], ["加伦", "加仑"]], "calibrated": true, "anchor": ""},
         "dungeons": {"roi": [-371, 191, 205, 486], "pattern": "(.{2,4}地下城)", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "axis": "vertical"},
         "floors": {"roi": [22, 199, 214, 478], "pattern": "地下([1-9]\\d*)层", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "axis": "vertical"},
@@ -48,7 +49,13 @@
         "SgConfirm": {"calibrated": true},
         "SgBonusOK": {"calibrated": true},
         "SgEssenceName": {"calibrated": true},
-        "SgEventName": {"calibrated": true}
+        "SgEventName": {"calibrated": true},
+"SgItemName": {"calibrated": false},
+        "SgLootNote": {"calibrated": false},
+        "SgUnitName": {"calibrated": false},
+        "SgLowStars": {"calibrated": false},
+        "SgLootOK": {"calibrated": false},
+        "SgLootRisk": {"calibrated": false}
       }
     }
   }

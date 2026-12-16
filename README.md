@@ -1,8 +1,8 @@
 # SWAS · 魔灵召唤自动化助手
 
-当前为 **Phase 3 真机校准审计版**。Alasio WebUI 提供六项前台任务、四项互斥的刷本计划和两个离线探针。所有玩法默认关闭。启动 WebUI 不选择设备，离线宿主不创建真机控制器。真机校准使用单独授权的有线设备和隔离配置。十连及前台穿插已有实测记录，结算时仍需人工核对，尚未验收无人值守运行。
+当前为 **Phase 3 真机校准审计版**。Alasio WebUI 提供六项前台任务、四项互斥的刷本计划和两个离线探针。所有玩法默认关闭。启动 WebUI 不选择设备，离线宿主不创建真机控制器。真机校准使用单独授权的有线设备和隔离配置。连战结算只在本批核账通过后允许原地确认保留未售奖励。旧批次、交易未决和凭据不一致仍须人工接管。
 
-[Phase 1–3 真机校准报告](docs/live_calibration_phase1_3.md) · [Phase 3 离线报告](docs/phase3.md) · [Phase 2 离线报告](docs/phase2.md) · [Phase 1 离线报告](docs/phase1.md) · [Phase 0 基线](docs/phase0.md) · [离线截图资产索引表](docs/offline_screenshot_index.md) · [开发约定](AGENTS.md) · [资源与架构](docs/architecture_and_resource_map.md) · [资产迁移](docs/legacy_maasw_migration.md) · [v6 协议](docs/reference_maafw_pipeline_v6.md)
+[无人值守复验](docs/unattended.md) · [Phase 1–3 真机校准报告](docs/live_calibration_phase1_3.md) · [Phase 3 离线报告](docs/phase3.md) · [Phase 2 离线报告](docs/phase2.md) · [Phase 1 离线报告](docs/phase1.md) · [Phase 0 基线](docs/phase0.md) · [离线截图资产索引表](docs/offline_screenshot_index.md) · [开发约定](AGENTS.md) · [资源与架构](docs/architecture_and_resource_map.md) · [资产迁移](docs/legacy_maasw_migration.md) · [v6 协议](docs/reference_maafw_pipeline_v6.md)
 
 ## 启动
 

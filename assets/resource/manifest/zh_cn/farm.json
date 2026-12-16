@@ -1,7 +1,7 @@
 {
   "battle": {
     "reads": {
-      "luck": {"roi": [-4, 28, 42, 22], "pattern": "0|[1-9]\\d*", "anchor": "RbLuck", "threshold": 0.8, "only_rec": true, "substitutions": [], "calibrated": true},
+      "luck": {"roi": [0, 28, 34, 22], "pattern": "0|[1-9]\\d*", "anchor": "RbLuck", "threshold": 0.8, "only_rec": true, "substitutions": [], "calibrated": true},
       "zero_wide": {"roi": [0, 28, 34, 22], "pattern": "0", "anchor": "RbLuck", "threshold": 0.6, "only_rec": true, "substitutions": [], "calibrated": true},
       "zero_focus": {"roi": [10, 28, 14, 22], "pattern": "0", "anchor": "RbLuck", "threshold": 0.8, "only_rec": true, "substitutions": [], "calibrated": true},
       "water": {"roi": [41, 5, 143, 31], "pattern": "(\\d+)/([1-9]\\d*)", "anchor": "RbNormal", "threshold": 0.8, "only_rec": true, "substitutions": [["(?<=\\d),(?=\\d{3}(?:/|$))", ""]], "calibrated": true},

@@ -2,10 +2,10 @@
   "activities": {
     "boss": {
       "reads": {
-        "attempts": {"roi": [-414, 518, 248, 47], "pattern": "剩余次数([0-3])/3", "origin": "right", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
-        "energy": {"roi": [205, 5, 180, 43], "pattern": "(\\d+)/([1-9]\\d*)", "origin": "left", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "attempts": {"roi": [217, 518, 420, 47], "pattern": "剩余次数([0-3])/3", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "energy": {"roi": [218, 12, 161, 37], "pattern": "(\\d+)/([1-9]\\d*)", "origin": "left", "threshold": 0.75, "only_rec": true, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
         "members": {"roi": [-241, 362, 231, 56], "pattern": "(\\d+)/(\\d+)", "origin": "right", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
-        "damage": {"roi": [-468, 494, 560, 160], "pattern": "([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "damage": {"roi": [-412, 528, 395, 97], "pattern": "([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": true, "substitutions": [["(?<=\\d)[,，.。](?=\\d{3}(?:[,，.。/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d|^\\s*\\d{4,}\\s*[,，.。]"},
         "card1": {"roi": [18, 189, 108, 37], "pattern": "(\\d+)/(\\d+)", "origin": "left", "threshold": 0.68, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
         "column1": {"roi": [-353, 609, 280, 106], "pattern": "([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
         "row1": {"roi": [222, 70, 306, 75], "pattern": "伤害([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},

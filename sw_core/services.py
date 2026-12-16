@@ -197,8 +197,9 @@ class Services:
             return True
         return False
 
-    def settle(self, source: Screen, ticket: str) -> Screen:
-        state = self._begin()
+    def settle(self, source: Screen, ticket: str, *, revision=None) -> tuple[Screen, Ledger]:
+        """Return the exact committed revision, never a later unrelated read."""
+        state = self._begin(revision)
         batch = state.batch
         if (
             not batch
@@ -219,13 +220,13 @@ class Services:
             or not batch.wins
             or self.policy.sell_own_batch is not True
         ):
-            return source
+            return source, state
         state = self._reserve(state, "settlement")
         receipt, count = self._sell(state, source, batch.wins)
         sold = count != 0  # A positive preset and sale stamp can prove a sale without a counter.
         _batch_result(receipt, batch, sold)
-        self.store.save(replace(state, batch=replace(batch, sale_done=sold), pending=None))
-        return receipt
+        saved = self.store.save(replace(state, batch=replace(batch, sale_done=sold), pending=None))
+        return receipt, saved
 
     def clear(self, source: Screen, *, revision=None) -> Screen:
         state = self._begin(revision)

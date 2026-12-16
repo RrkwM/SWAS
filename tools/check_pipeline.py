@@ -242,16 +242,18 @@ def check_manifest(spec, nodes, domains):
         if links[scene] or nodes[scene].get("action", "DoNothing") != "DoNothing":
             raise ValueError("Nonpassive screen")
         check_recognition(scene, nodes, set())
-    for workflow, transition in spec.bindings():
-        action = nodes[links[transition.entry][-1]]
+    for name, control, source, offset in spec.guarded_inputs(links):
+        action = nodes[name]
         if (
-            action.get("all_of")
-            != [transition.control, workflow.scenes[transition.source], spec.battle.guard]
+            action.get("all_of") != [control, source, spec.battle.guard]
             or action.get("box_index", 0) != 0
-            or tuple(action.get("target_offset", [])) != (transition.offset or ())
-            or (transition.offset and nodes[transition.control].get("recognition") != "OCR")
+            or tuple(action.get("target_offset", [])) != (offset or ())
+            or (offset and nodes[control].get("recognition") != "OCR")
         ):
             raise ValueError("Missing action evidence")
+    for _, cmd in spec.bindings():
+        if (tail := cmd.confirmation) and nodes[tail.input].get("action") != "Click":
+            raise ValueError("Confirmation requires a click")
     for name, entry in spec.public_entries.items():
         if entry.role == "edge":
             check_route(name, entry, spec, nodes)

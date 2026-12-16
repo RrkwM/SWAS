@@ -723,3 +723,39 @@ def test_native_guard_rejects_clipped_region_before_input():
         with pytest.raises(Takeover, match="UnverifiedAnchor"):
             dev.runtime.checked(step, lambda _: True, restrict=region)
     assert not dev.driver.inputs
+
+
+@pytest.mark.parametrize(
+    "mutation", ["other", "public", "no_interference", "no_fallback", "weaken", "wrong", "reversed"]
+)
+def test_only_local_close_job_can_enter_its_bound_confirmation(tmp_path, mutation):
+    root = copy_bundle(tmp_path)
+    file = root / "pipeline/farm/battle.json"
+    fragment = root / "manifest/farm.json"
+    data = json.loads(fragment.read_bytes())
+    nodes = json.loads(file.read_bytes())
+    commands = data["battle"]["commands"]
+    step = commands["close_result"]
+    tail = step["confirmation"]
+    action = nodes[step["entry"]]["next"][-1]
+    if mutation == "other":
+        nodes[commands["minimize"]["entry"]]["next"].append(tail["input"])
+    elif mutation == "public":
+        data["public_entries"][tail["input"]] = {"role": "task"}
+    elif mutation == "no_interference":
+        nodes[action]["next"].pop(0)
+    elif mutation == "no_fallback":
+        nodes[action]["next"].remove(data["battle"]["local_stops"][0])
+    elif mutation == "weaken":
+        nodes[tail["input"]]["all_of"].pop()
+    elif mutation == "reversed":
+        tail["control"] = data["battle"]["signals"]["KeepNo"]
+        nodes[tail["input"]]["all_of"][0] = tail["control"]
+    else:
+        nodes[tail["input"]]["next"] = [data["battle"]["scenes"]["running"]]
+    write_json(file, nodes)
+    write_json(fragment, data)
+    with pytest.raises(ValueError):
+        verify(root)
+    with pytest.raises(Takeover, match="InvalidManifest"):
+        device_for(bundle=root)

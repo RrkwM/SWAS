@@ -232,17 +232,17 @@ def test_unowned_or_uncertain_result_zero_input(store, batch, result):
 
 def test_off_or_wrong_loot(store):
     store.save(update(store.read(), batch=BATCH))
-    assert service(store, sell_own_batch=False).settle(RESULT, BATCH.ticket) == RESULT
+    assert service(store, sell_own_batch=False).settle(RESULT, BATCH.ticket)[0] == RESULT
     store.save(update(store.read(), batch=update(BATCH, loot="artifact")))
-    assert service(store).settle(RESULT, BATCH.ticket) == RESULT
+    assert service(store).settle(RESULT, BATCH.ticket)[0] == RESULT
 
 
 def test_preset_sale_once(store):
     store.save(update(store.read(), batch=BATCH))
     sold = change(RESULT, sold=True)
-    assert service(store, *sell("result", sold)).settle(RESULT, BATCH.ticket) == sold
+    assert service(store, *sell("result", sold)).settle(RESULT, BATCH.ticket)[0] == sold
     assert store.read().batch.sale_done and not store.read().pending
-    assert service(store).settle(sold, BATCH.ticket) == sold
+    assert service(store).settle(sold, BATCH.ticket)[0] == sold
     with pytest.raises(Takeover):
         service(store).settle(RESULT, BATCH.ticket)
 
@@ -259,7 +259,7 @@ def test_result_can_prove_sale_without_quantity(store, selected):
         )
     else:
         steps.append(("cancel_preset", receipt))
-    assert service(store, *steps).settle(RESULT, BATCH.ticket) == receipt
+    assert service(store, *steps).settle(RESULT, BATCH.ticket)[0] == receipt
     assert store.read().batch.sale_done is selected
 
 
@@ -337,7 +337,7 @@ def test_empty_selection_and_quality_cancel(store, quality):
         ]
 
     store.save(update(store.read(), batch=BATCH))
-    assert service(store, *steps("result", RESULT)).settle(RESULT, BATCH.ticket) == RESULT
+    assert service(store, *steps("result", RESULT)).settle(RESULT, BATCH.ticket)[0] == RESULT
     assert not store.read().batch.sale_done
     with pytest.raises(Takeover, match="InventoryDuringBatch"):
         service(store).clear(FULL)

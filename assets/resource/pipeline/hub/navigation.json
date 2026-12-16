@@ -21,9 +21,9 @@
   "CloseDestinations": {"next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "CloseDestinationsChecked"]},
   "BlockInfo": {"recognition": "TemplateMatch", "template": ["zh_cn/info.png"], "roi": [0, 85, 0, 68], "method": 10001, "threshold": 0.94, "action": "StopTask"},
   "BlockGuide": {"recognition": "TemplateMatch", "template": ["zh_cn/guide.png"], "roi": [-260, 518, 171, 86], "method": 10001, "threshold": 0.94, "action": "StopTask"},
-  "SelectGateChecked": {"recognition": "And", "all_of": ["GateAnchor", "Island"], "action": "Click", "max_hit": 1, "post_delay": 260, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "Gate"]},
-  "OpenWorldChecked": {"recognition": "And", "all_of": ["Island"], "action": "Click", "max_hit": 1, "post_delay": 250, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "World"]},
-  "BackToIslandChecked": {"recognition": "And", "all_of": ["World"], "action": "Click", "max_hit": 1, "post_delay": 250, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "IslandFirst"]},
-  "ShowDestinationsChecked": {"recognition": "And", "all_of": ["Gate"], "action": "Click", "max_hit": 1, "post_delay": 250, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "Destinations"]},
-  "CloseDestinationsChecked": {"recognition": "And", "all_of": ["Destinations"], "action": "Click", "max_hit": 1, "post_delay": 250, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "IslandFirst"]}
+  "SelectGateChecked": {"recognition": "And", "all_of": ["GateAnchor", "Island"], "action": "Click", "max_hit": 1, "post_delay": 620, "timeout": 9500, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "Gate"]},
+  "OpenWorldChecked": {"recognition": "And", "all_of": ["Island"], "action": "Click", "max_hit": 1, "post_delay": 460, "timeout": 8500, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "World"]},
+  "BackToIslandChecked": {"recognition": "And", "all_of": ["World"], "action": "Click", "max_hit": 1, "post_delay": 460, "timeout": 8500, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "IslandFirst"]},
+  "ShowDestinationsChecked": {"recognition": "And", "all_of": ["Gate"], "action": "Click", "max_hit": 1, "post_delay": 460, "timeout": 8500, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "Destinations"]},
+  "CloseDestinationsChecked": {"recognition": "And", "all_of": ["Destinations"], "action": "Click", "max_hit": 1, "post_delay": 460, "timeout": 8500, "next": ["Blocked", "BlockInfo", "BlockGuide", "BlockMailbox", "BlockOverlay", "IslandFirst"]}
 }

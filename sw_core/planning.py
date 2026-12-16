@@ -164,6 +164,10 @@ def decide(plan: Plan, screen: Screen, ledger: Ledger, policy: Policy, now: date
     screen.number("capacity", 1)
     energy = screen.number("energy")
     cost = screen.number("price", 1) * plan.size
+    if plan.mode == "dump":
+        # Zero is a valid balance. A missing meter cannot authorize a
+        # refill or a start that would skip the subsequent reconciliation.
+        screen.number("luck")
     if plan.mode == "lucky":
         if "lucky_eligible" in screen.fields:
             screen.require(lucky_eligible=True)

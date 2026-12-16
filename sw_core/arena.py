@@ -69,7 +69,8 @@ def _list_cross(view):
     cross = _single(view.boxes("close"))
     verify_shared_cross(cross, view.boxes("news_close"), "UnexpectedRivalOverlay")
     x = _cx(cross) - view.width // 2
-    return abs(x - (485 if view.kind == "first" else 400)) < 50
+    catalog = view.spec.catalog
+    return abs(x - catalog["close_dx"][view.kind]) < catalog["close_tolerance"]
 
 
 def _pages(panel, kind):

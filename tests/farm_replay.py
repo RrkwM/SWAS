@@ -437,7 +437,7 @@ def sequences(paths, dev):
         steps = change(
             ("m118", (1091, 617, 101, 37)), ("m123", (913, 616, 122, 46)), ("m125", (437, 394, 179, 80))
         )
-        service.settle(receipt, "proof").require(sold=True)
+        service.settle(receipt, "proof")[0].require(sold=True)
         assert not steps and store.read().batch.sale_done and not store.read().pending
     print(
         "P2 replay passed: 200 redacted frames, native OCR, two drags, opening, minimize, inventory, preset settlement and IV quotes"

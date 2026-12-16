@@ -126,6 +126,14 @@ class Wait(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
     targets: list[str]
 
 
+class Confirmation(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
+    """A single non-entry action reachable only from the originating input."""
+
+    input: str
+    source: str
+    control: str
+
+
 class Transition(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
     entry: str
     source: str
@@ -133,6 +141,7 @@ class Transition(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
     targets: list[str]
     offset: tuple[int, int, int, int] | None = None
     overlay: str = ""
+    confirmation: Confirmation | None = None
 
 
 class Target(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
@@ -227,6 +236,10 @@ class Workflow(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
             if cmd.source not in self.scenes or not cmd.targets or set(cmd.targets) - self.scenes.keys():
                 raise ValueError("Unknown screen")
             refs.add(cmd.control)
+            if confirm := cmd.confirmation:
+                if confirm.source not in self.scenes or confirm.source in cmd.targets or cmd.overlay:
+                    raise ValueError("Invalid confirmation source")
+                refs.update((confirm.input, confirm.control))
         if refs - nodes:
             raise ValueError("Invalid workflow references")
 
@@ -259,6 +272,19 @@ class Battle(Workflow, kw_only=True):
 
     def validate(self, nodes):
         super().validate(nodes)
+        close = self.commands.get("close_result")
+        if (
+            not close
+            or not close.confirmation
+            or close.source != "result"
+            or close.targets != ["idle"]
+            or close.control != self.signals.get("Exit")
+            or close.confirmation.source != "keep"
+            or close.confirmation.control != self.signals.get("KeepYes")
+            or self.signals.get("KeepNo") == close.confirmation.control
+            or not {"KeepYes", "KeepNo", "Exit"} <= self.centered_controls.keys()
+        ):
+            raise ValueError("Unbound receipt controls")
         if self.guard not in nodes:
             raise ValueError("Missing observation guard")
         if not 2 <= self.max_scrolls <= 20 or self.ocr.keys() - nodes:
@@ -326,6 +352,12 @@ class Manifest(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
         for spec in self.workflows():
             for cmd in spec.commands.values():
                 yield spec, cmd
+
+    def guarded_inputs(self, links):
+        for spec, cmd in self.bindings():
+            yield links[cmd.entry][-1], cmd.control, spec.scenes[cmd.source], cmd.offset
+            if tail := cmd.confirmation:
+                yield tail.input, tail.control, spec.scenes[tail.source], None
 
     @classmethod
     def load(cls, bundle: Path, nodes: set[str], inputs: set[str]):
@@ -410,6 +442,8 @@ class Manifest(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
             if not extra <= stops:
                 raise ValueError("Missing activity barriers")
             successors = links[command.entry]
+            if not successors:
+                raise ValueError("Empty task route")
             if command.overlay:
                 group = self.interference.get(command.overlay)
                 if (
@@ -418,12 +452,35 @@ class Manifest(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
                     or group.guard not in successors[:-1]
                 ):
                     raise ValueError("Unowned popup")
+            final = [spec.scenes[t] for t in command.targets]
+            if confirm := command.confirmation:
+                action = successors[-1]
+                branches = links[action]
+                if branches.count(confirm.input) != 1 or confirm.input in task_inputs:
+                    raise ValueError("Unbound confirmation")
+                split = branches.index(confirm.input)
+                before, after = branches[:split], branches[split + 1 :]
+                # Only an owned dialog may take priority over its own stop
+                # signals. All generic popups must still stop before it.
+                required = {n for g in self.interference.values() for n in (g.guard, g.barrier)}
+                if (
+                    not required <= set(before) <= stops
+                    or confirm.input in self.public_entries
+                    or confirm.input == action
+                    or self.primary_inputs.get(confirm.input) != "task"
+                    or links[confirm.input] != final
+                    or not (mandatory | local | extra) <= set(after[: -len(final)]) <= stops
+                    or after[-len(final) :] != final
+                ):
+                    raise ValueError("Unsafe confirmation route")
+                task_inputs[confirm.input] = action
+                final = branches
             if (
                 not successors
                 or not (barriers | local | extra) <= set(successors[:-1])
                 or not set(successors[:-1]) <= stops
                 or self.primary_inputs.get(successors[-1]) != "task"
-                or links[successors[-1]] != [spec.scenes[t] for t in command.targets]
+                or links[successors[-1]] != final
                 or successors[-1] in task_inputs
             ):
                 raise ValueError("Invalid task action route")
@@ -504,6 +561,8 @@ class Manifest(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
             entries = {c.entry for c in workflow.commands.values()}
             owner = domains[next(iter(entries))]
             local = entries | {links[k][-1] for k in entries} | set(workflow.local_stops)
+            tails = [c.confirmation for c in workflow.commands.values() if c.confirmation]
+            local.update(c.input for c in tails)
             local.update(w.entry for w in workflow.waits.values())
             if not owner or owner in assigned or any(domains[k] != owner for k in local):
                 raise ValueError("Task domain mismatch")
@@ -513,6 +572,7 @@ class Manifest(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
             evidence = set(workflow.scenes.values())
             evidence.update(set(workflow.signals.values()) - set(workflow.local_stops))
             evidence.update(c.control for c in workflow.commands.values())
+            evidence.update(c.control for c in tails)
             evidence.update(f.anchor for f in workflow.reads.values() if f.anchor)
             seen = set()
             while evidence:
