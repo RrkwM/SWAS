@@ -21,145 +21,32 @@
       }
     },
     "Harvest": {
-      "ExtractorHours": {
+      "CollectEnergy": {
         "task": "IslandHarvest",
         "group": "Harvest",
-        "arg": "ExtractorHours",
+        "arg": "CollectEnergy",
         "cls": "HarvestPlan",
         "i18ngroup": "HarvestPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0,
-        "le": 24
+        "dt": "checkbox",
+        "value": true
       },
-      "ExtractorOffset": {
+      "CollectMana": {
         "task": "IslandHarvest",
         "group": "Harvest",
-        "arg": "ExtractorOffset",
+        "arg": "CollectMana",
         "cls": "HarvestPlan",
         "i18ngroup": "HarvestPlan",
-        "dt": "input",
-        "value": ""
+        "dt": "checkbox",
+        "value": true
       },
-      "FountainHours": {
+      "CollectCrystal": {
         "task": "IslandHarvest",
         "group": "Harvest",
-        "arg": "FountainHours",
+        "arg": "CollectCrystal",
         "cls": "HarvestPlan",
         "i18ngroup": "HarvestPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0,
-        "le": 24
-      },
-      "FountainOffset": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "FountainOffset",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input",
-        "value": ""
-      },
-      "AncientHours": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "AncientHours",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0,
-        "le": 24
-      },
-      "AncientOffset": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "AncientOffset",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input",
-        "value": ""
-      },
-      "ForestHours": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "ForestHours",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0,
-        "le": 24
-      },
-      "ForestOffset": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "ForestOffset",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input",
-        "value": ""
-      },
-      "MineHours": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "MineHours",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0,
-        "le": 24
-      },
-      "MineOffset": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "MineOffset",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input",
-        "value": ""
-      },
-      "GiantHours": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "GiantHours",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0,
-        "le": 24
-      },
-      "GiantOffset": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "GiantOffset",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input",
-        "value": ""
-      },
-      "DragonHours": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "DragonHours",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0,
-        "le": 24
-      },
-      "DragonOffset": {
-        "task": "IslandHarvest",
-        "group": "Harvest",
-        "arg": "DragonOffset",
-        "cls": "HarvestPlan",
-        "i18ngroup": "HarvestPlan",
-        "dt": "input",
-        "value": ""
+        "dt": "checkbox",
+        "value": true
       }
     }
   },
@@ -203,7 +90,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "AllowN2": {
         "task": "ArenaNPC",
@@ -212,7 +99,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "AllowN3": {
         "task": "ArenaNPC",
@@ -221,7 +108,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "AllowN4": {
         "task": "ArenaNPC",
@@ -230,7 +117,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "AllowN5": {
         "task": "ArenaNPC",
@@ -239,7 +126,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "AllowN6": {
         "task": "ArenaNPC",
@@ -248,7 +135,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "AllowN7": {
         "task": "ArenaNPC",
@@ -257,7 +144,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "AllowN8": {
         "task": "ArenaNPC",
@@ -266,7 +153,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "AllowN9": {
         "task": "ArenaNPC",
@@ -275,7 +162,7 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "WingReserve": {
         "task": "ArenaNPC",
@@ -294,8 +181,8 @@
         "cls": "RivalPlan",
         "i18ngroup": "RivalPlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1,
+        "value": 0,
+        "ge": 0,
         "le": 9
       }
     }
@@ -329,7 +216,7 @@
         "cls": "FreePlan",
         "i18ngroup": "FreePlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "Gift": {
         "task": "DailyFreebies",
@@ -338,7 +225,7 @@
         "cls": "FreePlan",
         "i18ngroup": "FreePlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "Rift": {
         "task": "DailyFreebies",
@@ -347,7 +234,7 @@
         "cls": "FreePlan",
         "i18ngroup": "FreePlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "Friends": {
         "task": "DailyFreebies",
@@ -356,7 +243,7 @@
         "cls": "FreePlan",
         "i18ngroup": "FreePlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "FriendLimit": {
         "task": "DailyFreebies",
@@ -376,7 +263,7 @@
         "cls": "FreePlan",
         "i18ngroup": "FreePlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "Rewards": {
         "task": "DailyFreebies",
@@ -385,7 +272,7 @@
         "cls": "FreePlan",
         "i18ngroup": "FreePlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       }
     }
   },
@@ -503,14 +390,26 @@
         "value": "stop",
         "option": ["stop", "skip"]
       },
+      "ChestPolicy": {
+        "task": "GuildMaze",
+        "group": "Maze",
+        "arg": "ChestPolicy",
+        "cls": "MazePlan",
+        "i18ngroup": "MazePlan",
+        "dt": "select",
+        "value": "manual",
+        "option": ["manual", "order"]
+      },
       "RuneOrder": {
         "task": "GuildMaze",
         "group": "Maze",
         "arg": "RuneOrder",
         "cls": "MazePlan",
         "i18ngroup": "MazePlan",
-        "dt": "input",
-        "value": ""
+        "dt": "filter-order",
+        "value": ["violent", "swift", "will"],
+        "option": ["violent", "swift", "will", "left", "middle", "right"],
+        "layout": "vert"
       },
       "ClaimCycle": {
         "task": "GuildMaze",
@@ -552,7 +451,7 @@
         "cls": "MissionPlan",
         "i18ngroup": "MissionPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "ClaimTiers": {
         "task": "DailyMission",
@@ -561,7 +460,7 @@
         "cls": "MissionPlan",
         "i18ngroup": "MissionPlan",
         "dt": "checkbox",
-        "value": false
+        "value": true
       },
       "SummonUnknown": {
         "task": "DailyMission",

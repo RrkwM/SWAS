@@ -12,15 +12,14 @@ LITERAL_MagicPlan_ItemOrder = t.Literal['UnknownScroll', 'MysticalScroll', 'Engr
 
 
 class MagicPlan(a.GroupBase):
-    QuoteOnly: bool = True
     ManaBudget: a.T_INT_GE0 = 0
     ItemOrder: t.Tuple[LITERAL_MagicPlan_ItemOrder, ...] = (
         'UnknownScroll', 'MysticalScroll', 'EngravedScroll', 'AccuracyGem',
     )
-    LimitUnknownScroll: a.T_INT_GE0 = 0
-    LimitMysticalScroll: a.T_INT_GE0 = 0
-    LimitEngravedScroll: a.T_INT_GE0 = 0
-    LimitAccuracyGem: a.T_INT_GE0 = 0
+    QuantityUnknownScroll: a.T_INT_GE0 = 0
+    QuantityMysticalScroll: a.T_INT_GE0 = 0
+    QuantityEngravedScroll: a.T_INT_GE0 = 0
+    QuantityAccuracyGem: a.T_INT_GE0 = 0
 
 
 class MagicGuildPlan(MagicPlan):

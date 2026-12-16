@@ -1,19 +1,8 @@
 HarvestPlan:
   args:
-    ExtractorHours: {value: 0, ge: 0, le: 24}
-    ExtractorOffset: {value: ""}
-    FountainHours: {value: 0, ge: 0, le: 24}
-    FountainOffset: {value: ""}
-    AncientHours: {value: 0, ge: 0, le: 24}
-    AncientOffset: {value: ""}
-    ForestHours: {value: 0, ge: 0, le: 24}
-    ForestOffset: {value: ""}
-    MineHours: {value: 0, ge: 0, le: 24}
-    MineOffset: {value: ""}
-    GiantHours: {value: 0, ge: 0, le: 24}
-    GiantOffset: {value: ""}
-    DragonHours: {value: 0, ge: 0, le: 24}
-    DragonOffset: {value: ""}
+    CollectEnergy: true
+    CollectMana: true
+    CollectCrystal: true
 
 RivalPlan:
   args:
@@ -21,27 +10,27 @@ RivalPlan:
       dt: filter-order
       value: N1 > N2 > N3 > N4 > N5 > N6 > N7 > N8 > N9
       option: [N1, N2, N3, N4, N5, N6, N7, N8, N9]
-    AllowN1: false
-    AllowN2: false
-    AllowN3: false
-    AllowN4: false
-    AllowN5: false
-    AllowN6: false
-    AllowN7: false
-    AllowN8: false
-    AllowN9: false
+    AllowN1: true
+    AllowN2: true
+    AllowN3: true
+    AllowN4: true
+    AllowN5: true
+    AllowN6: true
+    AllowN7: true
+    AllowN8: true
+    AllowN9: true
     WingReserve: {value: 0, ge: 0}
-    MaxFights: {value: 1, ge: 1, le: 9}
+    MaxFights: {value: 0, ge: 0, le: 9}
 
 FreePlan:
   args:
-    Wish: false
-    Gift: false
-    Rift: false
-    Friends: false
+    Wish: true
+    Gift: true
+    Rift: true
+    Friends: true
     FriendLimit: {value: 5, ge: 1, le: 50}
-    Guild: false
-    Rewards: false
+    Guild: true
+    Rewards: true
 
 BossPlan:
   args:
@@ -55,12 +44,16 @@ MazePlan:
     AllowSpeed: false
     AllowDelay: false
     UnsafeRoom: {value: stop, option: [stop, skip]}
-    RuneOrder: {value: ""}
+    ChestPolicy: {value: manual, option: [manual, order]}
+    RuneOrder:
+      dt: filter-order
+      value: violent > swift > will
+      option: [violent, swift, will, left, middle, right]
     ClaimCycle: false
 
 MissionPlan:
   args:
-    ClaimRows: false
-    ClaimTiers: false
+    ClaimRows: true
+    ClaimTiers: true
     SummonUnknown: false
     EnhanceRune: false

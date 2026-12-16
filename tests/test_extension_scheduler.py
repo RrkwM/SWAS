@@ -52,16 +52,14 @@ def setup(host, tasks):
 def test_ten_disabled_extensions_and_conservative_groups(scheduler):
     cfg = setup(scheduler, ())
     for name in FRONT[:2]:
-        assert cfg.cross_get(name, "Magic", "QuoteOnly")
         assert cfg.cross_get(name, "Magic", "ManaBudget") == 0
         assert not any(
-            cfg.cross_get(name, "Magic", "Limit" + k)
+            cfg.cross_get(name, "Magic", "Quantity" + k)
             for k in ("UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem")
         )
     for task, key in zip(FRONT[3:6], ("Craft", "Weekly", "Monthly"), strict=True):
-        assert not cfg.cross_get(task, key, "Spend")
         for item in cfg.cross_get(task, key, "Order"):
-            assert not cfg.cross_get(task, key, "Allow" + item)
+            assert cfg.cross_get(task, key, "Quantity" + item) == 0
     assert cfg.cross_get("WeeklyCraft", "Craft", "BudgetMana") == 0
     for name in ("NormalTarget", "HardTarget"):
         assert cfg.cross_get("ToA", "Tower", name) == 0
@@ -199,11 +197,16 @@ def test_pending_and_invalid_lease_never_grant_a_second_owner(scheduler):
     "task,group,field,value",
     [
         ("MagicShopGuild", "Magic", "ManaBudget", 50),
+        ("MagicShopGuild", "GameDevice", "Serial", "another_device"),
+        ("MagicShopIsland", "GameDevice", "AdbPath", "changed"),
+        ("MagicShopGuild", "Magic", "QuantityUnknownScroll", 1),
         ("MagicShopIsland", "Scheduler", "Enable", False),
-        ("WeeklyCraft", "Craft", "Spend", True),
+        ("WeeklyCraft", "Craft", "QuantityReappraisal", 1),
+        ("WeeklyCraft", "Craft", "BudgetMana", 500),
         ("ToA", "General", "ForegroundReserve", 501),
         ("ToA", "Scheduler", "Enable", False),
-        ("ExchangeShopWeekly", "Weekly", "AllowHonorScroll", True),
+        ("ExchangeShopWeekly", "Weekly", "QuantityHonorScroll", 1),
+        ("ExchangeShopMonthly", "Monthly", "BudgetHonor", 25),
         ("ExchangeShopMonthly", "General", "ManaPercent", 15),
     ],
 )
@@ -215,7 +218,9 @@ def test_payments_recheck_saved_grants_without_rebinding(scheduler, task, group,
     assert check()
     other = main.Config(cfg.config_name)
     try:
-        if group == "General":
+        if group == "GameDevice":
+            other.cross_set("General", group, field, value)
+        elif group == "General":
             other.cross_set(group, "ResourcePolicy", field, value)
         else:
             other.cross_set(task, group, field, value)

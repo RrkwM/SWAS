@@ -44,6 +44,8 @@ ResourcePolicy:
 GameDevice:
   args:
     Serial:
+      value: "auto"
+    AdbPath:
       value: ""
     DeviceChange:
       value: ChooseProfile

@@ -32,15 +32,6 @@
         "option": ["Reappraisal", "AncientReappraisal"],
         "layout": "vert"
       },
-      "Spend": {
-        "task": "WeeklyCraft",
-        "group": "Craft",
-        "arg": "Spend",
-        "cls": "WeeklyCraftPlan",
-        "i18ngroup": "WeeklyCraftPlan",
-        "dt": "checkbox",
-        "value": false
-      },
       "BudgetMana": {
         "task": "WeeklyCraft",
         "group": "Craft",
@@ -51,43 +42,25 @@
         "value": 0,
         "ge": 0
       },
-      "AllowReappraisal": {
+      "QuantityReappraisal": {
         "task": "WeeklyCraft",
         "group": "Craft",
-        "arg": "AllowReappraisal",
-        "cls": "WeeklyCraftPlan",
-        "i18ngroup": "WeeklyCraftPlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitReappraisal": {
-        "task": "WeeklyCraft",
-        "group": "Craft",
-        "arg": "LimitReappraisal",
+        "arg": "QuantityReappraisal",
         "cls": "WeeklyCraftPlan",
         "i18ngroup": "WeeklyCraftPlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
-      "AllowAncientReappraisal": {
+      "QuantityAncientReappraisal": {
         "task": "WeeklyCraft",
         "group": "Craft",
-        "arg": "AllowAncientReappraisal",
-        "cls": "WeeklyCraftPlan",
-        "i18ngroup": "WeeklyCraftPlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitAncientReappraisal": {
-        "task": "WeeklyCraft",
-        "group": "Craft",
-        "arg": "LimitAncientReappraisal",
+        "arg": "QuantityAncientReappraisal",
         "cls": "WeeklyCraftPlan",
         "i18ngroup": "WeeklyCraftPlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       }
     }
   },
@@ -124,109 +97,55 @@
         "option": ["HonorDevil", "HonorScroll", "MedalScroll", "GuildRainbow", "GuildEngraved"],
         "layout": "vert"
       },
-      "Spend": {
+      "QuantityHonorDevil": {
         "task": "ExchangeShopWeekly",
         "group": "Weekly",
-        "arg": "Spend",
-        "cls": "WeeklyExchangePlan",
-        "i18ngroup": "WeeklyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "AllowHonorDevil": {
-        "task": "ExchangeShopWeekly",
-        "group": "Weekly",
-        "arg": "AllowHonorDevil",
-        "cls": "WeeklyExchangePlan",
-        "i18ngroup": "WeeklyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitHonorDevil": {
-        "task": "ExchangeShopWeekly",
-        "group": "Weekly",
-        "arg": "LimitHonorDevil",
+        "arg": "QuantityHonorDevil",
         "cls": "WeeklyExchangePlan",
         "i18ngroup": "WeeklyExchangePlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
-      "AllowHonorScroll": {
+      "QuantityHonorScroll": {
         "task": "ExchangeShopWeekly",
         "group": "Weekly",
-        "arg": "AllowHonorScroll",
-        "cls": "WeeklyExchangePlan",
-        "i18ngroup": "WeeklyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitHonorScroll": {
-        "task": "ExchangeShopWeekly",
-        "group": "Weekly",
-        "arg": "LimitHonorScroll",
+        "arg": "QuantityHonorScroll",
         "cls": "WeeklyExchangePlan",
         "i18ngroup": "WeeklyExchangePlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
-      "AllowMedalScroll": {
+      "QuantityMedalScroll": {
         "task": "ExchangeShopWeekly",
         "group": "Weekly",
-        "arg": "AllowMedalScroll",
-        "cls": "WeeklyExchangePlan",
-        "i18ngroup": "WeeklyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitMedalScroll": {
-        "task": "ExchangeShopWeekly",
-        "group": "Weekly",
-        "arg": "LimitMedalScroll",
+        "arg": "QuantityMedalScroll",
         "cls": "WeeklyExchangePlan",
         "i18ngroup": "WeeklyExchangePlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
-      "AllowGuildRainbow": {
+      "QuantityGuildRainbow": {
         "task": "ExchangeShopWeekly",
         "group": "Weekly",
-        "arg": "AllowGuildRainbow",
-        "cls": "WeeklyExchangePlan",
-        "i18ngroup": "WeeklyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitGuildRainbow": {
-        "task": "ExchangeShopWeekly",
-        "group": "Weekly",
-        "arg": "LimitGuildRainbow",
+        "arg": "QuantityGuildRainbow",
         "cls": "WeeklyExchangePlan",
         "i18ngroup": "WeeklyExchangePlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
-      "AllowGuildEngraved": {
+      "QuantityGuildEngraved": {
         "task": "ExchangeShopWeekly",
         "group": "Weekly",
-        "arg": "AllowGuildEngraved",
-        "cls": "WeeklyExchangePlan",
-        "i18ngroup": "WeeklyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitGuildEngraved": {
-        "task": "ExchangeShopWeekly",
-        "group": "Weekly",
-        "arg": "LimitGuildEngraved",
+        "arg": "QuantityGuildEngraved",
         "cls": "WeeklyExchangePlan",
         "i18ngroup": "WeeklyExchangePlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
       "BudgetHonor": {
         "task": "ExchangeShopWeekly",
@@ -293,71 +212,35 @@
         "option": ["HonorRelic", "AncientRelic", "CoinPieces"],
         "layout": "vert"
       },
-      "Spend": {
+      "QuantityHonorRelic": {
         "task": "ExchangeShopMonthly",
         "group": "Monthly",
-        "arg": "Spend",
-        "cls": "MonthlyExchangePlan",
-        "i18ngroup": "MonthlyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "AllowHonorRelic": {
-        "task": "ExchangeShopMonthly",
-        "group": "Monthly",
-        "arg": "AllowHonorRelic",
-        "cls": "MonthlyExchangePlan",
-        "i18ngroup": "MonthlyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitHonorRelic": {
-        "task": "ExchangeShopMonthly",
-        "group": "Monthly",
-        "arg": "LimitHonorRelic",
+        "arg": "QuantityHonorRelic",
         "cls": "MonthlyExchangePlan",
         "i18ngroup": "MonthlyExchangePlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
-      "AllowAncientRelic": {
+      "QuantityAncientRelic": {
         "task": "ExchangeShopMonthly",
         "group": "Monthly",
-        "arg": "AllowAncientRelic",
-        "cls": "MonthlyExchangePlan",
-        "i18ngroup": "MonthlyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitAncientRelic": {
-        "task": "ExchangeShopMonthly",
-        "group": "Monthly",
-        "arg": "LimitAncientRelic",
+        "arg": "QuantityAncientRelic",
         "cls": "MonthlyExchangePlan",
         "i18ngroup": "MonthlyExchangePlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
-      "AllowCoinPieces": {
+      "QuantityCoinPieces": {
         "task": "ExchangeShopMonthly",
         "group": "Monthly",
-        "arg": "AllowCoinPieces",
-        "cls": "MonthlyExchangePlan",
-        "i18ngroup": "MonthlyExchangePlan",
-        "dt": "checkbox",
-        "value": false
-      },
-      "LimitCoinPieces": {
-        "task": "ExchangeShopMonthly",
-        "group": "Monthly",
-        "arg": "LimitCoinPieces",
+        "arg": "QuantityCoinPieces",
         "cls": "MonthlyExchangePlan",
         "i18ngroup": "MonthlyExchangePlan",
         "dt": "input-int",
-        "value": 1,
-        "ge": 1
+        "value": 0,
+        "ge": 0
       },
       "BudgetHonor": {
         "task": "ExchangeShopMonthly",

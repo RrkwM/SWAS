@@ -6,7 +6,7 @@ from msgspec.structs import replace
 
 from sw_core.contracts import Fault, Takeover
 from sw_core.cycles import ManaTrail, Order, mana_bounds, mana_debit, order_allowed, order_updates
-from sw_core.exchange_plan import Options, center, close_home, number, one, plan, recheck
+from sw_core.exchange_plan import Options, center, close_home, number, one, plan, receivable, recheck
 from sw_core.foreground import Visit
 
 # Only these material-only recipes have audited selection and detail views.
@@ -233,12 +233,18 @@ def _verify(before, after):
 
 def _make(ctx, window, quote, order, trail):
     panel = ctx.panel
+    if not receivable(panel, order.item):
+        raise Takeover("UncalibratedOrder")
     trail.before(quote.low, quote.high)
     ctx.begin_order(order.item)
     try:
         panel.act(
             "make",
-            lambda v: _recipe(v, order.item) == quote and order_allowed(ctx, window, order),
+            lambda v: (
+                _recipe(v, order.item) == quote
+                and receivable(panel, order.item)
+                and order_allowed(ctx, window, order)
+            ),
             restrict=quote.button,
         )
         panel.wait("result")
@@ -274,7 +280,7 @@ def visit(ctx: Visit, options: Options):
         if not quote:
             due = recheck(ctx, window, item, "unverified")
             break
-        if not options.spend:
+        if not options.spend or not receivable(panel, item):
             ctx.note(item, "quoted", window.due, **quote.values())
             continue
         if not quote.left:
@@ -288,9 +294,9 @@ def visit(ctx: Visit, options: Options):
                 quote.cost,
                 quote.low,
                 options.limits[item],
-                options.budgets.get(panel.catalog["budget"], 0),
+                options.budgets.get(panel.catalog["budget"]),
             )
-            if not quote.sufficient or not order_allowed(ctx, window, order):
+            if order.budget is None or not quote.sufficient or not order_allowed(ctx, window, order):
                 ctx.note(item, "insufficient", window.due, **quote.values())
                 break
             quote = _make(ctx, window, quote, order, trail)

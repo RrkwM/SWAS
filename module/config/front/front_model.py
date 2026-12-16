@@ -9,20 +9,9 @@ import typing_extensions as e
 # ``` python -m module.config.gen ```
 
 class HarvestPlan(a.GroupBase):
-    ExtractorHours: e.Annotated[int, m.Meta(ge=0, le=24)] = 0
-    ExtractorOffset: str = ''
-    FountainHours: e.Annotated[int, m.Meta(ge=0, le=24)] = 0
-    FountainOffset: str = ''
-    AncientHours: e.Annotated[int, m.Meta(ge=0, le=24)] = 0
-    AncientOffset: str = ''
-    ForestHours: e.Annotated[int, m.Meta(ge=0, le=24)] = 0
-    ForestOffset: str = ''
-    MineHours: e.Annotated[int, m.Meta(ge=0, le=24)] = 0
-    MineOffset: str = ''
-    GiantHours: e.Annotated[int, m.Meta(ge=0, le=24)] = 0
-    GiantOffset: str = ''
-    DragonHours: e.Annotated[int, m.Meta(ge=0, le=24)] = 0
-    DragonOffset: str = ''
+    CollectEnergy: bool = True
+    CollectMana: bool = True
+    CollectCrystal: bool = True
 
 
 LITERAL_RivalPlan_RivalOrder = t.Literal['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9']
@@ -30,27 +19,27 @@ LITERAL_RivalPlan_RivalOrder = t.Literal['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7
 
 class RivalPlan(a.GroupBase):
     RivalOrder: t.Tuple[LITERAL_RivalPlan_RivalOrder, ...] = ('N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9')
-    AllowN1: bool = False
-    AllowN2: bool = False
-    AllowN3: bool = False
-    AllowN4: bool = False
-    AllowN5: bool = False
-    AllowN6: bool = False
-    AllowN7: bool = False
-    AllowN8: bool = False
-    AllowN9: bool = False
+    AllowN1: bool = True
+    AllowN2: bool = True
+    AllowN3: bool = True
+    AllowN4: bool = True
+    AllowN5: bool = True
+    AllowN6: bool = True
+    AllowN7: bool = True
+    AllowN8: bool = True
+    AllowN9: bool = True
     WingReserve: a.T_INT_GE0 = 0
-    MaxFights: e.Annotated[int, m.Meta(ge=1, le=9)] = 1
+    MaxFights: e.Annotated[int, m.Meta(ge=0, le=9)] = 0
 
 
 class FreePlan(a.GroupBase):
-    Wish: bool = False
-    Gift: bool = False
-    Rift: bool = False
-    Friends: bool = False
+    Wish: bool = True
+    Gift: bool = True
+    Rift: bool = True
+    Friends: bool = True
     FriendLimit: e.Annotated[int, m.Meta(ge=1, le=50)] = 5
-    Guild: bool = False
-    Rewards: bool = False
+    Guild: bool = True
+    Rewards: bool = True
 
 
 LITERAL_BossPlan_Mode = t.Literal['single', 'triple']
@@ -62,6 +51,8 @@ class BossPlan(a.GroupBase):
 
 
 LITERAL_MazePlan_UnsafeRoom = t.Literal['stop', 'skip']
+LITERAL_MazePlan_ChestPolicy = t.Literal['manual', 'order']
+LITERAL_MazePlan_RuneOrder = t.Literal['violent', 'swift', 'will', 'left', 'middle', 'right']
 
 
 class MazePlan(a.GroupBase):
@@ -70,12 +61,13 @@ class MazePlan(a.GroupBase):
     AllowSpeed: bool = False
     AllowDelay: bool = False
     UnsafeRoom: LITERAL_MazePlan_UnsafeRoom = 'stop'
-    RuneOrder: str = ''
+    ChestPolicy: LITERAL_MazePlan_ChestPolicy = 'manual'
+    RuneOrder: t.Tuple[LITERAL_MazePlan_RuneOrder, ...] = ('violent', 'swift', 'will')
     ClaimCycle: bool = False
 
 
 class MissionPlan(a.GroupBase):
-    ClaimRows: bool = False
-    ClaimTiers: bool = False
+    ClaimRows: bool = True
+    ClaimTiers: bool = True
     SummonUnknown: bool = False
     EnhanceRune: bool = False

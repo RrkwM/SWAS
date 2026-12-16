@@ -1,10 +1,12 @@
 """Distribution guards. All controller calls use a memory double, never a device."""
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from alasio.base.timer import getnow
 from alasio.device.config import DeviceConfig
+from maa.toolkit import AdbDevice, Toolkit
 from msgspec.structs import replace
 
 from module import device
@@ -15,17 +17,198 @@ from tests.test_scheduler import scheduler as scheduler
 from tools import portable
 
 
-@pytest.mark.parametrize("serial", ["", " ", "Auto", "AUTO", "two devices", "-d", "x&y", "a\nb"])
-def test_explicit_device_required(serial):
+@pytest.fixture(autouse=True)
+def adb(tmp_path, monkeypatch):
+    """Isolate all four search locations, even while constructing a real Alasio scheduler."""
+    monkeypatch.setattr(device, "ROOT", tmp_path)
+    monkeypatch.delenv("SWAS_ADB_PATH", raising=False)
+    which = Mock(return_value=None)
+    monkeypatch.setattr(device, "shutil", SimpleNamespace(which=which))
+    find = Mock(return_value=[])
+    monkeypatch.setattr(Toolkit, "find_adb_devices", find)
+    monkeypatch.setattr("maa.controller.AdbController", Mock(side_effect=AssertionError("real controller")))
+    return SimpleNamespace(find=find, which=which)
+
+
+def binary(path):
+    path.parent.mkdir(exist_ok=True)
+    path.touch()
+    return path
+
+
+def online(address, path, name="Emulator"):
+    return AdbDevice(name, path, address, 0, 0, {})
+
+
+@pytest.fixture
+def simulated(monkeypatch, tmp_path):
+    calls = []
+    result = SimpleNamespace(succeeded=True)
+    resource = SimpleNamespace(post_ocr_model=lambda _: SimpleNamespace(wait=lambda: result))
+
+    def factory(config, path, serial, *, discovered=None):
+        calls.append((config, path, serial))
+        worker = device.MaaDevice(config)
+        worker.runtime = SimpleNamespace(resource=resource)
+        return worker
+
+    monkeypatch.setattr(device.MaaDevice, "from_adb", staticmethod(factory))
+    monkeypatch.setattr(device, "checked_ocr", lambda root: tmp_path)
+    return SimpleNamespace(calls=calls, result=result)
+
+
+def test_offline_probes_never_resolve_device(scheduler, adb):
+    cfg = scheduler.config
+    assert cfg.GameDevice.Serial == "auto" and cfg.GameDevice.AdbPath == ""
+    cfg.cross_set("ProbeBeta", "Scheduler", "Enable", True)
+    for name in ("ProbeAlpha", "ProbeBeta"):
+        assert scheduler._task_loop() and cfg.task == name
+    assert scheduler.device.runtime is None
+    adb.which.assert_not_called()
+    adb.find.assert_not_called()
+
+
+@pytest.mark.parametrize("serial", ["two devices", "-d", "x&y", "a\nb", "a" * 256])
+def test_invalid_manual_address_rejected(adb, serial):
     shell = device.MaaDevice(DeviceConfig())
     with pytest.raises(Takeover, match="ExplicitDeviceRequired"):
         shell.for_task(serial)
     assert shell.runtime is None
+    adb.find.assert_not_called()
+
+
+@pytest.mark.parametrize("serial", ["auto", " Auto ", "AUTO", "", " "])
+def test_auto_resolves_once_and_rechecks_before_reuse(serial, adb, simulated, tmp_path):
+    exe = binary(tmp_path / "platform-tools/adb.exe")
+    adb.find.return_value = [online("usb1", tmp_path / "another.exe")]
+    shell = device.MaaDevice(DeviceConfig())
+    worker = shell.for_task(serial)
+    adb.find.assert_called_once_with(specified_adb=exe)
+    assert worker._bound_serial == "usb1" and simulated.calls == [(shell.config, exe, "usb1")]
+    assert worker.for_task(serial) is worker
+    assert worker.for_task("usb1") is worker
+    assert adb.find.call_count == 2
+    adb.find.return_value = [online("usb2", exe)]
+    with pytest.raises(Takeover, match="DeviceChangedRestartWorker"):
+        worker.for_task(serial)
+    assert len(simulated.calls) == 1
+
+
+@pytest.mark.parametrize("bundled", [True, False])
+def test_only_auto_transfers_maa_methods_and_config(adb, tmp_path, monkeypatch, bundled):
+    exe = binary(tmp_path / ("platform-tools" if bundled else "emulator") / "adb.exe")
+    candidate = AdbDevice("Emulator", exe, "emulator-1001", 4, 8, {"extras": {"instance": 1}})
+    adb.find.return_value = [candidate]
+    controller = Mock()
+    monkeypatch.setattr("maa.controller.AdbController", controller)
+    monkeypatch.setattr("sw_core.maa.Runtime", Mock())
+    monkeypatch.setattr(device, "checked_ocr", lambda root: tmp_path)
+    shell = device.MaaDevice(DeviceConfig())
+    shell.for_task("auto")
+    controller.assert_called_once_with(
+        exe, candidate.address, screencap_methods=4, input_methods=8, config=candidate.config
+    )
+    controller.reset_mock()
+    shell.for_task(candidate.address)
+    controller.assert_called_once_with(exe, candidate.address)
+    controller.reset_mock()
+    device.MaaDevice.from_adb(shell.config, exe, candidate.address)
+    controller.assert_called_once_with(exe, candidate.address)
+    assert adb.find.call_count == (1 if bundled else 2)
+
+
+@pytest.mark.parametrize("serial", ["auto", "usb1"])
+def test_bound_worker_refuses_changed_adb_path_even_for_same_address(adb, simulated, tmp_path, serial):
+    first = binary(tmp_path / "platform-tools/adb.exe")
+    other = binary(tmp_path / "custom/adb.exe")
+    adb.find.return_value = [online("usb1", first)]
+    shell = device.MaaDevice(DeviceConfig())
+    worker = shell.for_task(serial)
+    assert worker.for_task(serial, str(first)) is worker
+    with pytest.raises(Takeover, match="AdbPathChangedRestartWorker"):
+        worker.for_task(serial, str(other))
+    assert simulated.calls == [(shell.config, first, "usb1")]
+    restarted = device.MaaDevice(DeviceConfig())
+    assert restarted.for_task(serial, str(other))._bound_serial == "usb1"
+    assert simulated.calls[-1] == (restarted.config, other, "usb1")
+
+
+def test_auto_refuses_none_or_multiple_and_lists_both_transports(adb, simulated, monkeypatch, tmp_path):
+    logs = []
+    monkeypatch.setattr(device, "logger", SimpleNamespace(warning=logs.append))
+    shell = device.MaaDevice(DeviceConfig())
+    with pytest.raises(Takeover, match="NoAdbDevice"):
+        shell.for_task("auto")
+    assert "USB" in logs[0] and "ADB" in logs[0] and "调试" in logs[0]
+    logs.clear()
+    exe = binary(tmp_path / "emulator/adb.exe")
+    adb.find.return_value = [
+        online("usb1", exe, "Phone"),
+        online("192.0.2.1:4567", exe, "Phone"),
+        online("emulator-101", exe, "Emulator"),
+    ]
+    with pytest.raises(Takeover, match="MultipleAdbDevices"):
+        shell.for_task("")
+    for item in adb.find.return_value:
+        assert any(item.name in line and item.address in line for line in logs)
+    assert not simulated.calls
+
+
+def test_bad_discovery_never_reaches_controller(adb, simulated, tmp_path):
+    shell = device.MaaDevice(DeviceConfig())
+    exe = binary(tmp_path / "platform-tools/adb.exe")
+    adb.find.return_value = [online("auto", exe)]
+    with pytest.raises(Takeover, match="ExplicitDeviceRequired"):
+        shell.for_task("auto")
+    adb.find.side_effect = RuntimeError("unavailable")
+    with pytest.raises(Takeover, match="AdbDiscoveryFailed"):
+        shell.for_task("auto")
+    assert not simulated.calls
+
+
+def test_adb_priority_and_manual_address(adb, simulated, tmp_path, monkeypatch):
+    shell = device.MaaDevice(DeviceConfig())
+    configured = binary(tmp_path / "user/adb.exe")
+    env = binary(tmp_path / "env/adb.exe")
+    bundled = binary(tmp_path / "platform-tools/adb.exe")
+    system = binary(tmp_path / "system/adb.exe")
+    emulator = binary(tmp_path / "emulator/vendor-adb.exe")
+    adb.which.return_value = str(system)
+    monkeypatch.setenv("SWAS_ADB_PATH", str(env))
+    address = "192.0.2.1:4567"
+    shell.for_task(address, str(configured))
+    shell.for_task(address)
+    monkeypatch.delenv("SWAS_ADB_PATH")
+    shell.for_task(address)
+    adb.which.assert_not_called()
+    bundled.unlink()
+    shell.for_task(address)
+    adb.which.assert_called_once_with("adb")
+    adb.find.assert_not_called()
+    adb.which.return_value = None
+    adb.find.return_value = [online("other", env), online(address, emulator)]
+    shell.for_task(address)
+    adb.find.assert_called_once_with()
+    paths = [configured, env, bundled, system, emulator]
+    assert simulated.calls == [(shell.config, path, address) for path in paths]
+    adb.find.return_value = [online(address, emulator)]
+    assert shell.for_task("auto")._bound_serial == address
+    assert simulated.calls[-1] == (shell.config, emulator, address)
+
+
+@pytest.mark.parametrize("source", ["config", "env"])
+def test_bad_explicit_path_never_falls_back(source, adb, simulated, tmp_path, monkeypatch):
+    exe = binary(tmp_path / "platform-tools/adb.exe")
+    for invalid in ("adb.exe", str(tmp_path / "missing/adb.exe"), str(binary(tmp_path / "other.exe"))):
+        monkeypatch.setenv("SWAS_ADB_PATH", invalid if source == "env" else str(exe))
+        with pytest.raises(Takeover, match="InvalidAdbPath"):
+            device.MaaDevice(DeviceConfig()).for_task("auto", invalid if source == "config" else "")
+    adb.find.assert_not_called()
+    adb.which.assert_not_called()
+    assert not simulated.calls
 
 
 def test_worker_connects_only_after_requirements_and_never_switches(tmp_path, monkeypatch):
-    monkeypatch.setattr(device, "ROOT", tmp_path)
-    monkeypatch.delenv("SWAS_ADB_PATH", raising=False)
     shell = device.MaaDevice(DeviceConfig())
     shell.handle_common_popups = True
     calls = []
@@ -34,7 +217,7 @@ def test_worker_connects_only_after_requirements_and_never_switches(tmp_path, mo
     resource = SimpleNamespace(post_ocr_model=lambda _: SimpleNamespace(wait=lambda: result))
     bound.runtime = SimpleNamespace(resource=resource)
 
-    def factory(config, path, serial):
+    def factory(config, path, serial, *, discovered=None):
         calls.append((config, path, serial))
         return bound
 
@@ -70,50 +253,63 @@ def choose(host, address, option="ChooseProfile"):
     host._connect_profile(host.state)
 
 
-def test_device_choice_is_specific_and_preserves_profile(scheduler, monkeypatch):
-    calls = []
+@pytest.mark.parametrize("auto", [False, True])
+def test_device_choice_is_specific_and_preserves_profile(scheduler, adb, simulated, tmp_path, auto):
+    exe = binary(tmp_path / "platform-tools/adb.exe")
 
-    def connect(self, address):
-        calls.append(address)
-        return self
+    def select(host, serial, option="ChooseProfile"):
+        adb.find.return_value = [online(serial, exe)]
+        choose(host, "auto" if auto else serial, option)
 
     store = scheduler.state
-    monkeypatch.setattr(device.MaaDevice, "for_task", connect)
-    choose(scheduler, "first")
+    select(scheduler, "first")
     receipt = store.save(replace(store.read(), crystal_refill_spent=15))
     restarted = Scheduler(scheduler.config_name)
     try:
         with pytest.raises(Takeover, match="ChooseDeviceProfile"):
-            choose(restarted, "other", "KeepCurrent")
+            select(restarted, "other", "KeepCurrent")
         assert restarted.config.GameDevice.DeviceChange == "ChooseProfile"
         with pytest.raises(Takeover, match="ChooseDeviceProfile"):
-            choose(restarted, "third", "KeepCurrent")
-        assert calls == ["first"]
-        choose(restarted, "third", "KeepCurrent")
-        assert calls == ["first", "third"]
+            select(restarted, "third", "KeepCurrent")
+        assert [c[2] for c in simulated.calls] == ["first"]
+        select(restarted, "third", "KeepCurrent")
+        assert [c[2] for c in simulated.calls] == ["first", "third"]
         assert restarted.config.GameDevice.DeviceChange == "ChooseProfile"
         assert restarted.state.read() == receipt
         with pytest.raises(Takeover, match="ChooseDeviceProfile"):
-            choose(restarted, "first")
-        assert calls == ["first", "third"]
+            select(restarted, "first")
+        assert [c[2] for c in simulated.calls] == ["first", "third"]
     finally:
         restarted.config.release()
 
 
 @pytest.mark.parametrize("bound", [True, False])
-def test_unsettled_ticket_blocks_transfer(scheduler, monkeypatch, bound):
+def test_unsettled_ticket_blocks_transfer(scheduler, simulated, tmp_path, bound):
+    binary(tmp_path / "platform-tools/adb.exe")
     if bound:
-        monkeypatch.setattr(device.MaaDevice, "for_task", lambda self, _: self)
         choose(scheduler, "original")
     store = scheduler.state
     store.save(replace(store.read(), batch=active_ticket(getnow())))
-    monkeypatch.setattr(device.MaaDevice, "for_task", lambda *_: pytest.fail("unexpected connection"))
     if bound:
         with pytest.raises(Takeover, match="ChooseDeviceProfile"):
             choose(scheduler, "other")
     with pytest.raises(Takeover, match="ResolveBatchBeforeDeviceChange"):
         choose(scheduler, "other", "KeepCurrent")
     assert store.read().batch is not None
+    assert len(simulated.calls) == int(bound)
+
+
+def test_profile_uses_custom_adb_and_binds_only_after_ocr(scheduler, adb, simulated, tmp_path):
+    exe = binary(tmp_path / "custom/adb.exe")
+    scheduler.config.cross_set("General", "GameDevice", "AdbPath", str(exe))
+    adb.find.return_value = [online("first", exe)]
+    simulated.result.succeeded = False
+    with pytest.raises(Takeover, match="OCRLoadFailed"):
+        choose(scheduler, "auto")
+    adb.find.assert_called_once_with(specified_adb=exe)
+    simulated.result.succeeded = True
+    choose(scheduler, "second")
+    assert scheduler.device._bound_serial == "second"
 
 
 def test_download_cache_must_match_lock(tmp_path, monkeypatch):

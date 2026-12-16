@@ -5,6 +5,42 @@ from alasio.backport.patch import patch_startup
 patch_startup()
 
 
+def web_backend(args):
+    """Bind the detached submit button in the pinned Alasio 2.0.8 login component."""
+    import gzip
+    import hashlib
+
+    from alasio.backend.app.frontend import SITE, FrontendBody
+    from alasio.backend.entry import backend_entry
+
+    # Only adapt the known build in this backend process, after the upstream
+    # manifest check. Never rewrite the installed wheel or the auth handlers.
+    login_sha256 = "fb26efbe0ccaef5eb0185584585a6f68d79d47b2697d0a59c7a879726f5b15b0"
+    prepare = SITE._prepare
+
+    def prepare_page(path, record):
+        response = prepare(path, record)
+        if not isinstance(response, FrontendBody) or not path.startswith("_app/immutable/nodes/"):
+            return response
+        js = gzip.decompress(response.body) if response.encoding == "gzip" else response.body
+        if hashlib.sha256(js).hexdigest() != login_sha256:
+            return response
+        # Use native HTML form ownership. Click and Enter share the existing
+        # submit handler and its in-flight guard, including on invalid passwords.
+        js = js.replace(b"<form>", b'<form id="swas-login">', 1)
+        js = js.replace(b"type:`submit`", b"type:`submit`,form:`swas-login`", 1)
+        return FrontendBody(
+            body=js,
+            encoding="",
+            media_type=response.media_type,
+            csp=response.csp,
+            digest=hashlib.sha1(js).hexdigest(),
+        )
+
+    SITE._prepare = prepare_page
+    backend_entry(args)
+
+
 def check_offline(root):
     import secrets
 
@@ -47,6 +83,7 @@ if __name__ == "__main__":
     from alasio.backend.backend import BackendWithSupervisor
 
     supervisor = BackendWithSupervisor().multiprocessing_freeze_support()
+    supervisor.backend_entry = web_backend
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--port", type=int, help="Loopback port (default 22267)")
     port = parser.parse_args().port

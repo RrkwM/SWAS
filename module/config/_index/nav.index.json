@@ -7,12 +7,12 @@
     },
     "card-General-Diagnostics": {
       "i18n": {
-        "zh-CN": "离线诊断"
+        "zh-CN": "离线检查"
       }
     },
     "card-General-ResourcePolicy": {
       "i18n": {
-        "zh-CN": "全局资源授权"
+        "zh-CN": "资源使用与背包管理"
       }
     },
     "card-General-GameDevice": {

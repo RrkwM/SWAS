@@ -1,0 +1,4 @@
+{
+  "HvAccept": {"recognition": "TemplateMatch", "template": ["zh_cn/harvest/confirm.png"], "roi": [0, 526, 0, 98], "method": 5, "threshold": 0.87},
+  "HvStorage": {"recognition": "TemplateMatch", "template": ["zh_cn/harvest/storage.png", "zh_cn/harvest/charge.png"], "roi": [0, 420, 0, 70], "method": 5, "threshold": 0.85}
+}

@@ -15,6 +15,7 @@ HANDWRITTEN = [
     "sw_core",
     "module/tasks",
     "module/config/gen.py",
+    "module/config/_migrate",
     "tests",
     "tools",
 ]

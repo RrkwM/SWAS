@@ -38,11 +38,16 @@ def context(root, mode="guild", policy=POLICY):
 def test_task_adapters_read_native_order_once_per_task(mode):
     seen = []
     p = SimpleNamespace(
-        ItemOrder=[GEM, SCROLL], LimitUnknownScroll=2, LimitAccuracyGem=0, QuoteOnly=True, ManaBudget=17
+        ItemOrder=[GEM, SCROLL],
+        QuantityUnknownScroll=2,
+        QuantityAccuracyGem=0,
+        LimitAccuracyGem=5,
+        LimitUnknownScroll=9,
+        ManaBudget=17,
     )
     cfg = SimpleNamespace(Magic=p, inspect_front=lambda *args: seen.append(args))
     getattr(MagicTasks(config=cfg, device=None), mode)()
-    assert seen == [("magic", magic.visit, magic.Options(mode, ((GEM, 0), (SCROLL, 2)), True, 17))]
+    assert seen == [("magic", magic.visit, magic.Options(mode, ((GEM, 0), (SCROLL, 2)), False, 17))]
 
 
 @pytest.mark.parametrize(
@@ -55,6 +60,7 @@ def test_task_adapters_read_native_order_once_per_task(mode):
         replace(PLAN, items=[(GEM, 2)]),
         replace(PLAN, quote_only=0),
         replace(PLAN, mana_budget=True),
+        replace(PLAN, mana_budget=-1),
         replace(PLAN, mode="other"),
     ],
 )
@@ -322,6 +328,15 @@ def test_changed_quote_or_incomplete_receipt_survives_restart(tmp_path, issue):
         context(tmp_path)
 
 
+def test_revoked_shop_identity_blocks_payment(tmp_path):
+    ctx = context(tmp_path)
+    ui = board(ctx)
+    key = ui.spec.signals["guild_title"]
+    ui.spec.ocr[key] = msgspec.structs.replace(ui.spec.ocr[key], calibrated=False)
+    magic.visit(ctx, replace(PLAN, items=((SCROLL, 1),), mana_budget=0))
+    assert not ui.paid and not ctx.ledger.pending and not ctx.ledger.cycles
+
+
 def test_no_payment_without_calibrated_delivery(tmp_path):
     ctx = context(tmp_path)
     ui = board(ctx)
@@ -330,7 +345,27 @@ def test_no_payment_without_calibrated_delivery(tmp_path):
     assert not ui.paid and not ctx.ledger.pending and not ctx.ledger.cycles
 
 
-@pytest.mark.parametrize("limit,total", [(197, 99), (198, 198), (200, 198)])
+@pytest.mark.parametrize("field", ["UnknownScroll", "price_prompt", "scroll_received", "scroll_total"])
+def test_revoked_calibration_overrides_quantity_and_zero_cap(tmp_path, field):
+    ctx = context(tmp_path)
+    ui = board(ctx)
+    reads = ui.spec.reads
+    reads[field] = msgspec.structs.replace(reads[field], calibrated=False)
+    magic.visit(ctx, replace(PLAN, items=((SCROLL, 1),), mana_budget=0))
+    assert "pay" not in ui.events and "approve" not in ui.events
+    assert not ui.paid and not ctx.ledger.pending and not ctx.ledger.cycles
+
+
+def test_preview_only_offer_does_not_block_a_supported_purchase(tmp_path):
+    ctx = context(tmp_path)
+    ui = board(ctx)
+    magic.visit(ctx, replace(PLAN, items=OFFERS[::-1], mana_budget=0))
+    assert ctx.receipt("quote_" + GEM).status == "quoted"
+    assert ui.events[:4] == ["guild", "open", GEM, "cancel"]
+    assert ui.paid == [SCROLL]
+
+
+@pytest.mark.parametrize("limit,total", [(0, 198), (197, 99), (198, 198), (200, 198)])
 def test_simulated_delivery_is_atomic_and_slots_survive_reentry(tmp_path, limit, total):
     ctx = context(tmp_path)
     ui = board(ctx, "pair")
@@ -350,7 +385,7 @@ def test_strict_cumulative_threshold_stops_second_item(tmp_path):
     ctx = context(tmp_path)
     ui = board(ctx, "pair")
     ui.cost[SCROLL] = 100
-    magic.visit(ctx, replace(PLAN, items=((SCROLL, 2),), mana_budget=500))
+    magic.visit(ctx, replace(PLAN, items=((SCROLL, 2),), mana_budget=0))
     assert ui.paid == [SCROLL] and ctx.receipt("quote_" + SCROLL).status == "blocked"
     assert ctx.ledger.cycles[ctx.task].spent["mana"] == 100
 

@@ -94,8 +94,8 @@ def test_shop_countdown_restart_jitter_and_period_limit(tmp_path):
     assert order_allowed(resumed, new, replace(BASE, limit=1))
 
 
-@pytest.mark.parametrize("currency", ["crystals", "guild", "medals", "honor"])
-def test_zero_budget_and_no_blind_retry(tmp_path, currency):
+@pytest.mark.parametrize("currency", ["Crystal", "Guild", "Medal", "Honor", "Coin"])
+def test_missing_budget_and_no_blind_retry(tmp_path, currency):
     a = context(tmp_path)
     q = replace(BASE, currency=currency)
     period = calendar_window(a.now, "weekly")
@@ -110,6 +110,29 @@ def test_zero_budget_and_no_blind_retry(tmp_path, currency):
     assert order_allowed(context(tmp_path), period, replace(q, currency="other"))
     changed = context(tmp_path, period.due)
     assert order_allowed(changed, calendar_window(period.due, "weekly"), q)
+
+
+@pytest.mark.parametrize("currency", ["mana", "Crystal", "Guild", "Medal", "Honor", "Coin"])
+def test_zero_waives_only_the_extra_currency_cap(tmp_path, currency):
+    ctx = context(tmp_path)
+    period = calendar_window(ctx.now, "weekly")
+    order = replace(BASE, currency=currency, budget=0)
+    assert order_allowed(ctx, period, order)
+    assert not order_allowed(ctx, period, replace(order, balance=98))
+    assert not order_allowed(ctx, period, replace(order, limit=0))
+    for invalid in (False, -1):
+        with pytest.raises(Takeover, match="InvalidOrder"):
+            order_allowed(ctx, period, replace(order, budget=invalid))
+    ctx.begin_order("buy")
+    ctx.finish(**order_updates(ctx, period, order))
+    again = context(tmp_path)
+    assert order_allowed(again, period, order)
+    assert not order_allowed(again, period, replace(order, limit=1))
+    assert not order_allowed(again, period, replace(order, budget=197))
+    assert order_allowed(again, period, replace(order, budget=198))
+    if currency == "mana":
+        assert not order_allowed(again, period, replace(order, cost=101))
+        assert not order_allowed(again, period, replace(order, balance=495))
 
 
 @pytest.mark.parametrize("mode", ["scout", "special"])

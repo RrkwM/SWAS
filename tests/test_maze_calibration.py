@@ -6,7 +6,7 @@ from sw_core import maze
 from sw_core.contracts import Takeover
 from tests.test_maze import run_frames, screen, simulation
 
-MIDDLE = maze.Options(1, "speed", "stop", "middle")
+MIDDLE = maze.Options(1, "speed", "stop", "middle", chest_policy="order")
 CYCLE = maze.Options(claim_cycle=True)
 
 

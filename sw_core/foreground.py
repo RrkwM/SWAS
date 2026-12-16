@@ -52,6 +52,7 @@ class View:
         self.width = frame.width
         self.kind = kind
         self._matches = {}
+        self._boxes = {}
 
     def box(self, key):
         node = self.spec.signals[key]
@@ -63,7 +64,9 @@ class View:
         return self.box(key) is not None
 
     def boxes(self, key):
-        return [tuple(b) for b in self.frame.boxes(self.spec.signals[key])]
+        if key not in self._boxes:
+            self._boxes[key] = [tuple(b) for b in self.frame.boxes(self.spec.signals[key])]
+        return self._boxes[key].copy()
 
     def covers(self, key):
         return self.frame.covers(self.spec.surfaces[key])

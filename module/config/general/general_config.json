@@ -148,6 +148,13 @@
         "group": "GameDevice",
         "arg": "Serial",
         "dt": "input",
+        "value": "auto"
+      },
+      "AdbPath": {
+        "task": "General",
+        "group": "GameDevice",
+        "arg": "AdbPath",
+        "dt": "input",
         "value": ""
       },
       "DeviceChange": {

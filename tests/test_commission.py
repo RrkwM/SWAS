@@ -88,7 +88,7 @@ def launch(root, size=30, luck=440):
         ("start", active(size=size, luck=luck)),
         ("minimize", IDLE),
     )
-    assert run.visit(replace(PLAN, size=size)) == NOW + timedelta(seconds=PLAN.seconds * size)
+    assert run.visit(replace(PLAN, size=size)) == NOW + timedelta(seconds=PLAN.seconds)
     return run.store.read()
 
 
@@ -687,3 +687,38 @@ def test_foreign_save_between_settlement_and_close_cannot_mint_a_ticket(tmp_path
     with pytest.raises(Takeover, match="StaleReceipt"):
         port.visit(now=NOW + timedelta(hours=1))
     assert not port.inputs and port.store.read().batch.status == "settling"
+
+
+@pytest.mark.parametrize(("progress", "delay", "expected"), [(1, 60, 2), (6, 800, 20), (1, 7200, None)])
+def test_learned_pace_uses_progress_or_prompt_result_and_survives_restart(
+    tmp_path, progress, delay, expected
+):
+    launch(tmp_path)
+    if progress > 1:
+        Script(tmp_path, active(done=progress, luck=395), ("minimize", IDLE)).visit(
+            now=NOW + timedelta(seconds=100)
+        )
+    finish = NOW + timedelta(seconds=delay)
+    Script(tmp_path, result(), ("close_result", IDLE)).visit(now=finish)
+    start = finish + timedelta(seconds=30)
+    run = Script(tmp_path, ready(), ("start", active()), ("minimize", IDLE))
+    assert run.visit(now=start) == start + timedelta(seconds=expected * 30 if expected else 60)
+    state = run.store.read()
+    for other in (update(state.batch, target="different"), update(state.batch, floor="other")):
+        assert Commission._timing(state, other, start)[0] == 0
+
+
+@pytest.mark.parametrize("size", [10, 30])
+def test_fast_team_learns_using_only_returned_wake_times(tmp_path, size):
+    plan = replace(PLAN, size=size)
+    launch(tmp_path, size=size)
+    first = Script(tmp_path, active(size=size, done=4, luck=413), ("minimize", IDLE))
+    check = datetime.fromtimestamp(first.store.read().batch.due, NOW.tzinfo)
+    due = first.visit(plan, now=check)
+    assert due == NOW + timedelta(seconds=size * 20)
+    summary = result(size=size, done=size, progress=size, luck=440 - 9 * (size - 1))
+    Script(tmp_path, summary, ("close_result", IDLE)).visit(plan, now=due)
+    fresh = Script(
+        tmp_path, ready(size=size, checked=size == 30), ("start", active(size=size)), ("minimize", IDLE)
+    )
+    assert fresh.visit(plan, now=due) == due + timedelta(seconds=size * 20)

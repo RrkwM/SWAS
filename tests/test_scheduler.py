@@ -335,8 +335,41 @@ def test_commission_scheduler_yields_to_front(scheduler, task, choice, pool):
     assert scheduler._task_loop() is True
     assert cfg.task == task
     assert cfg.policy().refill_order == ("Crystal", "Mail", "Friend") and cfg.policy().reserve == 30
-    assert before + timedelta(minutes=10) <= cfg.Scheduler.NextRun <= getnow() + timedelta(minutes=10)
+    assert before + timedelta(minutes=1) <= cfg.Scheduler.NextRun <= getnow() + timedelta(minutes=1)
     ticket = scheduler.state.read().batch
     assert ticket.task == task and ticket.status == "running" and ticket.pre_energy == 150 and ticket.ticket
     assert scheduler._task_loop() is True and cfg.task == "ProbeAlpha"
     assert scheduler.state.read().batch == ticket
+
+
+def test_new_profile_keeps_every_game_task_off_and_hides_legacy_inputs(scheduler):
+    cfg = scheduler.config
+    index = cfg.mod.task_index_data()
+    tasks = [
+        key
+        for key, model in index.items()
+        if key
+        not in {
+            "Device",
+            "General",
+            "RestartDevice",
+            "RestartGame",
+            "ProbeAlpha",
+            "ProbeBeta",
+            "_global_bind",
+        }
+    ]
+    assert len(tasks) == 20
+    assert not any(cfg.is_task_enabled(task) for task in tasks)
+    assert cfg.cross_get("General", "GameDevice", "Serial") == "auto"
+    assert cfg.cross_get("General", "GameDevice", "AdbPath") == ""
+    assert cfg.cross_get("GuildMaze", "Maze", "ChestPolicy") == "manual"
+    assert cfg.cross_get("ArenaNPC", "Rival", "MaxFights") == 0
+    for field in ("SummonUnknown", "EnhanceRune"):
+        assert cfg.cross_get("DailyMission", "Mission", field) is False
+    for task in ("FarmAmeriaLucky", "FarmEnergyDump", "FarmDimension", "FarmDailyGap"):
+        cfg.release()
+        cfg.init_task(task)
+        plan = cfg.Gap if task == "FarmDailyGap" else cfg.Farming
+        assert not hasattr(plan, "SecondsPerRun")
+        assert hasattr(plan, "Tail") == (task == "FarmAmeriaLucky")

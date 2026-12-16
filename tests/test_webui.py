@@ -73,7 +73,7 @@ def serve(root, cwd):
         assert "Worker stopped: SWAS, exitcode=0" in text
 
 
-def login(browser, root, url):
+def login(browser, root, url, *, enter=False):
     page = browser.new_page(locale="zh-CN")
     page.set_default_timeout(12000)
     page.goto(url)
@@ -82,12 +82,48 @@ def login(browser, root, url):
     assert cfg["Update"]["AutoUpdate"] is False
     field = page.get_by_role("textbox", name="密码")
     field.fill(cfg["Backend"]["Password"])
-    # Upstream 2.0.8 renders the submit button outside the form.
-    field.press("Enter")
+    submissions = []
+
+    def track(request):
+        if request.url == f"{url}/api/auth/login":
+            submissions.append(request.method)
+
+    page.on("request", track)
+    if enter:
+        field.press("Enter")
+    else:
+        page.get_by_role("button", name="登录", exact=True).click()
     expect(page.get_by_role("button", name="Open configuration: SWAS")).to_be_visible()
+    page.remove_listener("request", track)
+    assert submissions == ["POST"]
     page.get_by_role("button", name="通用设置", exact=True).click()
     expect(page.get_by_text("日志字段优先级", exact=True)).to_be_visible()
     return page
+
+
+def test_login_click_rejects_wrong_password_then_retries(tmp_path):
+    root = sandbox(tmp_path / "SWAS")
+    with sync_playwright() as pw, serve(root, root) as url:
+        browser = pw.chromium.launch(channel="chrome", headless=True)
+        page = browser.new_page(locale="zh-CN")
+        page.set_default_timeout(10000)
+        page.goto(url)
+        calls = []
+        page.on(
+            "request", lambda req: calls.append(req.method) if req.url == f"{url}/api/auth/login" else None
+        )
+        field = page.get_by_role("textbox", name="密码")
+        button = page.get_by_role("button", name="登录", exact=True)
+        field.fill("wrong-test-password")
+        button.click()
+        expect(page.get_by_text("登录失败，剩余")).to_be_visible()
+        assert calls == ["POST"]
+        expect(button).to_be_enabled()
+        field.fill(yaml.safe_load((root / "config/deploy.yaml").read_bytes())["Backend"]["Password"])
+        button.click()
+        expect(page.get_by_role("button", name="Open configuration: SWAS")).to_be_visible()
+        assert calls == ["POST", "POST"]
+        browser.close()
 
 
 def test_webui(tmp_path):
@@ -175,7 +211,7 @@ def test_recover_deploy_without_losing_tasks(tmp_path):
         previous = yaml.safe_load(deploy.read_bytes())["Backend"]["Password"]
         deploy.rename(deploy.with_suffix(".backup"))
         with serve(root, root) as url:
-            page = login(browser, root, url)
+            page = login(browser, root, url, enter=True)
             expect(page.get_by_role("textbox").first).to_have_value("35")
             current = yaml.safe_load(deploy.read_bytes())["Backend"]["Password"]
             rotated = not secrets.compare_digest(previous, current)
@@ -263,7 +299,11 @@ def test_foreground_and_gap_cards(tmp_path):
             disabled = main.get_by_role("button", name="已关闭")
             expect(disabled).to_have_count(6)
             for label in (
-                "能量提取机间隔（小时）",
+                "收取体力",
+                "收取魔力石",
+                "收取红水晶",
+                "宝箱领取方式",
+                "宝箱优先顺序",
                 "允许挑战基安",
                 "收取非体力邮件",
                 "允许空队自动布置",
@@ -272,9 +312,14 @@ def test_foreground_and_gap_cards(tmp_path):
                 "领取五档积分奖",
             ):
                 expect(main.get_by_text(label, exact=True)).to_be_visible()
-            expect(main.locator("button[role=checkbox][aria-checked=true]")).to_have_count(0)
+            expect(main.locator("button[role=checkbox][aria-checked=true]")).to_have_count(20)
+            expect(main.get_by_text("手动领取", exact=True)).to_be_visible()
+            expect(main.locator("[data-slot=filter-order-pills]:visible")).to_have_count(2)
+            expect(main.get_by_text("能量提取机间隔（小时）", exact=True)).to_have_count(0)
             page.get_by_role("button", name="后台连战", exact=True).click()
             expect(disabled).to_have_count(4)
+            expect(main.get_by_text("幸运尾数", exact=True)).to_have_count(1)
+            expect(main.get_by_text("每场预计秒数", exact=True)).to_have_count(0)
             for label in ("当日属性精髓", "剧情目标", "补差顺序"):
                 expect(main.get_by_text(label, exact=True)).to_be_visible()
             expect(main.locator("[data-slot=badge]:visible")).to_have_text(["属性精髓", "剧情探访"])
@@ -297,14 +342,12 @@ def test_priority_editors_are_independent_across_restarts(tmp_path):
 
     def check_flags(page, group):
         toggles = page.locator("main").get_by_role("checkbox")
-        if group == "定时魔法商店":
-            expect(toggles).to_have_count(2)
-            for toggle in toggles.all():
-                expect(toggle).to_be_checked()
-        else:
-            assert toggles.count() >= 3
-            for toggle in toggles.all():
-                expect(toggle).not_to_be_checked()
+        expect(toggles).to_have_count(0)
+        inputs = page.locator("main").get_by_role("textbox")
+        expected = 10 if group == "定时魔法商店" else 17
+        # Each task also renders one editable date/time in its scheduler.
+        expect(inputs).to_have_count(expected + groups[group])
+        assert sum(box.input_value() == "0" for box in inputs.all()) == expected
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True)

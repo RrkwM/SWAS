@@ -381,6 +381,120 @@ def test_reserve_and_default_off():
     assert "firstPick" not in sim.calls and sim.calls[-1] == "leave"
 
 
+def roster(width, *, fights=9, wings=14):
+    """Scroll all nine rows, then challenge in reverse order from the last page."""
+    names = {value: name for name, value in workflow("arena").catalog["rivals"].items()}
+    frames = [screen("gate", width), screen("landing", width)]
+    for start in range(1, 8, 2):
+        page = screen("first", width)
+        b = page.box
+        page.fields["first_wings"] = f"{wings}/10"
+        lines = page.tokens["first_lines"] = []
+        page.set("wing", *(b(997, y) for y in (159, 259, 359)))
+        page.set("prize", *(b(852, y, 32, 35) for y in (180, 280, 380)))
+        for index in range(3):
+            y = index * 100
+            lines.extend(
+                [
+                    (names[f"n{start + index}"], b(443, 194 + y)),
+                    ("战斗", b(991, 188 + y)),
+                    ("+10", b(787, 179 + y)),
+                    ("+2", b(848, 176 + y, 68, 34)),
+                ]
+            )
+        frames.append(page)
+    ready = screen("ready", width)
+    ready.tokens["opponent"] = [(names["n9"], ready.box(801, 125, 88, 32))]
+    frames.append(ready)
+    for i in range(9, 9 - fights, -1):
+        frames.extend([screen("won", width), screen("choice", width)])
+        wings -= 1
+        page = screen("again", width)
+        b = page.box
+        page.fields["again_wings"] = f"{wings}/10"
+        page.tokens["again_lines"][0] = (names[f"n{i}"], b(370, 396))
+        page.tokens["again_lines"][1] = (f"{i + 1:02}:07:08", b(487, 377, 146))
+        if i > 1:
+            page.tokens["again_lines"].extend(
+                [
+                    (names[f"n{i - 1}"], b(370, 296)),
+                    ("战斗", b(918, 293)),
+                    ("+10+2", b(711, 278, 140, 43)),
+                ]
+            )
+            page.set("prize", b(779, 284, 32, 35)).set("wing", b(924, 262, 56, 34))
+        frames.append(page)
+        if i > 10 - fights:
+            prompt = screen("reuse", width)
+            prompt.fields["again_wings"] = f"{wings}/10"
+            frames.append(prompt.set("yes", b(451, 442)))
+    frames.extend(screen(k, width) for k in ("choice", "landing", "island"))
+    return Simulation("arena", "ArenaNPC", frames)
+
+
+ORDER = tuple(f"n{i}" for i in range(9, 0, -1))
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+def test_zero_limit_clears_nine_in_order_and_uses_earliest_new_cooldown(width):
+    sim = roster(width)
+    options = arena.Options(" > ".join(ORDER))
+    assert options.max_fights == 0
+    assert arena.visit(sim.ctx, options) == NOW + timedelta(hours=2, minutes=7, seconds=8)
+    assert sim.calls.count("firstNext") == 3 and sim.calls.count("againPick") == 8
+    assert sim.calls.count("award") == 9 and sim.calls.count("reuse") == 8
+    assert tuple(sim.state.receipts["ArenaNPC"]) == ORDER
+    assert all(sim.ctx.receipt(key).status == "won" for key in ORDER)
+    assert sim.ctx.receipt("n1").values["wings"] == 5
+    assert sim.calls[-1] == "leave" and not sim.state.pending
+
+
+@pytest.mark.parametrize(
+    "limit,wings,reserve,fights,minutes",
+    [(1, 14, 0, 1, 1), (3, 14, 0, 3, 1), (0, 3, 1, 2, 30), (2, 3, 1, 2, 30)],
+)
+def test_round_limit_and_wing_reserve_stop_only_when_binding(limit, wings, reserve, fights, minutes):
+    sim = roster(1280, fights=fights, wings=wings)
+    due = arena.visit(sim.ctx, arena.Options(",".join(ORDER), reserve, limit))
+    assert due == NOW + timedelta(minutes=minutes)
+    assert tuple(sim.state.receipts["ArenaNPC"]) == ORDER[:fights]
+    assert sim.calls.count("award") == fights and not sim.state.pending
+
+
+@pytest.mark.parametrize(
+    "targets,wings,reserve,delay",
+    [
+        ("n1,n2", 0, 3, timedelta(hours=2)),
+        ("n1,n2", 2, 3, timedelta(hours=1)),
+        ("n2", 2, 3, timedelta(hours=1, minutes=22, seconds=33)),
+        ("n2", 0, 3, timedelta(hours=2)),
+    ],
+)
+def test_next_run_needs_both_a_ready_rival_and_enough_wings(targets, wings, reserve, delay):
+    sim = run_frames()
+    sim.frames[2].fields["first_wings"] = f"{wings}/10"
+    sim.frames[3:] = [screen("landing"), screen("island")]
+    assert arena.visit(sim.ctx, arena.Options(targets, reserve)) == NOW + delay
+    assert "firstPick" not in sim.calls and sim.calls[-1] == "leave"
+    assert sim.ctx.receipt("n2").status == "cooling" and not sim.ctx.receipt("n1")
+
+
+def test_unknown_rival_does_not_block_other_ready_rows_or_grant_a_fight():
+    sim = run_frames()
+    sim.frames[2:2] = [screen("first"), screen("first")]
+    assert arena.visit(sim.ctx, arena.Options("n3,n1")) == NOW + timedelta(minutes=15)
+    assert sim.calls.count("firstPick") == 1 and sim.ctx.receipt("n1").status == "won"
+    assert sim.ctx.receipt("n3") is None and not sim.state.pending
+
+
+@pytest.mark.parametrize("limit", [-1, 10, False, 0.5])
+def test_invalid_fight_limit_cannot_open_arena(limit):
+    sim = run_frames()
+    with pytest.raises(Takeover, match="InvalidArenaLimits"):
+        arena.visit(sim.ctx, arena.Options("n1", max_fights=limit))
+    assert not sim.calls
+
+
 @pytest.mark.parametrize("rival", ["阿米尔", "泰依翰"])
 @pytest.mark.parametrize("at_click", [True, False])
 def test_duplicate_identity_on_priced_row_blocks_selection(rival, at_click):

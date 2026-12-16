@@ -8,11 +8,14 @@ from sw_core.foreground import Visit, allocation
 
 
 def _order(value, allowed):
-    if type(value) is not str:
+    if type(value) is tuple and all(type(x) is str for x in value):
+        keys = value
+    elif type(value) is str:
+        if not value.strip():
+            return ()
+        keys = tuple(x.strip().lower() for x in value.replace(">", ",").split(","))
+    else:
         raise Takeover("InvalidMazeList")
-    if not value.strip():
-        return ()
-    keys = tuple(x.strip().lower() for x in value.replace(">", ",").split(","))
     if len(keys) != len(set(keys)) or set(keys) - allowed:
         raise Takeover("InvalidMazeList")
     return keys
@@ -23,9 +26,10 @@ class Options:
     daily_lamps: int = 0
     rules: str = ""
     unsafe_room: str = "stop"
-    rune_order: str = ""
+    rune_order: tuple[str, ...] | str = ()
     claim_cycle: bool = False
     reserve_per_lamp: int = 0
+    chest_policy: str = "manual"
 
     def selection(self):
         if (
@@ -35,11 +39,14 @@ class Options:
             or self.reserve_per_lamp < 0
             or type(self.claim_cycle) is not bool
             or self.unsafe_room not in ("stop", "skip")
+            or self.chest_policy not in ("manual", "order")
         ):
             raise Takeover("InvalidMazePolicy")
         rules = _order(self.rules, {"speed", "delay"})
-        choices = _order(self.rune_order, {"violent", "swift", "will", "left", "middle", "right"})
-        if self.daily_lamps and (not rules or not choices):
+        choices = ()
+        if self.chest_policy == "order":
+            choices = _order(self.rune_order, {"violent", "swift", "will", "left", "middle", "right"})
+        if self.daily_lamps and (not rules or (self.chest_policy == "order" and not choices)):
             raise Takeover("MissingMazeSelection")
         return rules, choices
 
@@ -232,10 +239,11 @@ def _pick(view, choices, catalog):
     for key in choices:
         if key in allowed:
             return allowed[key]
-    raise Takeover("NoAuthorizedSet")
+    return None
 
 
 def _settle(panel, scene, detail, choices):
+    """Return False only on a confirmed chest screen left for the player."""
     if scene == "manual":
         scene = panel.act("enable", lambda v: not v.has("automatic") and len(v.boxes("manual")) == 1)
     if scene == "automatic":
@@ -244,11 +252,14 @@ def _settle(panel, scene, detail, choices):
         raise Takeover("UnconfirmedMazeResult")
     scene = panel.act("award")
     if scene == "chest":
-        name, box = _pick(panel.view("chest"), choices, panel.catalog)
+        selection = _pick(panel.view("chest"), choices, panel.catalog) if choices else None
+        if selection is None:
+            return False
+        name, box = selection
 
         def unchanged(view):
-            current, position = _pick(view, choices, panel.catalog)
-            return current == name and _same_box(box, position, 3)
+            current = _pick(view, choices, panel.catalog)
+            return current is not None and current[0] == name and _same_box(box, current[1], 3)
 
         panel.act("choose", unchanged, restrict=_bounds(box))
 
@@ -271,6 +282,7 @@ def _settle(panel, scene, detail, choices):
         ):
             raise Takeover("UnconfirmedRoomProgress")
         panel.act("cancel")
+    return True
 
 
 def _spend(ctx, choices, detail, lamps, energy, spent, options):
@@ -286,7 +298,20 @@ def _spend(ctx, choices, detail, lamps, energy, spent, options):
         return _quote(view, detail, panel.catalog) == cost and ctx.available(energy[0]) >= cost
 
     scene = panel.act("launch", eligible)
-    _settle(panel, scene, detail, choices)
+    if not _settle(panel, scene, detail, choices):
+        # Victory and the chest are confirmed, but the board is obscured.
+        # Charge the known price once. Keep the last observed lamp count
+        # and its reservation until a fresh board proves the debit.
+        batch = ctx.ledger.batch
+        shared_cost = cost if batch and batch.pool == "normal" else 0
+        ctx.finish(
+            may_credit_energy=True,
+            front_spent=ctx.ledger.front_spent + shared_cost,
+            receipts=ctx.record(
+                "lamps", "manual_chest", left=lamps, spent=spent, previous=energy[0], cost=cost
+            ),
+        )
+        raise Takeover("ManualMazeChest")
     board = panel.view("board")
     after = _lamps(board, panel.catalog)
     now, capacity = _energy(board)
@@ -409,6 +434,13 @@ def visit(ctx: Visit, options: Options) -> datetime:
         board = panel.view("board")
         lamps = _lamps(board, panel.catalog)
         used_today = panel.catalog["lamps"] - lamps
+        if (
+            previous
+            and previous.day == ctx.day
+            and previous.status == "manual_chest"
+            and lamps >= previous.values["left"]
+        ):
+            raise Takeover("UnconfirmedMazeDebit")
         if spent > used_today:
             raise Takeover("DailyLampsIncreased")
         # The UI's daily ceiling includes lamps spent outside this process.

@@ -12,13 +12,13 @@ from sw_core.vision import verify_shared_cross
 class Options:
     targets: str = ""
     wing_reserve: int = 0
-    max_fights: int = 1
+    max_fights: int = 0
 
     def order(self):
         if (
             type(self.targets) is not str
             or type(self.max_fights) is not int
-            or not 1 <= self.max_fights <= 9
+            or not 0 <= self.max_fights <= 9
             or type(self.wing_reserve) is not int
             or self.wing_reserve < 0
         ):
@@ -400,6 +400,23 @@ def _close(panel, kind):
         panel.act("leave")
 
 
+def _next_run(now, observed, order, account, reserve, catalog):
+    # A ready rival left by a positive round limit gets a short follow-up.
+    # A missing row never grants a fight, but should not hide later rows.
+    retry = now + timedelta(minutes=1)
+    unknown = now + timedelta(minutes=catalog["unknown_minutes"])
+    earliest = min(observed.get(key, unknown) or retry for key in order)
+    wings, capacity = account
+    required = reserve + catalog["wing_cost"]
+    if wings >= required:
+        return earliest
+    # Above capacity, only a gift or a change to the reserve can help.
+    # Periodically recheck instead of projecting an impossible recovery.
+    ticks = required - wings if required <= capacity else 1
+    recovery = now + timedelta(minutes=ticks * catalog["wing_minutes"])
+    return max(earliest, recovery)
+
+
 def visit(ctx: Visit, options: Options) -> datetime:
     order = options.order()
     if not order:
@@ -410,22 +427,18 @@ def visit(ctx: Visit, options: Options) -> datetime:
         return ctx.instant() + unknown
     kind = "first"
     observed = _scan(ctx, kind, order)
-    checks = [d for d in observed.values() if d]
     fights = 0
     for key in order:
-        if key not in observed:
-            checks.append(ctx.instant() + unknown)
-            break
-        if observed[key]:
+        if key not in observed or observed[key]:
             continue
-        if fights == options.max_fights:
-            checks.append(ctx.instant() + timedelta(minutes=1))
+        if options.max_fights and fights >= options.max_fights:
             break
         if not _fight(ctx, kind, key, options.wing_reserve):
-            checks.append(ctx.instant() + timedelta(minutes=panel.catalog["wing_minutes"]))
             break
         kind = "again"
         fights += 1
-        checks.append(datetime.fromtimestamp(ctx.receipt(key).due, ctx.now.tzinfo))
+        observed[key] = datetime.fromtimestamp(ctx.receipt(key).due, ctx.now.tzinfo)
+    account = _balance(panel.view(kind))
+    due = _next_run(ctx.instant(), observed, order, account, options.wing_reserve, panel.catalog)
     _close(panel, kind)
-    return max(ctx.instant() + timedelta(seconds=1), min(checks))
+    return max(ctx.instant() + timedelta(seconds=1), due)

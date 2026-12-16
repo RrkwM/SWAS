@@ -83,7 +83,90 @@ def run_frames(width=1280, energy=120, **kw):
     return simulation(frames, **kw)
 
 
-OPTIONS = maze.Options(1, "speed,delay", "skip", "violent>swift")
+OPTIONS = maze.Options(1, "speed,delay", "skip", ("violent", "swift"), chest_policy="order")
+
+
+@pytest.mark.parametrize("width", [1280, 1680])
+@pytest.mark.parametrize("pool", ["normal", "dimension", None])
+def test_manual_chest_ends_the_visit_without_claim_or_outstanding_input(width, pool):
+    sim = run_frames(width, pool=pool or "normal")
+    if not pool:
+        sim = Simulation("maze", "GuildMaze", sim.frames)
+    sim.ctx.save(foreground={"GuildMaze": 5})
+    options = maze.Options(1, "speed", claim_cycle=True, reserve_per_lamp=5)
+    # A manual decision does not depend on reading the three set names.
+    sim.frames[8].tokens.clear()
+    assert options.chest_policy == "manual" and options.selection() == (("speed",), ())
+    with pytest.raises(Takeover, match="ManualMazeChest"):
+        maze.visit(sim.ctx, options)
+    assert sim.calls[-1] == "award" and sim.frames[0].kind == "chest"
+    assert not {"choose", "keep", "leave", "rewards"}.intersection(sim.calls)
+    receipt = sim.ctx.receipt("lamps")
+    assert receipt.status == "manual_chest"
+    assert receipt.values == dict(left=5, spent=0, previous=120, cost=5)
+    assert not sim.state.pending and sim.state.foreground == {"GuildMaze": 5}
+    assert sim.state.front_spent == (5 if pool == "normal" else 0)
+    assert sim.state.possible_credit == (pool == "normal")
+    sim.state.require_reconciled()
+
+    # The player chose the reward. A new visit re-reads the lamps and
+    # releases only the verified reservation, without charging twice.
+    sim.frames = [screen("world", width), screen("board", width, lamps=4, energy=115), screen("world", width)]
+    ctx = sim.resume()
+    assert maze.visit(ctx, maze.Options(1, "speed", reserve_per_lamp=5)) == ctx.midnight
+    assert ctx.receipt("lamps").values == dict(left=4, spent=1)
+    assert ctx.receipt("lamps").status == "observed"
+    assert sim.calls.count("launch") == 1 and not sim.state.foreground
+    assert sim.state.front_spent == (5 if pool == "normal" else 0)
+
+
+def test_manual_chest_ignores_saved_order_but_requires_a_debit_before_another_launch():
+    sim = run_frames()
+    options = maze.Options(2, "speed", rune_order=("violent", "left"))
+    with pytest.raises(Takeover, match="ManualMazeChest"):
+        maze.visit(sim.ctx, options)
+    assert "choose" not in sim.calls
+    sim.frames = [screen("world"), screen("board", lamps=5)]
+    with pytest.raises(Takeover, match="UnconfirmedMazeDebit"):
+        maze.visit(sim.resume(), options)
+    assert sim.calls.count("launch") == 1 and sim.calls[-1] == "locate" and not sim.state.pending
+
+
+def test_defeat_cannot_trigger_manual_handover_or_clear_an_unconfirmed_launch():
+    sim = run_frames()
+    sim.frames[7] = screen("lost")
+    with pytest.raises(Takeover, match="UnconfirmedMazeResult"):
+        maze.visit(sim.ctx, maze.Options(1, "speed"))
+    assert sim.state.pending and not sim.ctx.receipt("lamps") and "award" not in sim.calls
+
+
+def test_order_without_any_matching_set_does_not_authorize_a_position():
+    sim = run_frames()
+    sim.frames[8].tokens["sets"][-1] = ("忍耐", (768, 257, 59, 35))
+    with pytest.raises(Takeover, match="ManualMazeChest"):
+        maze.visit(sim.ctx, OPTIONS)
+    assert sim.calls[-1] == "award" and not sim.state.pending
+    assert sim.ctx.receipt("lamps").status == "manual_chest"
+
+
+@pytest.mark.parametrize(
+    "order,policy",
+    [((), "order"), (("swift", "swift"), "order"), (("unknown",), "order"), (("will",), "unknown")],
+)
+def test_invalid_automatic_policy_rejected_before_launch(order, policy):
+    sim = run_frames()
+    with pytest.raises(Takeover):
+        maze.visit(sim.ctx, maze.Options(1, "speed", rune_order=order, chest_policy=policy))
+    assert not sim.calls and not sim.state.pending
+
+
+def test_drag_order_can_prefer_a_position_over_a_matching_set():
+    sim = run_frames()
+    sim.frames[9].tokens["reward_set"] = [("应报符文(2)", (497, 178, 280, 42))]
+    options = maze.Options(1, "speed", rune_order=("middle", "violent"), chest_policy="order")
+    assert maze.visit(sim.ctx, options) == sim.ctx.midnight
+    assert sim.restricted["choose"][0] == 604 and sim.calls.count("keep") == 1
+    assert sim.ctx.receipt("lamps").status == "won" and not sim.state.pending
 
 
 @pytest.mark.parametrize("width", [1280, 1680])
@@ -168,9 +251,7 @@ def test_five_consistent_lamp_slots_are_required(risk):
         maze._lamps(f.view(), f.spec.catalog)
 
 
-@pytest.mark.parametrize(
-    "risk", ["debit", "progress", "rule", "cost", "team", "defeat", "choice", "different", "changed"]
-)
+@pytest.mark.parametrize("risk", ["debit", "progress", "rule", "cost", "team", "defeat", "choice", "changed"])
 def test_unverified_fight_has_no_success_receipt(risk):
     sim = run_frames()
     if risk == "debit":
@@ -187,8 +268,6 @@ def test_unverified_fight_has_no_success_receipt(risk):
         sim.frames[7] = screen("lost")
     if risk == "choice":
         sim.frames[8].tokens["sets"].pop()
-    if risk == "different":
-        sim.frames[8].tokens["sets"][-1] = ("忍耐", (768, 257, 59, 35))
     if risk == "changed":
         sim.before["choose"] = lambda f: f.tokens["sets"].reverse() or f.tokens["sets"].pop()
     with pytest.raises(Takeover):
@@ -239,7 +318,7 @@ def test_five_lamps_and_cycle_check_are_independent():
         )
     frames.extend([screen("cycle"), screen("awarded"), screen("board", lamps=0), screen("world")])
     sim = simulation(frames, pool="dimension")
-    assert maze.visit(sim.ctx, maze.Options(5, "speed", "stop", "left", True)) == sim.ctx.midnight
+    assert maze.visit(sim.ctx, maze.Options(5, "speed", claim_cycle=True)) == sim.ctx.midnight
     assert sim.calls.count("launch") == 5 and sim.calls.count("collect") == 1
     assert sim.ctx.receipt("lamps").values["spent"] == 5
     assert sim.ctx.receipt("legacy").values["points"] == 320

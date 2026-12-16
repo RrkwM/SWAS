@@ -1,0 +1,12 @@
+{
+  "1": {
+    "file": "_migrate/v1.py",
+    "func": [
+      {"name": "migrate_magic", "args": {"MagicShopIsland_Magic": ["MagicShopIsland", "Magic"], "MagicShopGuild_Magic": ["MagicShopGuild", "Magic"]}},
+      {"name": "migrate_calendar", "args": {"WeeklyCraft_Craft": ["WeeklyCraft", "Craft"], "ExchangeShopWeekly_Weekly": ["ExchangeShopWeekly", "Weekly"], "ExchangeShopMonthly_Monthly": ["ExchangeShopMonthly", "Monthly"]}},
+      {"name": "migrate_maze", "args": {"GuildMaze_Maze": ["GuildMaze", "Maze"]}},
+      {"name": "migrate_harvest", "args": {"IslandHarvest_Scheduler": ["IslandHarvest", "Scheduler"], "IslandHarvest_Harvest": ["IslandHarvest", "Harvest"]}},
+      {"name": "migrate_front", "args": {"ArenaNPC_Scheduler": ["ArenaNPC", "Scheduler"], "ArenaNPC_Rival": ["ArenaNPC", "Rival"], "DailyFreebies_Scheduler": ["DailyFreebies", "Scheduler"], "DailyFreebies_Free": ["DailyFreebies", "Free"], "DailyMission_Scheduler": ["DailyMission", "Scheduler"], "DailyMission_Mission": ["DailyMission", "Mission"]}}
+    ]
+  }
+}

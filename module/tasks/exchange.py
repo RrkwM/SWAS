@@ -8,13 +8,11 @@ from sw_core.exchange_plan import Options
 
 def _options(group, currencies=()):
     order = tuple(group.Order)
-    limits = {
-        item: getattr(group, "Limit" + item) for item in order if getattr(group, "Allow" + item) is True
-    }
+    limits = {item: getattr(group, "Quantity" + item) for item in order}
     budgets = {key: getattr(group, "Budget" + key) for key in currencies}
     if not currencies:
         budgets["mana"] = group.BudgetMana
-    return Options(order, limits, group.Spend, budgets)
+    return Options(order, limits, spend=True, budgets=budgets)
 
 
 class ExchangeTasks:

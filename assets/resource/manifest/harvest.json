@@ -3,31 +3,355 @@
     "harvest": {
       "catalog": {
         "groups": {
-          "energy": ["extractor"],
-          "mana": ["fountain", "ancient", "forest"],
-          "gem": ["mine", "giant", "dragon"]
+          "energy": [
+            "extractor"
+          ],
+          "mana": [
+            "fountain",
+            "ancient",
+            "forest"
+          ],
+          "gem": [
+            "mine",
+            "giant",
+            "dragon"
+          ]
         },
-        "radius": [320, 220],
-        "tolerance": 12
+        "radius": [
+          1120,
+          530
+        ],
+        "tolerance": 15,
+        "lead_seconds": 120,
+        "retry_seconds": 14400,
+        "minimum_seconds": 60,
+        "bodies": [
+          "extractor",
+          "mine",
+          "giant",
+          "dragon",
+          "fountain"
+        ],
+        "identity": [
+          "title",
+          "other_title"
+        ],
+        "marker_alignment": {
+          "fountain": [
+            62,
+            -80,
+            12
+          ],
+          "mine": [
+            18,
+            -88,
+            12
+          ]
+        }
       },
-      "scenes": {"island": "Island"},
-      "signals": {"temple": "HvTemple", "energy": "HvEnergy", "mana": "HvMana", "gem": "HvGem"},
-      "waits": {"settle": {"entry": "HvReinspect", "targets": ["island"]}},
+      "scenes": {
+        "island": "Island",
+        "selected": "HvSelected",
+        "info": "HvPanel"
+      },
+      "signals": {
+        "temple": "HvTemple",
+        "energy": "HvEnergy",
+        "mana": "HvMana",
+        "gem": "HvGem",
+        "extractor": "HvBodyExtractor",
+        "mine": "HvBodyMine",
+        "giant": "HvBodyGiant",
+        "dragon": "HvBodyDragon",
+        "fountain": "HvBodyFountain",
+        "details": "HvDetails",
+        "accept": "HvAccept"
+      },
+      "waits": {
+        "settle": {
+          "entry": "HvReinspect",
+          "targets": [
+            "island"
+          ]
+        }
+      },
       "commands": {
-        "energy": {"entry": "HvEnergyEnter", "source": "island", "control": "HvEnergy", "targets": ["island"]},
-        "mana": {"entry": "HvManaEnter", "source": "island", "control": "HvMana", "targets": ["island"]},
-        "gem": {"entry": "HvGemEnter", "source": "island", "control": "HvGem", "targets": ["island"]}
+        "energy": {
+          "entry": "HvEnergyEnter",
+          "source": "island",
+          "control": "HvEnergy",
+          "targets": [
+            "island"
+          ]
+        },
+        "mana": {
+          "entry": "HvManaEnter",
+          "source": "island",
+          "control": "HvMana",
+          "targets": [
+            "island"
+          ]
+        },
+        "gem": {
+          "entry": "HvGemEnter",
+          "source": "island",
+          "control": "HvGem",
+          "targets": [
+            "island"
+          ]
+        },
+        "extractor": {
+          "entry": "HvExtractorEnter",
+          "source": "island",
+          "control": "HvBodyExtractor",
+          "targets": [
+            "selected"
+          ]
+        },
+        "mine": {
+          "entry": "HvMineEnter",
+          "source": "island",
+          "control": "HvBodyMine",
+          "targets": [
+            "selected"
+          ]
+        },
+        "giant": {
+          "entry": "HvGiantEnter",
+          "source": "island",
+          "control": "HvBodyGiant",
+          "targets": [
+            "selected"
+          ]
+        },
+        "dragon": {
+          "entry": "HvDragonEnter",
+          "source": "island",
+          "control": "HvBodyDragon",
+          "targets": [
+            "selected"
+          ]
+        },
+        "fountain": {
+          "entry": "HvFountainEnter",
+          "source": "island",
+          "control": "HvBodyFountain",
+          "targets": [
+            "selected"
+          ]
+        },
+        "details": {
+          "entry": "HvDetailsEnter",
+          "source": "selected",
+          "control": "HvDetails",
+          "targets": [
+            "info"
+          ]
+        },
+        "accept": {
+          "entry": "HvAcceptEnter",
+          "source": "info",
+          "control": "HvAccept",
+          "targets": [
+            "selected"
+          ]
+        },
+        "unselect": {
+          "entry": "HvUnselectEnter",
+          "source": "selected",
+          "control": "HvGround",
+          "targets": [
+            "island"
+          ]
+        }
       },
-      "local_stops": []
+      "local_stops": [],
+      "surfaces": {
+        "grass0": {
+          "regions": [
+            [
+              383,
+              483,
+              34,
+              34
+            ]
+          ],
+          "lower": [
+            119,
+            147,
+            39
+          ],
+          "upper": [
+            167,
+            195,
+            87
+          ],
+          "coverage": 0.98
+        },
+        "grass1": {
+          "regions": [
+            [
+              -342,
+              212,
+              34,
+              34
+            ]
+          ],
+          "lower": [
+            119,
+            147,
+            39
+          ],
+          "upper": [
+            167,
+            195,
+            87
+          ],
+          "coverage": 0.98
+        },
+        "grass2": {
+          "regions": [
+            [
+              -377,
+              443,
+              34,
+              34
+            ]
+          ],
+          "lower": [
+            119,
+            147,
+            39
+          ],
+          "upper": [
+            167,
+            195,
+            87
+          ],
+          "coverage": 0.98
+        },
+        "grass3": {
+          "regions": [
+            [
+              309,
+              371,
+              34,
+              34
+            ]
+          ],
+          "lower": [
+            119,
+            147,
+            39
+          ],
+          "upper": [
+            167,
+            195,
+            87
+          ],
+          "coverage": 0.98
+        },
+        "grass4": {
+          "regions": [
+            [
+              -87,
+              403,
+              34,
+              34
+            ]
+          ],
+          "lower": [
+            119,
+            147,
+            39
+          ],
+          "upper": [
+            167,
+            195,
+            87
+          ],
+          "coverage": 0.98
+        },
+        "grass5": {
+          "regions": [
+            [
+              373,
+              248,
+              34,
+              34
+            ]
+          ],
+          "lower": [
+            119,
+            147,
+            39
+          ],
+          "upper": [
+            167,
+            195,
+            87
+          ],
+          "coverage": 0.98
+        }
+      }
     }
   },
-  "primary_inputs": {"HvCollectEnergy": "task", "HvCollectMana": "task", "HvCollectGem": "task"},
-  "public_entries": {
-    "HvReinspect": {"role": "wait"},
-    "HvEnergyEnter": {"role": "task"},
-    "HvManaEnter": {"role": "task"},
-    "HvGemEnter": {"role": "task"}
+  "primary_inputs": {
+    "HvCollectEnergy": "task",
+    "HvCollectMana": "task",
+    "HvCollectGem": "task",
+    "HvExtractorTap": "task",
+    "HvMineTap": "task",
+    "HvGiantTap": "task",
+    "HvDragonTap": "task",
+    "HvFountainTap": "task",
+    "HvDetailsTap": "task",
+    "HvAcceptTap": "task",
+    "HvUnselectTap": "task"
   },
-  "center_bands": [],
+  "public_entries": {
+    "HvReinspect": {
+      "role": "wait"
+    },
+    "HvEnergyEnter": {
+      "role": "task"
+    },
+    "HvManaEnter": {
+      "role": "task"
+    },
+    "HvGemEnter": {
+      "role": "task"
+    },
+    "HvExtractorEnter": {
+      "role": "task"
+    },
+    "HvMineEnter": {
+      "role": "task"
+    },
+    "HvGiantEnter": {
+      "role": "task"
+    },
+    "HvDragonEnter": {
+      "role": "task"
+    },
+    "HvFountainEnter": {
+      "role": "task"
+    },
+    "HvDetailsEnter": {
+      "role": "task"
+    },
+    "HvAcceptEnter": {
+      "role": "task"
+    },
+    "HvUnselectEnter": {
+      "role": "task"
+    }
+  },
+  "center_bands": [
+    "HvDetails",
+    "HvEdit",
+    "HvAccept",
+    "HvStorage"
+  ],
   "vertical_lists": []
 }

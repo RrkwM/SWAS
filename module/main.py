@@ -4,8 +4,10 @@ import hmac
 import json
 import secrets
 import sqlite3
+from contextlib import contextmanager
 from copy import deepcopy
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
 
 from alasio.base.exception import GamePageUnknownError, GameStuckError, RequestHumanTakeover
@@ -21,7 +23,7 @@ from msgspec.structs import asdict
 
 from module.config._index.config_generated import ConfigGenerated
 from module.config._index.task_entry import TaskEntryGenerated
-from module.device import MaaDevice
+from module.device import MaaDevice, device_help
 from sw_core.boss import reserve
 from sw_core.commission import Commission
 from sw_core.contracts import LedgerError, Policy, Stuck, Takeover, UnknownPage
@@ -65,7 +67,7 @@ class Config(ConfigGenerated):
             for key, model in self.mod.task_index_data()[task].group.items()
             if key != "Scheduler" and model.task == task
         ]
-        groups.append(("General", "ResourcePolicy"))
+        groups.extend([("General", "ResourcePolicy"), ("General", "GameDevice")])
         ref = ModelConfigRef(task=[], group=[*groups, (task, "Scheduler")])
         bound = {key: deepcopy(asdict(self._dict_group[key])) for key in groups if key in self._dict_group}
 
@@ -111,14 +113,15 @@ class Scheduler(TaskEntryGenerated):
 
     def _connect_profile(self, store):
         cfg = self.config.GameDevice
-        serial = cfg.Serial.strip()
-        if self.device.runtime is not None and self.device._bound_serial in (None, serial):
-            return
+        self.device = self.device.for_task(cfg.Serial, cfg.AdbPath, bind=partial(self._bind_profile, store))
+
+    @contextmanager
+    def _bind_profile(self, store, serial):
         # A confirmation must match a previously detected device change on this profile.
         key = "SWAS.DeviceBinding"
         pending = "SWAS.DeviceChoice"
         binding = hmac.digest(store.profile.encode(), serial.encode(), "sha256")
-        confirm = cfg.DeviceChange == "KeepCurrent"
+        confirm = self.config.GameDevice.DeviceChange == "KeepCurrent"
         if confirm:
             self.config.cross_set("General", "GameDevice", "DeviceChange", "ChooseProfile")
         try:
@@ -131,9 +134,7 @@ class Scheduler(TaskEntryGenerated):
                 if choice or ask:
                     table.set_value(pending, binding if ask else b"", _cursor_=cursor)
             if ask:
-                text = Path(__file__).parent / "config/general/general_i18n.json"
-                info = json.loads(text.read_bytes())["GameDevice"]["DeviceChange"]["zh-CN"]
-                logger.warning(info["help"])
+                device_help("DeviceChange")
                 raise Takeover("ChooseDeviceProfile")
             if saved != binding:
                 ledger = store.read()
@@ -141,7 +142,7 @@ class Scheduler(TaskEntryGenerated):
                 if ledger.batch:
                     raise Takeover("ResolveBatchBeforeDeviceChange")
             # Do not hold the SQLite writer lock during ADB connection or OCR loading.
-            connected = self.device.for_task(serial)
+            yield
             with table.immediate_transaction() as cursor:
                 current = table.get_value(key, _cursor_=cursor)
                 if current != saved:
@@ -150,7 +151,6 @@ class Scheduler(TaskEntryGenerated):
                     table.set_value(key, binding, _cursor_=cursor)
         except (OSError, sqlite3.Error) as exc:
             raise LedgerError("ProfileUnavailable") from exc
-        self.device = connected
 
     def _reserve(self, store, now):
         self._connect_profile(store)
@@ -289,7 +289,7 @@ class Scheduler(TaskEntryGenerated):
                     spec.targets,
                     order,
                     choice.StoryTarget,
-                    choice.SecondsPerRun,
+                    60,
                     choice.Deadline,
                     mission=self.device.manifest.activities["mission"].catalog,
                 )
@@ -309,11 +309,10 @@ class Scheduler(TaskEntryGenerated):
                 target.pool,
                 target.loot,
                 choice.BatchSize,
-                choice.Tail,
+                choice.Tail if mode == "lucky" else "until_zero",
                 choice.StopAt,
                 choice.Limit,
                 choice.Deadline,
-                choice.SecondsPerRun,
             )
             return runner.visit(plan, now), False
 
@@ -361,6 +360,9 @@ class Scheduler(TaskEntryGenerated):
         except Stuck as exc:
             raise GameStuckError(str(exc)) from exc
         except Takeover as exc:
+            if str(exc) == "ManualMazeChest":
+                labels = Path(__file__).parent / "config/front/front_i18n.json"
+                logger.warning(json.loads(labels.read_bytes())["MazePlan"]["ChestPolicy"]["zh-CN"]["help"])
             raise RequestHumanTakeover(str(exc)) from exc
 
     def _run_task(self, task):

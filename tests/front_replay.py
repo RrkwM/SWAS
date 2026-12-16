@@ -498,7 +498,7 @@ def islands(r):
                 r.dev, "harvest", "IslandHarvest", StateStore(r.tmp, "island" + str(width)), DEFAULT, NOW
             )
             marker = ctx.panel.view("island").box("energy")
-            assert harvest.visit(ctx, harvest.Options(extractor_hours=1)) > NOW
+            assert harvest.visit(ctx, harvest.Options(True, False, False)) > NOW
             assert ctx.receipt("extractor").status == "collected" and not ctx.ledger.pending
             x, y, w, h = marker
             assert x <= events[0][0] < x + w and y <= events[0][1] < y + h
@@ -724,7 +724,7 @@ def maze_route(r):
         batch = active_ticket(NOW, "simulated")
         store.save(Ledger(0, batch, None, 0))
         ctx = Visit(r.dev, "maze", "GuildMaze", store, DEFAULT, NOW)
-        due = maze.visit(ctx, maze.Options(1, "speed", "stop", "left"))
+        due = maze.visit(ctx, maze.Options(1, "speed", "stop", "left", chest_policy="order"))
         assert due == ctx.midnight and not ctx.ledger.pending
         ctx.panel.clean()
         receipt = ctx.receipt("lamps").values

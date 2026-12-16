@@ -97,7 +97,9 @@ def scene(*keys, width=1280):
     }
     for key in keys:
         for file, x, y in layout[key]:
-            [asset] = (BUNDLE / "image").rglob(f"{file}.png")
+            # Hub patches live directly in each language root. Domains may reuse
+            # a basename without changing any of the public navigation fixtures.
+            [asset] = (BUNDLE / "image").glob(f"*/{file}.png")
             crop = cv2.imdecode(np.frombuffer(asset.read_bytes(), np.uint8), 1)
             # Relocate whole panels, keeping the patch pixels unchanged.
             delta = width - 1280

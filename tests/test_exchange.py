@@ -8,12 +8,12 @@ import pytest
 import yaml
 
 from module.tasks.exchange import ExchangeTasks
-from sw_core import exchange
+from sw_core import craft, exchange
 from sw_core.contracts import LedgerError, Takeover
 from sw_core.exchange_plan import Options, plan
 from sw_core.exchange_shelf import _shifted, counter, offer
 from sw_core.resources import BUNDLE
-from tests.test_exchange_support import MANIFEST, NOW, Screen, context
+from tests.test_exchange_support import MANIFEST, NOW, Screen, context, simulated_checkout
 
 
 def shelf(used=0, balance=935, quota=8, cost=45, currency="Honor", key="book", period="weekly"):
@@ -174,16 +174,21 @@ def test_unambiguous_single_requires_exhaustible_pack():
     assert not exchange._quote(view, offer(shelf(key="devil", quota=1), "HonorDevil"))
 
 
-def test_quote_only_and_zero_budget(tmp_path):
+@pytest.mark.parametrize("budget", [0, 999])
+def test_uncalibrated_delivery_cancels_even_with_authorized_units(tmp_path, budget):
     ctx = context(tmp_path)
     p = route(ctx, shelf(), dialog(), shelf(1, 890))
-    options = Options(("HonorScroll",), {"HonorScroll": 5}, False, {"Honor": 999})
+    options = Options(("HonorScroll",), {"HonorScroll": 5}, True, {"Honor": budget})
     assert exchange.visit(ctx, options) == NOW.replace(hour=0) + timedelta(days=1)
     assert p.inputs == ["shop", "book", "cancelmultiple", "exit"]
     assert ctx.receipt("HonorScroll").status == "quoted"
     assert not ctx.ledger.pending and not ctx.ledger.cycles
-    p.inputs.clear()
-    exchange.visit(ctx, replace(options, spend=True, budgets={}))
+
+
+def test_missing_currency_grant_never_treated_as_unlimited(tmp_path):
+    ctx = simulated_checkout(tmp_path)
+    p = route(ctx, shelf(), dialog(), shelf(1, 890))
+    exchange.visit(ctx, Options(("HonorScroll",), {"HonorScroll": 5}, True, {}))
     assert p.inputs == ["shop", "exit"] and ctx.receipt("HonorScroll").status == "insufficient"
 
 
@@ -198,7 +203,7 @@ def test_mismatch_cancels_and_stops_priority(tmp_path):
 
 
 def test_budget_exhaustion_never_downgrades(tmp_path):
-    ctx = context(tmp_path)
+    ctx = simulated_checkout(tmp_path)
     p = route(ctx, shelf(), dialog(), shelf(1, 890))
     items = ("HonorScroll", "HonorDevil")
     exchange.visit(ctx, Options(items, dict.fromkeys(items, 1), True, {"Honor": 44}))
@@ -207,7 +212,7 @@ def test_budget_exhaustion_never_downgrades(tmp_path):
 
 
 def test_purchase_receipt_prevents_repurchase_after_restart(tmp_path):
-    ctx = context(tmp_path)
+    ctx = simulated_checkout(tmp_path)
     p = route(ctx, shelf(), dialog(), shelf(1, 890))
     options = Options(("HonorScroll",), {"HonorScroll": 1}, True, {"Honor": 45})
     exchange.visit(ctx, options)
@@ -215,7 +220,7 @@ def test_purchase_receipt_prevents_repurchase_after_restart(tmp_path):
     cycle = ctx.store.read().cycles[ctx.task]
     assert cycle.spent == {"Honor": 45} and cycle.counts == {"HonorScroll": 1}
     assert not ctx.ledger.pending
-    restored = context(tmp_path)
+    restored = simulated_checkout(tmp_path)
     exchange.visit(restored, options)
     assert not restored.panel.inputs
     p = route(restored, shelf(1, 890), dialog(left=7), shelf(2, 845))
@@ -225,16 +230,16 @@ def test_purchase_receipt_prevents_repurchase_after_restart(tmp_path):
 
 
 def test_week_and_month_never_share_limits_or_honor_budget(tmp_path):
-    weekly = context(tmp_path)
+    weekly = simulated_checkout(tmp_path)
     route(weekly, shelf(), dialog(), shelf(1, 890))
-    exchange.visit(weekly, Options(("HonorScroll",), {"HonorScroll": 1}, True, {"Honor": 45}))
-    monthly = context(tmp_path, "ExchangeShopMonthly")
+    exchange.visit(weekly, Options(("HonorScroll",), {"HonorScroll": 1}, True, {"Honor": 0}))
+    monthly = simulated_checkout(tmp_path, "ExchangeShopMonthly")
     quote = dialog(key="relic")
     quote.background.add("noStock")
     quote.labels.pop("stock")
     spec = {"key": "relic", "period": "monthly"}
     p = route(monthly, shelf(balance=890, **spec), quote, shelf(1, 845, **spec), "relic")
-    options = Options(("HonorRelic",), {"HonorRelic": 1}, True, {"Honor": 45})
+    options = Options(("HonorRelic",), {"HonorRelic": 1}, True, {"Honor": 0})
     assert exchange.visit(monthly, options) == NOW.replace(year=2027, month=1, day=1, hour=0)
     assert p.inputs == ["shop", "relic", "buymultiple", "exit"]
     cycles = monthly.store.read().cycles
@@ -256,7 +261,7 @@ def test_cancel_must_return_to_unchanged_shelf(tmp_path):
 
 @pytest.mark.parametrize("mutation", ["price", "debit", "quota", "count", "input"])
 def test_ambiguous_order_retains_intent(tmp_path, mutation):
-    ctx = context(tmp_path)
+    ctx = simulated_checkout(tmp_path)
     after = shelf(1, 890)
     p = route(ctx, shelf(), dialog(), after)
     if mutation == "price":
@@ -317,27 +322,73 @@ def test_host_order_and_disabled_defaults():
     for model in args.values():
         values = model["args"]
         assert values["Order"]["dt"] == "filter-order"
-        assert not values["Spend"]
+        assert "Spend" not in values and not any(k.startswith(("Allow", "Limit")) for k in values)
         for key in values["Order"]["option"]:
-            assert values["Allow" + key] is False and values["Limit" + key]["value"] == 1
+            assert values["Quantity" + key] == {"value": 0, "ge": 0}
         assert all(v["value"] == 0 for k, v in values.items() if k.startswith("Budget"))
     calls = []
     weekly = SimpleNamespace(
         Order=("HonorScroll", "HonorDevil"),
-        Spend=False,
-        AllowHonorDevil=True,
-        AllowHonorScroll=False,
-        LimitHonorDevil=2,
+        QuantityHonorScroll=0,
+        LimitHonorScroll=5,
+        QuantityHonorDevil=2,
         BudgetHonor=0,
         BudgetGuild=0,
         BudgetMedal=0,
     )
-    ExchangeTasks(
-        SimpleNamespace(Weekly=weekly, inspect_front=lambda *args: calls.append(args)), None
-    ).weekly()
-    [(domain, run, options)] = calls
-    assert domain == "exchange" and run is exchange.visit and options.order == weekly.Order
-    assert options.limits == {"HonorDevil": 2} and options.spend is False
+    monthly = SimpleNamespace(
+        Order=("CoinPieces",),
+        QuantityCoinPieces=1,
+        LimitCoinPieces=7,
+        BudgetHonor=0,
+        BudgetCrystal=100,
+        BudgetCoin=0,
+    )
+    recipes = SimpleNamespace(Order=("Reappraisal",), QuantityReappraisal=3, LimitReappraisal=5, BudgetMana=0)
+    cfg = SimpleNamespace(
+        Weekly=weekly, Monthly=monthly, Craft=recipes, inspect_front=lambda *args: calls.append(args)
+    )
+    tasks = ExchangeTasks(cfg, None)
+    tasks.weekly()
+    tasks.monthly()
+    tasks.craft()
+    assert calls == [
+        (
+            "exchange",
+            exchange.visit,
+            Options(
+                weekly.Order, {"HonorScroll": 0, "HonorDevil": 2}, True, {"Honor": 0, "Medal": 0, "Guild": 0}
+            ),
+        ),
+        (
+            "exchange",
+            exchange.visit,
+            Options(monthly.Order, {"CoinPieces": 1}, True, {"Honor": 0, "Crystal": 100, "Coin": 0}),
+        ),
+        ("craft", craft.visit, Options(recipes.Order, {"Reappraisal": 3}, True, {"mana": 0})),
+    ]
+
+
+@pytest.mark.parametrize("revoke_at", ["intent", "input"])
+def test_exchange_rechecks_authorization_before_intent_and_input(tmp_path, revoke_at):
+    ctx = simulated_checkout(tmp_path)
+    p = route(ctx, shelf(), dialog(), shelf(1, 890))
+    ctx._authorize = lambda: revoke_at == "input" and not ctx.ledger.pending
+    with pytest.raises(Takeover, match="OrderAuthorizationChanged"):
+        exchange.visit(ctx, Options(("HonorScroll",), {"HonorScroll": 1}, True, {"Honor": 0}))
+    assert "buymultiple" not in p.inputs and not ctx.ledger.cycles
+    assert bool(ctx.store.read().pending) == (revoke_at == "input")
+
+
+def test_zero_limit_or_revoked_item_skips_before_navigation(tmp_path):
+    ctx = simulated_checkout(tmp_path)
+    panel = ctx.panel
+    items = panel.catalog["items"].copy()
+    items["HonorScroll"] = {**items["HonorScroll"], "calibrated": False}
+    panel.catalog = {**panel.catalog, "items": items}
+    choices = {"HonorScroll": 1, "HonorDevil": 0}
+    exchange.visit(ctx, Options(tuple(choices), choices, True, {"Honor": 0}))
+    assert not panel.inputs and not panel.observed and not ctx.ledger.pending
 
 
 @pytest.mark.parametrize(
@@ -391,7 +442,7 @@ def test_unreadable_counter_rechecks_before_deadline_without_reserving(tmp_path,
 
 @pytest.mark.parametrize("restored", [20, 200])
 def test_switching_items_cannot_restore_currency_spent_during_the_visit(tmp_path, restored):
-    ctx = context(tmp_path)
+    ctx = simulated_checkout(tmp_path)
     item = dict(key="devil", quota=1, cost=180)
     p = route(
         ctx,

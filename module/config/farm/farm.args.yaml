@@ -1,4 +1,4 @@
-LuckyPlan:
+EnergyPlan:
   args:
     Target:
       value: Unset
@@ -6,9 +6,6 @@ LuckyPlan:
     BatchSize:
       value: 10
       option: [10, 30]
-    Tail:
-      value: until_zero
-      option: [until_zero, strict_full_round]
     StopAt:
       value: empty
       option: [empty, rounds, energy, budget]
@@ -17,13 +14,17 @@ LuckyPlan:
       ge: 0
     Deadline:
       value: ""
-    SecondsPerRun:
-      value: 60
-      ge: 1
-      le: 3600
+
+LuckyPlan:
+  parent: EnergyPlan
+  override_i18n: true
+  args:
+    Tail:
+      value: until_zero
+      option: [until_zero, strict_full_round]
 
 DimensionPlan:
-  parent: LuckyPlan
+  parent: EnergyPlan
   override_i18n: true
   args:
     Target:
@@ -32,17 +33,6 @@ DimensionPlan:
     StopAt:
       value: empty
       option: [empty, rounds, energy]
-    Tail:
-      dt: static
-      value: until_zero
-
-EnergyPlan:
-  parent: LuckyPlan
-  override_i18n: true
-  args:
-    Tail:
-      dt: static
-      value: until_zero
 
 GapPlan:
   args:
@@ -54,4 +44,3 @@ GapPlan:
       value: Essence > Story
       option: [Essence, Story]
     Deadline: {value: ""}
-    SecondsPerRun: {value: 60, ge: 1, le: 3600}

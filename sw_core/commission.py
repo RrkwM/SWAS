@@ -331,6 +331,23 @@ class Commission:
         self._exit(self.store.read(), bag)
         return now + NEXT_VISIT
 
+    @staticmethod
+    def _timing(ledger, batch, now, sample=0):
+        """Learn per profile, task, dungeon and floor without changing daily counters."""
+        key = f"pace/{batch.target}/{batch.floor}"
+        group = ledger.receipts.get(batch.task, {})
+        prior = group.get(key)
+        previous = prior.values.get("seconds", 0) if prior else 0
+        if not 1 <= previous <= 3600:
+            previous = 0
+        if not 1 <= sample <= 3600:
+            return previous, ledger
+        measured = Receipt(
+            now.date().isoformat(), int(now.timestamp()), "measured", values={"seconds": sample}
+        )
+        receipts = {**ledger.receipts, batch.task: {**group, key: measured}}
+        return sample, replace(ledger, receipts=receipts)
+
     def _delegate(self, ledger: Ledger, batch: Batch, frame: Screen, now: datetime, seconds: int) -> datetime:
         if frame.kind != "running":
             raise Takeover("MissingBattle")
@@ -342,13 +359,19 @@ class Commission:
         luck, minimum, maximum = _luck(ledger, batch, frame, now)
         stamp = int(now.timestamp())
         # The numerator can include the current unfinished fight, even at N/N.
+        sample = 0
         if "seconds" in frame.fields:
-            seconds = frame.number("seconds", 1)
+            sample = frame.number("seconds", 1)
         elif progress > 1 and stamp > batch.started:
-            seconds = max(1, (stamp - batch.started) // (progress - 1))
+            sample = max(1, (stamp - batch.started) // (progress - 1))
+        learned, ledger = self._timing(ledger, batch, now, sample)
+        seconds = learned or seconds
         if type(seconds) is not int or seconds <= 0:
             raise Takeover("InvalidEstimate")
-        due = stamp + (batch.size - max(1, progress) + 1) * seconds
+        # With no measurements, inspect after one estimated fight. Waiting for the
+        # whole batch would teach us only our own timer on teams faster than 60 s.
+        remaining = batch.size - max(1, progress) + 1
+        due = stamp + (remaining if learned else 1) * seconds
         target = _timestamp(due, now)
         active = self.store.save(
             replace(
@@ -389,6 +412,11 @@ class Commission:
             receipt.require(luck=luck)
 
         self._close_reward(latest, receipt, "close_result")
+        # Polling a finished batch gives an upper bound. Never replace measured
+        # progress with a late wake-up or learn after a long offline interruption.
+        learned, _ = self._timing(latest, batch, now)
+        if not learned and done and int(now.timestamp()) <= batch.due + int(NEXT_VISIT.total_seconds()):
+            _, latest = self._timing(latest, batch, now, (int(now.timestamp()) - batch.started) // done)
         totals = latest.totals.get(batch.task, Totals())
         updated = Totals(totals.batches + 1, totals.wins + wins, totals.energy + done * batch.cost)
         self.store.save(

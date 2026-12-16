@@ -159,14 +159,15 @@ def _approved(ctx, cycle, order):
     spent = cycle.spent.get(order.currency, 0)
     if order.cost > order.balance or cycle.counts.get(order.item, 0) + order.units > order.limit:
         return False
+    # An explicit zero removes the optional cap. Missing token authority is still a denial.
+    if order.budget and spent + order.cost > order.budget:
+        return False
     if order.currency == "mana":
-        if order.budget is not None and spent + order.cost > order.budget:
-            return False
         initial = order.balance if cycle.opening_mana is None else cycle.opening_mana
         return ctx.policy.permits_mana(order.balance, order.cost) and ctx.policy.permits_mana(
             initial, order.cost, spent
         )
-    return order.budget is not None and spent + order.cost <= order.budget
+    return order.budget is not None
 
 
 def order_allowed(ctx, window: Window, order: Order) -> bool:

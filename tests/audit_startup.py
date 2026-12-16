@@ -12,7 +12,10 @@ def record(message):
 
 
 def guard(event, args):
-    if event == "socket.connect":
+    if event == "ctypes.dlsym":
+        if not str(args[1]).startswith("MaaToolkitAdbDeviceFind"):
+            return
+    elif event == "socket.connect":
         address = args[1]
         if not isinstance(address, tuple) or (
             address[0] in {"::1", "127.0.0.1", "localhost"} and address[1] not in {5037, 5555}

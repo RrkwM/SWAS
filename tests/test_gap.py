@@ -183,7 +183,7 @@ def test_ten_wins_release_lane_and_restart_resumes_the_receipt(tmp_path):
     store, runner, selected, port = prepare(tmp_path)
     due = runner.visit(selected, NOW)
     running = store.read()
-    assert due == NOW + timedelta(seconds=550)
+    assert due == NOW + timedelta(seconds=55)
     assert running.batch.mission_row == "essence" and running.protect_online
     assert port.actions == ["prepare", "start", "minimize"]
     port.scene, port.progress = "result", 10

@@ -15,11 +15,21 @@ class Options:
     budgets: dict[str, int] = field(default_factory=dict)
 
 
+def receivable(panel, item):
+    """A verified quote does not establish what happens after a debit."""
+    receipt = panel.catalog.get("extras", {}).get("receipt_dialog", {})
+    return (
+        receipt.get("calibrated") is True
+        and panel.catalog["items"][item].get("calibrated") is True
+        and all(field.calibrated for field in panel.spec.reads.values())
+    )
+
+
 def plan(ctx, options):
-    """FilterOrder controls priority. Inclusion and a positive limit are independent permissions."""
+    """Follow the player's order and deduct previously settled units from each positive limit."""
     period = ctx.panel.catalog["schedules"].get(ctx.task)
     catalog = ctx.panel.catalog["items"]
-    permitted = {k: v for k, v in catalog.items() if v["period"] == period and v["calibrated"] is True}
+    permitted = {k: v for k, v in catalog.items() if v["period"] == period}
     if (
         period not in ("weekly", "monthly")
         or type(options.spend) is not bool
@@ -34,8 +44,6 @@ def plan(ctx, options):
         or any(type(v) is not int or v < 0 for v in (*options.limits.values(), *options.budgets.values()))
     ):
         raise Takeover("InvalidPriority")
-    if options.spend and any(not field.calibrated for field in ctx.panel.spec.reads.values()):
-        raise Takeover("UncalibratedOrder")
     ctx.check()
     window = calendar_window(ctx.instant(), period)
     cycle = ctx.ledger.cycles.get(ctx.task)
@@ -49,8 +57,10 @@ def plan(ctx, options):
     for item in options.order:
         authorized = options.limits.get(item, 0)
         spent = cycle.counts.get(item, 0) if cycle and cycle.start == window.start else 0
-        if authorized > spent:
+        if authorized > spent and permitted[item].get("calibrated") is True:
             selected[item] = authorized - spent
+    if selected and options.spend and any(not field.calibrated for field in ctx.panel.spec.reads.values()):
+        raise Takeover("UncalibratedOrder")
     return window, selected
 
 

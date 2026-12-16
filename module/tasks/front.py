@@ -15,22 +15,7 @@ class ForegroundTasks:
         self.config.inspect_front(
             "harvest",
             harvest.visit,
-            harvest.Options(
-                extractor_hours=p.ExtractorHours,
-                extractor_offset=p.ExtractorOffset,
-                fountain_hours=p.FountainHours,
-                fountain_offset=p.FountainOffset,
-                ancient_hours=p.AncientHours,
-                ancient_offset=p.AncientOffset,
-                forest_hours=p.ForestHours,
-                forest_offset=p.ForestOffset,
-                mine_hours=p.MineHours,
-                mine_offset=p.MineOffset,
-                giant_hours=p.GiantHours,
-                giant_offset=p.GiantOffset,
-                dragon_hours=p.DragonHours,
-                dragon_offset=p.DragonOffset,
-            ),
+            harvest.Options(p.CollectEnergy, p.CollectMana, p.CollectCrystal),
         )
 
     @alasio_task("DailyFreebies")
@@ -70,7 +55,15 @@ class ForegroundTasks:
         self.config.inspect_front(
             "maze",
             maze.visit,
-            maze.Options(p.DailyLamps, rules, p.UnsafeRoom, p.RuneOrder, p.ClaimCycle, p.ReservePerLamp),
+            maze.Options(
+                daily_lamps=p.DailyLamps,
+                rules=rules,
+                unsafe_room=p.UnsafeRoom,
+                rune_order=p.RuneOrder,
+                claim_cycle=p.ClaimCycle,
+                reserve_per_lamp=p.ReservePerLamp,
+                chest_policy=p.ChestPolicy,
+            ),
         )
 
     @alasio_task("DailyMission")

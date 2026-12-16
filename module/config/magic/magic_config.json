@@ -21,15 +21,6 @@
       }
     },
     "Magic": {
-      "QuoteOnly": {
-        "task": "MagicShopIsland",
-        "group": "Magic",
-        "arg": "QuoteOnly",
-        "cls": "MagicPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "checkbox",
-        "value": true
-      },
       "ManaBudget": {
         "task": "MagicShopIsland",
         "group": "Magic",
@@ -51,40 +42,40 @@
         "option": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
         "layout": "vert"
       },
-      "LimitUnknownScroll": {
+      "QuantityUnknownScroll": {
         "task": "MagicShopIsland",
         "group": "Magic",
-        "arg": "LimitUnknownScroll",
+        "arg": "QuantityUnknownScroll",
         "cls": "MagicPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",
         "value": 0,
         "ge": 0
       },
-      "LimitMysticalScroll": {
+      "QuantityMysticalScroll": {
         "task": "MagicShopIsland",
         "group": "Magic",
-        "arg": "LimitMysticalScroll",
+        "arg": "QuantityMysticalScroll",
         "cls": "MagicPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",
         "value": 0,
         "ge": 0
       },
-      "LimitEngravedScroll": {
+      "QuantityEngravedScroll": {
         "task": "MagicShopIsland",
         "group": "Magic",
-        "arg": "LimitEngravedScroll",
+        "arg": "QuantityEngravedScroll",
         "cls": "MagicPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",
         "value": 0,
         "ge": 0
       },
-      "LimitAccuracyGem": {
+      "QuantityAccuracyGem": {
         "task": "MagicShopIsland",
         "group": "Magic",
-        "arg": "LimitAccuracyGem",
+        "arg": "QuantityAccuracyGem",
         "cls": "MagicPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",
@@ -115,15 +106,6 @@
       }
     },
     "Magic": {
-      "QuoteOnly": {
-        "task": "MagicShopGuild",
-        "group": "Magic",
-        "arg": "QuoteOnly",
-        "cls": "MagicGuildPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "checkbox",
-        "value": true
-      },
       "ManaBudget": {
         "task": "MagicShopGuild",
         "group": "Magic",
@@ -145,40 +127,40 @@
         "option": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
         "layout": "vert"
       },
-      "LimitUnknownScroll": {
+      "QuantityUnknownScroll": {
         "task": "MagicShopGuild",
         "group": "Magic",
-        "arg": "LimitUnknownScroll",
+        "arg": "QuantityUnknownScroll",
         "cls": "MagicGuildPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",
         "value": 0,
         "ge": 0
       },
-      "LimitMysticalScroll": {
+      "QuantityMysticalScroll": {
         "task": "MagicShopGuild",
         "group": "Magic",
-        "arg": "LimitMysticalScroll",
+        "arg": "QuantityMysticalScroll",
         "cls": "MagicGuildPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",
         "value": 0,
         "ge": 0
       },
-      "LimitEngravedScroll": {
+      "QuantityEngravedScroll": {
         "task": "MagicShopGuild",
         "group": "Magic",
-        "arg": "LimitEngravedScroll",
+        "arg": "QuantityEngravedScroll",
         "cls": "MagicGuildPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",
         "value": 0,
         "ge": 0
       },
-      "LimitAccuracyGem": {
+      "QuantityAccuracyGem": {
         "task": "MagicShopGuild",
         "group": "Magic",
-        "arg": "LimitAccuracyGem",
+        "arg": "QuantityAccuracyGem",
         "cls": "MagicGuildPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",

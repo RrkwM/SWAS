@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from sw_core.contracts import Fault, Takeover
 from sw_core.cycles import Order, order_allowed, order_updates
-from sw_core.exchange_plan import Options, center, close_home, number, one, plan, recheck
+from sw_core.exchange_plan import Options, center, close_home, number, one, plan, receivable, recheck
 from sw_core.exchange_shelf import Offer, counter, find, offer
 from sw_core.foreground import Visit
 
@@ -118,11 +118,17 @@ def _verify(before, after):
 def _pay(ctx, window, quote, order):
     panel = ctx.panel
     before = quote.shelf
+    if not receivable(panel, before.item):
+        raise Takeover("UncalibratedOrder")
     ctx.begin_order(before.item)
     try:
         panel.act(
             "buy" + quote.layout,
-            lambda v: _quote(v, before) == quote and order_allowed(ctx, window, order),
+            lambda v: (
+                _quote(v, before) == quote
+                and receivable(panel, before.item)
+                and order_allowed(ctx, window, order)
+            ),
             restrict=quote.button,
         )
         panel.wait("result")
@@ -167,15 +173,16 @@ def _exchange(ctx, options, window, item, limit, balances):
             before.cost,
             before.balance,
             options.limits[item],
-            options.budgets.get(before.currency, 0),
+            options.budgets.get(before.currency),
         )
-        if options.spend and not order_allowed(ctx, window, order):
+        purchase = options.spend and receivable(panel, item)
+        if purchase and not order_allowed(ctx, window, order):
             ctx.note(item, "insufficient", window.due, **before.values())
             return window.due
         kind = panel.act(spec["icon"], lambda v: offer(v, item) == before, restrict=before.icon)
         view = panel.view(kind)
         quote = _quote(view, before)
-        if not quote or not options.spend:
+        if not quote or not purchase:
             _cancel(panel, view, before)
             if not quote:
                 ctx.note(item, "mismatch", window.due)

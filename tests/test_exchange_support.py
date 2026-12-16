@@ -27,6 +27,16 @@ def context(tmp_path, task="ExchangeShopWeekly", now=NOW):
     return ctx
 
 
+def simulated_checkout(tmp_path, task="ExchangeShopWeekly", now=NOW):
+    """Exercise settlement with a simulated receipt path, leaving the shipped catalog untouched."""
+    ctx = context(tmp_path, task, now)
+    panel = ctx.panel
+    extras = {**panel.catalog["extras"], "receipt_dialog": {"calibrated": True}}
+    panel.catalog = {**panel.catalog, "extras": extras}
+    panel.spec = msgspec.structs.replace(panel.spec, catalog=panel.catalog)
+    return ctx
+
+
 class Screen:
     width = 1280
 
@@ -196,7 +206,7 @@ def test_safe_island_entry_and_clear_selection(tmp_path):
     craft.visit(ctx, CRAFT)
     assert not p.inputs
     island.controls["lab"].pop()
-    craft.visit(ctx, replace(CRAFT, spend=False))
+    craft.visit(ctx, replace(CRAFT, budgets={"mana": 0}))
     assert p.inputs == ["select", "open", "close", "unselect"]
     assert ctx.receipt("Reappraisal").status == "quoted"
     assert not ctx.ledger.cycles and not ctx.ledger.pending
@@ -204,7 +214,7 @@ def test_safe_island_entry_and_clear_selection(tmp_path):
 
 @pytest.mark.parametrize("case", ["quota", "materials", "threshold", "rounding"])
 def test_craft_insufficient_never_substitutes(tmp_path, case):
-    ctx = context(tmp_path, "WeeklyCraft")
+    ctx = simulated_checkout(tmp_path, "WeeklyCraft")
     if case == "threshold":
         before = recipe(balance=250)
     elif case == "rounding":
@@ -218,7 +228,7 @@ def test_craft_insufficient_never_substitutes(tmp_path, case):
         before.rows[0] = (amount, before.rows[0][1])
     panel = workshop(ctx, before)
     keys = ("Reappraisal", "AncientReappraisal") if case != "quota" else CRAFT.order
-    craft.visit(ctx, Options(keys, dict.fromkeys(keys, 1), True, {"mana": 1000}))
+    craft.visit(ctx, Options(keys, dict.fromkeys(keys, 1), True, {"mana": 0}))
     assert ctx.receipt("Reappraisal").status == ("exhausted" if case == "quota" else "insufficient")
     assert not ctx.receipt("AncientReappraisal") and "make" not in panel.inputs
     assert not ctx.ledger.cycles and not ctx.ledger.pending
@@ -226,8 +236,8 @@ def test_craft_insufficient_never_substitutes(tmp_path, case):
 
 @pytest.mark.parametrize("item", ["Reappraisal", "AncientReappraisal"])
 def test_craft_confirmed_once_and_aggregate_threshold(tmp_path, item):
-    ctx = context(tmp_path, "WeeklyCraft")
-    options = Options((item,), {item: 1}, True, {"mana": 1000})
+    ctx = simulated_checkout(tmp_path, "WeeklyCraft")
+    options = Options((item,), {item: 1}, True, {"mana": 0})
     before, after = (recipe(item=item, price=100, spent=n) for n in (0, 1))
     p = workshop(ctx, before, after)
     craft.visit(ctx, options)
@@ -235,7 +245,7 @@ def test_craft_confirmed_once_and_aggregate_threshold(tmp_path, item):
     assert ctx.receipt(item).status == "crafted"
     current = ctx.store.read().cycles[ctx.task]
     assert current.counts == {item: 1} and current.spent == {"mana": 100} and current.opening_mana == 1000
-    restored = context(tmp_path, "WeeklyCraft")
+    restored = simulated_checkout(tmp_path, "WeeklyCraft")
     p = workshop(restored, after)
     craft.visit(restored, options)
     assert not p.inputs
@@ -245,7 +255,7 @@ def test_craft_confirmed_once_and_aggregate_threshold(tmp_path, item):
 
 @pytest.mark.parametrize("bad", ["stock", "debit", "materials", "cost", "limit", "input", "left"])
 def test_craft_incomplete_evidence_retains_intent(tmp_path, bad):
-    ctx = context(tmp_path, "WeeklyCraft")
+    ctx = simulated_checkout(tmp_path, "WeeklyCraft")
     before, after = recipe(), recipe(spent=1)
     p = workshop(ctx, before, after)
     if bad == "input":
@@ -300,9 +310,9 @@ def test_unknown_craft_order_and_clock_boundary_stop_before_any_input(tmp_path):
     assert not panel.observed and not panel.inputs and not ctx.ledger.pending
 
 
-@pytest.mark.parametrize("budget", [{}, {"mana": 0}, {"mana": 1}, {"mana": 49}])
-def test_craft_requires_explicit_weekly_mana_budget(tmp_path, budget):
-    ctx = context(tmp_path, "WeeklyCraft")
+@pytest.mark.parametrize("budget", [{}, {"mana": 1}, {"mana": 49}])
+def test_craft_missing_or_insufficient_budget(tmp_path, budget):
+    ctx = simulated_checkout(tmp_path, "WeeklyCraft")
     panel = workshop(ctx, recipe())
     craft.visit(ctx, replace(CRAFT, budgets=budget))
     assert "make" not in panel.inputs and not ctx.ledger.pending and not ctx.ledger.cycles
@@ -311,7 +321,7 @@ def test_craft_requires_explicit_weekly_mana_budget(tmp_path, budget):
 def test_craft_weekly_budget_survives_restart(tmp_path):
     opts = replace(CRAFT, limits={"Reappraisal": 2}, budgets={"mana": 99})
     for index in range(2):
-        ctx = context(tmp_path, "WeeklyCraft")
+        ctx = simulated_checkout(tmp_path, "WeeklyCraft")
         panel = workshop(ctx, recipe(spent=index), recipe(spent=index + 1))
         craft.visit(ctx, opts)
         assert panel.inputs.count("make") == 1 - index
@@ -332,6 +342,27 @@ def test_revoked_calibration_prevents_spending(tmp_path, field, monkeypatch):
     with pytest.raises(Takeover, match="UncalibratedOrder"):
         plan(ctx, opts)
     assert not ctx.panel.inputs and not ctx.ledger.pending
+
+
+@pytest.mark.parametrize("revoke_at", ["intent", "input"])
+def test_craft_rechecks_authorization_before_intent_and_input(tmp_path, revoke_at):
+    ctx = simulated_checkout(tmp_path, "WeeklyCraft")
+    panel = workshop(ctx, recipe(), recipe(spent=1))
+    ctx._authorize = lambda: revoke_at == "input" and not ctx.ledger.pending
+    with pytest.raises(Takeover, match="OrderAuthorizationChanged"):
+        craft.visit(ctx, replace(CRAFT, budgets={"mana": 0}))
+    assert "make" not in panel.inputs and not ctx.ledger.cycles
+    assert bool(ctx.store.read().pending) == (revoke_at == "input")
+
+
+@pytest.mark.parametrize("receipt", [{}, {"calibrated": False}, {"calibrated": 1}])
+def test_weekly_craft_currently_only_checks_the_recipe(tmp_path, receipt):
+    ctx = context(tmp_path, "WeeklyCraft")
+    panel = workshop(ctx, recipe(), recipe(spent=1))
+    panel.catalog = {**panel.catalog, "extras": {"receipt_dialog": receipt}}
+    craft.visit(ctx, CRAFT)
+    assert ctx.receipt("Reappraisal").status == "quoted"
+    assert "make" not in panel.inputs and not ctx.ledger.pending and not ctx.ledger.cycles
 
 
 @pytest.mark.parametrize(

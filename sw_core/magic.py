@@ -1,6 +1,6 @@
 """Timed shops share a single, purpose-isolated, one-offer checkout."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
 from sw_core import magic_view as visual
@@ -44,7 +44,8 @@ class Options:
             seen.add(key)
             if limit and self.mode in catalog["items"][key]["shops"] and spec.reads[key].calibrated:
                 active[key] = limit
-        return active
+        title = spec.ocr.get(spec.signals[self.mode + "_title"])
+        return active if title and title.calibrated else {}
 
 
 def _open(panel, mode):
@@ -100,11 +101,16 @@ def _account(ctx, window):
 
 
 def _permit(ctx, window, options, order):
-    if options.quote_only or order.currency != "mana" or not order_allowed(ctx, window, order):
+    if (
+        options.quote_only
+        or order.currency != "mana"
+        or options.plan(ctx.panel.spec).get(order.item) != order.limit
+        or not _receivable(ctx.panel, order.item)
+    ):
         return False
-    cycle = _account(ctx, window)
-    spent = cycle.spent.get(order.currency, 0) if cycle else 0
-    return spent + order.cost <= options.mana_budget
+    if order.budget is None:
+        order = replace(order, budget=options.mana_budget)
+    return order.budget == options.mana_budget and order_allowed(ctx, window, order)
 
 
 def _unpaid(ctx, window, slot):
@@ -199,13 +205,21 @@ def _settle(ctx, window, shelf, offer, order, trail):
 
 def _receivable(panel, item):
     layout = panel.catalog["items"][item].get("receipt")
-    if any(
-        not field.calibrated for name, field in panel.spec.reads.items() if name not in panel.catalog["items"]
+    reads = panel.spec.reads
+    if not layout or any(
+        not field.calibrated for name, field in reads.items() if name not in panel.catalog["items"]
     ):
         return False
-    return layout and all(
-        panel.spec.reads[key].calibrated
-        for key in ("price_prompt", "price_check", layout + "_title", layout + "_received", layout + "_total")
+    return all(
+        key in reads and reads[key].calibrated
+        for key in (
+            item,
+            "price_prompt",
+            "price_check",
+            layout + "_title",
+            layout + "_received",
+            layout + "_total",
+        )
     )
 
 
@@ -273,18 +287,18 @@ def _scan(ctx, options, plan, window, shelf):
                 _cancel(ctx, shelf, slot)
                 ctx.note("quote_" + key, "unverified", slot=slot)
                 return
-            order = Order(key, "mana", 1, offer.cost, shelf.wallet.low, limit)
-            approved = _permit(ctx, window, options, order) and _receivable(panel, key)
-            if approved:
+            order = Order(key, "mana", 1, offer.cost, shelf.wallet.low, limit, options.mana_budget)
+            preview = options.quote_only or not _receivable(panel, key)
+            if not preview and _permit(ctx, window, options, order):
                 # Keep the quoted amount and item across power loss as well as the pending intent.
                 ctx.note("quote_" + key, "verified", window.due, **_evidence(offer, shelf.wallet))
                 shelf = _checkout(ctx, window, options, shelf, offer, order, trail)
                 expected_held = offer.held + offer.quantity
             else:
                 _cancel(ctx, shelf, slot)
-                status = "quoted" if options.quote_only else "blocked"
+                status = "quoted" if preview else "blocked"
                 ctx.note("quote_" + key, status, window.due, **_evidence(offer, shelf.wallet))
-                if not options.quote_only:
+                if not preview:
                     return
             left -= 1
 

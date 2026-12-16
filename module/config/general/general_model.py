@@ -42,5 +42,6 @@ LITERAL_GameDevice_DeviceChange = t.Literal['ChooseProfile', 'KeepCurrent']
 
 
 class GameDevice(a.GroupBase):
-    Serial: str = ''
+    Serial: str = 'auto'
+    AdbPath: str = ''
     DeviceChange: LITERAL_GameDevice_DeviceChange = 'ChooseProfile'

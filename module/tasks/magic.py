@@ -11,8 +11,8 @@ class MagicTasks:
 
     def _visit(self, mode):
         plan = self.config.Magic
-        items = tuple((item, getattr(plan, "Limit" + item)) for item in plan.ItemOrder)
-        options = magic.Options(mode, items, plan.QuoteOnly, plan.ManaBudget)
+        items = tuple((item, getattr(plan, "Quantity" + item)) for item in plan.ItemOrder)
+        options = magic.Options(mode, items, quote_only=False, mana_budget=plan.ManaBudget)
         self.config.inspect_front("magic", magic.visit, options)
 
     @alasio_task("MagicShopIsland")

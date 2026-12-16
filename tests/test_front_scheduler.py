@@ -32,13 +32,17 @@ def init(host, monkeypatch, names):
         assert not cfg.is_task_enabled(task)
         cfg.cross_set(task, "Scheduler", "Enable", True)
     for task, group, key, value in (
-        ("IslandHarvest", "Harvest", "ExtractorHours", 2),
+        ("IslandHarvest", "Harvest", "CollectMana", False),
+        ("IslandHarvest", "Harvest", "CollectCrystal", False),
+        *(("ArenaNPC", "Rival", f"AllowN{i}", False) for i in range(3, 10)),
+        ("ArenaNPC", "Rival", "MaxFights", 1),
+        *(("DailyFreebies", "Free", k, False) for k in ("Gift", "Rift", "Friends", "Guild", "Rewards")),
         ("ArenaNPC", "Rival", "AllowN1", True),
         ("ArenaNPC", "Rival", "AllowN2", True),
         ("DailyFreebies", "Free", "Wish", True),
         ("GuildMaze", "Maze", "DailyLamps", 1),
         ("GuildMaze", "Maze", "AllowSpeed", True),
-        ("GuildMaze", "Maze", "RuneOrder", "violent>swift"),
+        ("GuildMaze", "Maze", "ChestPolicy", "order"),
         (GAP, "Gap", "Essence", True),
         ("FarmAmeriaLucky", "Farming", "Target", "Giant"),
         ("FarmDimension", "Farming", "Target", "Dimension"),
@@ -342,6 +346,9 @@ def test_revoke_suboption_after_queue_selection(
 ):
     panels = init(scheduler, monkeypatch, [task])
     cfg = scheduler.config
+    if task == "DailyMission":
+        cfg.cross_set(task, group, "ClaimRows", False)
+        cfg.cross_set(task, group, "ClaimTiers", False)
     cfg.cross_set(task, group, option, initial)
     real_switch = scheduler._on_task_switch
 

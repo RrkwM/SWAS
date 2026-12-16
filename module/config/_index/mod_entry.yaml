@@ -65,7 +65,7 @@ Update:
 Config:
   # Config version the data of the mod is at
   # Generated from the version files of the update folder, do not edit
-  version: 0
+  version: 1
   # Library config version the data of the mod is at
   # Generated from the version files of the library, do not edit
   alasio_version: 0
