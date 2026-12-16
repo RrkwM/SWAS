@@ -13,7 +13,9 @@
 
 **SWAS** (*Summoners War Automation Suite*) is a Windows automation assistant for *Summoners War: Sky Arena* (Simplified Chinese client), built as an [Alasio](https://github.com/LmeSzinc/Alasio) `self_mod` powered by [MaaFramework v6](https://github.com/MaaXYZ/MaaFramework).
 
-《魔灵召唤》是一款运营十余年的深度刷子手游，真正有趣的是配符文、打 RTA 和公会策略，而不是每天机械重复点收菜、清副本。**SWAS** 打破传统的“一键日常单线程脚本”思路，以**资源获取与真实冷却节拍**为核心，将游戏拆分为 **20 个独立原子模块**，结合魔灵独有的**「连战最小化」后台挂机机制**实现单线程双轨协同——让连战在后台稳步刷本的同时，前台无缝穿插收菜、限时 NPC、世界首领、迷宫、试炼之塔与商店巡检。
+《魔灵召唤》是一款运营十余年的深度刷子手游，真正有趣的是配符文、打 RTA 和公会策略，而不是每天机械重复点收菜、清副本。
+
+**SWAS** 打破传统的“一键日常单线程脚本”思路，以**资源获取与真实冷却节拍**为核心，将游戏拆分为 **20 个独立原子模块**，结合魔灵独有的 **「连战最小化」后台挂机机制** 实现单线程双轨协同——让连战在后台稳步刷本的同时，前台无缝穿插收菜、限时 NPC、世界首领、迷宫、试炼之塔与商店巡检。
 
 > **当前状态**：已完成 **Phase 0–4 洁净室开发、离线全量回归（1,637 项自动化测试 / 1,440 个 Pipeline 节点 / 261 张公共 UI 模板）及真机实测校准**，包括连续多批无人值守连战 + 前台穿插与试炼之塔穿插实测。所有玩法默认关闭，零侵入、不改客户端文件。
 
@@ -169,31 +171,17 @@ SWAS 将业务状态与交易账本原子保存在 `runtime/<配置文件身份�
 
 ## 三层架构与双轨调度
 
-```text
-┌─────────────────────────────────────────────────────────────┐
-│ Alasio 2.0.8 (Pinned External Wheel, Svelte 5 WebUI)        │
-│ YAML → Codegen → msgspec → SQLite/msgpack → AlasioScheduler │
-└────────────────────────────┬────────────────────────────────┘
-                             │ @alasio_task 薄胶水注册
-┌────────────────────────────▼────────────────────────────────┐
-│ module/ 宿主适配层                                          │
-│ main.py (生命周期/预留/purchase_guard) · device.py (MaaDevice)│
-│ tasks/*.py (每项约 10–25 行，零业务决策)                    │
-└──────────────┬───────────────────────────────┬──────────────┘
-               │ 纯业务请求与结果              │ BGR→RGB / 预览 / 错误帧
-┌──────────────▼───────────────────────┐       │
-│ sw_core/ 领域防腐核 (零 import alasio)│       │
-│ state.py (StateStore v4 CAS 账本)     │       │
-│ cycles.py (周期窗口/ManaTrail/核账)   │       │
-│ commission.py · planning.py · refill  │       │
-│ 各原子玩法与公共导航/服务模块         │       │
-└──────────────┬───────────────────────┘       │
-               ▼                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ MaaFramework v6.0.0 (Resource + Tasker + FrameBridge + ADB) │
-│ assets/resource/ (分域 manifest + 分语言 pipeline + 模板)    │
-└─────────────────────────────────────────────────────────────┘
-```
+Alasio 2.0.8 提供 Svelte 5 WebUI 和单线程调度器 `AlasioScheduler`。YAML 配置生成 `msgspec` 模型，配置数据通过 SQLite 和 msgpack 持久化。
+
+| 层次 | 主要入口 | 职责 |
+| :--- | :--- | :--- |
+| **宿主适配** | `module/main.py`、`module/tasks/`、`module/device.py` | 通过 `@alasio_task` 注册任务，管理生命周期、体力预留与 `purchase_guard`，把业务结果交还调度器。 |
+| **业务核心** | `sw_core/` 下的 `commission.py`、`planning.py`、`refill.py` 等 | 负责玩法、导航、连战规划和补体。`state.py` 管理 `StateStore` v4 账本，`cycles.py` 通过 `ManaTrail` 核对周期内的魔力石支出。 |
+| **识别与操作** | MaaFramework v6.0.0、`assets/resource/` | `Resource` 加载按领域拆分的清单、分语言 Pipeline 和模板。`Tasker` 执行流程，通过 ADB 控制设备。 |
+
+**任务流**从调度器进入 `module/tasks/`，由 `sw_core/` 决定下一步操作。游戏客户端在后台运行最小化连战，调度器可在两次巡检之间安排前台任务。
+
+**画面流**由 `FrameBridge` 转交给 `MaaDevice`。每张截图从 BGR 转为 RGB 后更新缓存和错误帧队列，按需发送到 WebUI 预览。
 
 - **绝对单向依赖**：`sw_core/` 严禁导入 `alasio` 或 `module`，并受 `tests/test_foundation.py` AST 静态门禁强制约束。
 - **数据驱动反硬编码**：所有入口、有向页面图、干扰动作、OCR 规则、简中文本与相对偏移统一声明在 `assets/resource/`，通过 `tests/test_resources.py` AST 检查与**整包全节点改名变异测试**防止 Python 硬编码漂移。
