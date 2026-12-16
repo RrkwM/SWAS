@@ -95,6 +95,13 @@ def test_self_mod_contract():
         "FarmAmeriaLucky",
         "FarmDimension",
         "FarmEnergyDump",
+        "IslandHarvest",
+        "DailyFreebies",
+        "ArenaNPC",
+        "WorldBoss",
+        "GuildMaze",
+        "DailyMission",
+        "FarmDailyGap",
     }
     assert all(callable(getattr(Scheduler, name)) for name in names | {"StopGame", "StopDevice", "GotoMain"})
     for path in CONFIG.rglob("*.json"):

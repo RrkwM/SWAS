@@ -6,7 +6,18 @@
       "farm/farm_i18n.json"
     ],
     "config": {
-      "task": ["FarmAmeriaLucky", "FarmDimension", "FarmEnergyDump"],
+      "task": ["FarmAmeriaLucky", "FarmDimension", "FarmEnergyDump", "FarmDailyGap"],
+      "group": []
+    }
+  },
+  "front": {
+    "file": "front/front_config.json",
+    "i18n": [
+      "alasio/alasio_i18n.json",
+      "front/front_i18n.json"
+    ],
+    "config": {
+      "task": ["IslandHarvest", "ArenaNPC", "DailyFreebies", "WorldBoss", "GuildMaze", "DailyMission"],
       "group": []
     }
   },

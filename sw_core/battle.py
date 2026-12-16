@@ -14,6 +14,7 @@ class MaaBattlePort:
         self.reset_visit()
 
     def reset_visit(self):
+        self.single = None
         self.source = None
         self.quality_quote = None
         self.preparation = None
@@ -96,6 +97,8 @@ class MaaBattlePort:
         if stage.kind == "full":
             return stage
         stage = self._select(stage, target, wanted)
+        if wanted.level:
+            return self._chapter(stage, target, wanted, source)
         stable = 0
         for _ in range(self.spec.max_scrolls):
             stage.require(target=target, region=wanted.region, cleared=True, fight=True)
@@ -109,6 +112,22 @@ class MaaBattlePort:
                 self.preparation = source.fields | stage.fields | dict(loot=wanted.loot, highest=True)
                 return self._step("fight", stage)
         raise Takeover("UnstableFloorList")
+
+    def _chapter(self, stage, target, wanted, source):
+        from sw_core.gap import chapter_quote, same_quote
+
+        step = self.spec.commands[wanted.fight]
+        quote = chapter_quote(Reader(self.spec, self.runtime.observation()), wanted, step.control)
+        box, price = quote
+        self.preparation = source.fields | dict(
+            target=target, floor=wanted.level, loot=wanted.loot, highest=True, cleared=True, price=price
+        )
+        return self._step(
+            wanted.fight,
+            stage,
+            restrict=box,
+            verify=lambda reader: same_quote(quote, chapter_quote(reader, wanted, step.control)),
+        )
 
     def _select(self, stage, target, wanted):
         control = self.spec.commands[wanted.select].control
@@ -131,10 +150,10 @@ class MaaBattlePort:
             stage = self._step("more_stages", stage)
         raise Takeover("MissingTargetRow")
 
-    def _start(self, source):
-        if not self.preparation:
+    def _start(self, source, admit):
+        if not self.preparation or not admit:
             raise Takeover("StalePreparation")
-        current = self._step("start", source)
+        current = self._step("start", source, verify=lambda _: admit())
         self.preparation = None
         if current.kind == "full":
             return current
@@ -173,15 +192,22 @@ class MaaBattlePort:
     def act(self, command, source, **params):
         if command in {"find_refill", "claim_mail", "quote_refill", "pay_refill", "leave_refill"}:
             return self.refill.perform(command, source, **params)
+        if command == "prepare_single":
+            from sw_core.gap import SingleRun
+
+            self.single = SingleRun(self)
+            return self.single.prepare(source, params["target"])
+        if self.single and command in ("leave_single", "start_single", "close_single"):
+            return self.single.act(command, source, admit=params.get("admit"))
         if command == "prepare":
             return self._prepare(source, params["target"])
         if command == "start":
-            return self._start(source)
+            return self._start(source, params.get("admit"))
         if command == "leave":
             current = self._step("leave_" + source.kind, source)
             self.preparation = None
-            if current.kind == "floors":
-                current = self._step("leave_floors", current)
+            if current.kind in ("floors", "chapter"):
+                current = self._step("leave_" + current.kind, current)
             if current.kind == "panel":
                 current = self._step("leave_panel", current)
             return current

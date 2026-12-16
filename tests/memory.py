@@ -9,6 +9,31 @@ from maa.controller import CustomController
 
 from module.device import MaaDevice
 from sw_core.resources import BUNDLE
+from sw_core.state import Batch
+
+
+def active_ticket(now, ticket="ticket", *, pool="normal", size=10, cost=8, progress=1):
+    """Explicit simulated client-side repeat. These fields are normally written by Commission."""
+    stamp = int(now.timestamp())
+    return Batch(
+        ticket,
+        "online",
+        "running",
+        task="Background",
+        target="Giant" if pool == "normal" else "Dimension",
+        floor="highest",
+        pool=pool,
+        loot="rune",
+        size=size,
+        cost=cost,
+        progress=progress,
+        started=stamp - 30,
+        observed_at=stamp - 20,
+        due=stamp + 480,
+        pre_energy=400,
+        pre_capacity=120,
+        minimized=True,
+    )
 
 
 class MemoryController(CustomController):

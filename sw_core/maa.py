@@ -6,12 +6,12 @@ import numpy as np
 from maa.controller import Controller, CustomController
 from maa.custom_recognition import CustomRecognition
 from maa.define import LoggingLevelEnum
-from maa.pipeline import JOCR, JOr
+from maa.pipeline import JOCR, JColorMatch, JOr
 from maa.resource import Resource
 from maa.tasker import Tasker
 
 from sw_core.contracts import CaptureError, Evidence, Takeover, UnknownPage
-from sw_core.resources import BUNDLE, INPUTS, PASSIVE, Manifest
+from sw_core.resources import BUNDLE, INPUTS, PASSIVE, Manifest, node_domains
 
 
 class FrameBridge(CustomController):
@@ -118,14 +118,48 @@ class Recognition:
         items = hit.raw_detail[0]["detail"]["filtered"]
         return [item["box"] for item in items]
 
-    def text(self, field, box):
+    def covers(self, area):
+        for left, y, w, h in area.regions:
+            x = self.width // 2 + left
+            if x < 0 or x + w > self.width or y < 0 or y + h > self.image.shape[0]:
+                return False
+            params = JColorMatch(
+                roi=[x, y, w, h],
+                lower=[list(area.lower)],
+                upper=[list(area.upper)],
+                count=max(1, int(w * h * area.coverage)),
+                connected=False,
+            )
+            result = self.recognize("ColorMatch", params, self.image)
+            if not result or not result.hit:
+                return False
+        return True
+
+    def _ocr(self, field, box):
         x, y, w, h = field.roi
-        x += box[0] if box else (self.width if field.origin == "right" else self.width // 2)
+        x += box[0] if box else ({"left": 0, "right": self.width, "center": self.width // 2}[field.origin])
         y += box[1] if box else 0
         if x < 0 or y < 0 or x + w > self.width or y + h > self.image.shape[0]:
             raise Takeover("OutsideCapture")
         params = JOCR(roi=[x, y, w, h], only_rec=field.only_rec, threshold=field.threshold)
-        result = self.recognize("OCR", params, self.image)
+        return self.recognize("OCR", params, self.image)
+
+    def items(self, field, box):
+        """Keep line geometry for row association, including labels with no counter."""
+        result = self._ocr(field, box)
+        if not result or not result.hit:
+            return []
+        matches = [
+            (match, tuple(token.box))
+            for token in result.filtered_results
+            if (match := field.parse(token.text))
+        ]
+        if field.require_all and len(matches) != len(result.all_results):
+            raise Takeover("PartialField")
+        return matches
+
+    def text(self, field, box):
+        result = self._ocr(field, box)
         if result and result.hit:
             vertical = field.axis == "vertical"
             tokens = sorted(result.filtered_results, key=lambda it: it.box[int(vertical)])
@@ -160,11 +194,13 @@ class Runtime:
             inputs = set()
             links = {}
             stops = set()
+            recognizers = {}
             for name in nodes:
                 details = self.resource.get_node_data(name)
                 if not details:
                     raise ValueError("Unavailable node")
                 action = details["action"]["type"]
+                recognizers[name] = details["recognition"]["param"]
                 links[name] = [step["name"] for step in details["next"]]
                 if action == "StopTask":
                     # Maa v6 expands an omitted max_hit to UINT32_MAX.
@@ -177,18 +213,27 @@ class Runtime:
                     raise ValueError("Unreviewed action")
             self.manifest = Manifest.load(directory, nodes, inputs)
             self.manifest.validate_flow(links, stops)
+            self.manifest.validate_domains(node_domains(directory), links, recognizers)
+            self.overlay_rules = self.manifest.overlay_rules(recognizers)
             spec = self.manifest.battle
             rules = spec.region_rules()
             if rules and not self.resource.override_pipeline(rules):
                 raise ValueError("Invalid regional OCR")
-            for cmd in spec.commands.values():
+            for workflow, cmd in self.manifest.bindings():
                 act = self.resource.get_node_data(links[cmd.entry][-1])
                 reco = act["recognition"]
                 args = reco["param"]
+                params = act["action"]["param"]
+                if cmd.offset and act["action"]["type"] != "Click":
+                    raise ValueError("Unexpected offset")
+                if params.get("target", True) is not True or tuple(params.get("target_offset", [0] * 4)) != (
+                    cmd.offset or (0, 0, 0, 0)
+                ):
+                    raise ValueError("Misplaced input")
                 if (
                     reco["type"] != "And"
                     or args["box_index"] != 0
-                    or args["all_of"] != [cmd.control, spec.scenes[cmd.source], spec.guard]
+                    or args["all_of"] != [cmd.control, workflow.scenes[cmd.source], spec.guard]
                     or act["max_hit"] != 1
                     or act["repeat"] != 1
                     or act["inverse"]
@@ -237,12 +282,39 @@ class Runtime:
         return Recognition(self.bridge.cached_image, recognize)
 
     def checked(self, transition, check, *, restrict=None):
+        spec = next((spec for spec, cmd in self.manifest.bindings() if cmd == transition), None)
+        if spec is None:
+            raise Takeover("UnboundTransition")
+        if restrict is not None:
+            if (
+                not isinstance(restrict, (tuple, list))
+                or len(restrict) != 4
+                or any(type(n) is not int for n in restrict)
+            ):
+                raise Takeover("UnverifiedAnchor")
+            x, y, w, h = restrict
+            if min(x, y) < 0 or min(w, h) <= 0:
+                raise Takeover("UnverifiedAnchor")
+            restrict = tuple(restrict)
+
+        def bounded(frame):
+            if restrict is not None:
+                dx, dy, _, _ = transition.offset or (0, 0, 0, 0)
+                if not (
+                    0 <= x + min(0, dx)
+                    and x + w + max(0, dx) <= frame.width
+                    and 0 <= y + min(0, dy)
+                    and y + h + max(0, dy) <= frame.image.shape[0]
+                ):
+                    return False
+            return check(frame)
+
         self.guard.verified = False
-        self.guard.check = check
+        self.guard.check = bounded
         try:
             proof = self.run(
                 transition.entry,
-                {self.manifest.battle.scenes[t] for t in transition.targets},
+                {spec.scenes[t] for t in transition.targets},
                 restrict=restrict,
             )
             if not self.guard.verified:
@@ -264,8 +336,9 @@ class Runtime:
         if self.bridge.input_failed:
             raise Takeover("InputUnconfirmed")
         overrides = self.manifest.overrides(handle_common_popups)
+        overrides.update(self.overlay_rules.get(entry, {}))
         if restrict is not None:
-            transitions = self.manifest.battle.commands.values()
+            transitions = (cmd for _, cmd in self.manifest.bindings())
             step = next((cmd for cmd in transitions if cmd.entry == entry), None)
             if (
                 not step

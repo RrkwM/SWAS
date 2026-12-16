@@ -65,6 +65,7 @@ class Script:
         if command == "minimize":
             ticket = self.store.read().batch
             assert ticket.status == "running" and ticket.due > ticket.started
+            assert not ticket.minimized
         if command == "select_preset" and source.kind == "result":
             state = self.store.read()
             assert state.batch.status == "settling" and state.batch.wins == 29 and state.pending
@@ -172,6 +173,31 @@ def test_minimize_must_be_confirmed_without_intermediate_input(tmp_path):
     with pytest.raises(Takeover, match="UnconfirmedExit"):
         blocked.visit()
     assert blocked.store.read().protect_online
+    assert not blocked.store.read().batch.minimized
+
+
+@pytest.mark.parametrize("already_running", [False, True])
+def test_interrupted_handoff_preserves_owner_but_blocks_foreground_until_success(tmp_path, already_running):
+    from tests.test_mission import context
+
+    if already_running:
+        assert launch(tmp_path).batch.minimized
+        blocked = Script(tmp_path, active(), ("minimize", active()))
+    else:
+        blocked = Script(tmp_path, ready(), ("start", active()), ("minimize", active()))
+    with pytest.raises(Takeover, match="UnconfirmedExit"):
+        blocked.visit(now=NOW + timedelta(seconds=30))
+    failed = blocked.store.read()
+    assert not failed.batch.minimized and failed.protect_online
+    with pytest.raises(Takeover, match="BusyLane"):
+        context(store=blocked.store, now=NOW + timedelta(minutes=1))
+    resumed = Script(tmp_path, active(), ("minimize", IDLE))
+    resumed.visit(now=NOW + timedelta(seconds=60))
+    assert resumed.inputs == ["minimize"]
+    assert (
+        context(store=resumed.store, now=NOW + timedelta(minutes=1)).ledger.batch.ticket
+        == failed.batch.ticket
+    )
 
 
 @pytest.mark.parametrize(
@@ -201,12 +227,14 @@ def test_minimize_must_be_confirmed_without_intermediate_input(tmp_path):
         ready(),
     ],
 )
-def test_untrusted_resume_has_no_inputs_or_ledger_changes(tmp_path, screen):
+def test_untrusted_resume_only_revokes_handoff_without_inputs(tmp_path, screen):
     state = launch(tmp_path)
     resumed = Script(tmp_path, screen, policy=replace(POLICY, sell_own_batch=True, clear_on_full=True))
     with pytest.raises(Takeover):
         resumed.visit(now=NOW + timedelta(minutes=30))
-    assert not resumed.inputs and resumed.store.read() == state
+    assert not resumed.inputs and resumed.store.read() == update(
+        state, revision=state.revision + 1, batch=update(state.batch, minimized=False)
+    )
 
 
 @pytest.mark.parametrize(
@@ -512,6 +540,10 @@ def test_resume_requires_monotonic_time_progress_and_luck(tmp_path):
         check = Script(tmp_path, frame, policy=replace(POLICY, sell_own_batch=True))
         with pytest.raises(Takeover):
             check.visit(now=when)
+        if when >= later and snapshot.batch.minimized:
+            snapshot = update(
+                snapshot, revision=snapshot.revision + 1, batch=update(snapshot.batch, minimized=False)
+            )
         assert not check.inputs and check.store.read() == snapshot
 
 

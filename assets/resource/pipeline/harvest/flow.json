@@ -1,0 +1,14 @@
+{
+  "HvTemple": {"recognition": "TemplateMatch", "template": "common/harvest/temple.png", "roi": [334, 132, 774, 392], "method": 5, "threshold": 0.8},
+  "HvEnergy": {"recognition": "TemplateMatch", "template": ["common/harvest/energy.png", "common/harvest/energy_alt.png"], "roi": [318, 110, 945, 455], "method": 5, "threshold": 0.87},
+  "HvMana": {"recognition": "TemplateMatch", "template": "common/harvest/mana.png", "roi": [318, 110, 945, 455], "method": 5, "threshold": 0.86},
+  "HvGem": {"recognition": "TemplateMatch", "template": "common/harvest/gem.png", "roi": [318, 110, 945, 455], "method": 5, "threshold": 0.86},
+
+  "HvReinspect": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "Island"], "timeout": 1400, "post_delay": 680},
+  "HvEnergyEnter": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "HvCollectEnergy"], "timeout": 650},
+  "HvManaEnter": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "HvCollectMana"], "timeout": 650},
+  "HvGemEnter": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "HvCollectGem"], "timeout": 650},
+  "HvCollectEnergy": {"recognition": "And", "all_of": ["HvEnergy", "Island", "RbFresh"], "action": "Click", "target_method": "Center", "max_hit": 1, "post_delay": 950, "next": ["Island"]},
+  "HvCollectMana": {"recognition": "And", "all_of": ["HvMana", "Island", "RbFresh"], "action": "Click", "target_method": "Center", "max_hit": 1, "post_delay": 950, "next": ["Island"]},
+  "HvCollectGem": {"recognition": "And", "all_of": ["HvGem", "Island", "RbFresh"], "action": "Click", "target_method": "Center", "max_hit": 1, "post_delay": 950, "next": ["Island"]}
+}

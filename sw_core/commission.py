@@ -7,9 +7,9 @@ from datetime import datetime, timedelta
 from msgspec.structs import replace
 
 from sw_core.contracts import BattlePort, Policy, Screen, Takeover, verify_energy
-from sw_core.planning import BATCH_SIZES, Plan, _expired, _reached, _validate, decide
+from sw_core.planning import Plan, _expired, _reached, _validate, confirmed_online, decide, require_gap
 from sw_core.services import Services
-from sw_core.state import Batch, Ledger, StateStore, Totals
+from sw_core.state import Batch, Ledger, Receipt, StateStore, Totals
 
 RECHECK = timedelta(minutes=15)
 NEXT_VISIT = timedelta(seconds=30)
@@ -17,7 +17,7 @@ NEXT_VISIT = timedelta(seconds=30)
 
 def _same_batch(frame: Screen, batch: Batch) -> int:
     frame.require(target=batch.target, floor=batch.floor, size=batch.size, pool=batch.pool)
-    for key, value in (("loot", batch.loot), ("price", batch.cost)):
+    for key, value in (("loot", batch.loot), ("price", batch.cost), ("capacity", batch.pre_capacity)):
         if key in frame.fields:
             frame.require(**{key: value})
     done = frame.number("done")
@@ -37,6 +37,26 @@ def _result(frame: Screen, batch: Batch) -> tuple[int, int]:
     if done < batch.size and not (reason == "full" or (reason == "defeat" and failed)):
         raise Takeover("UnverifiedEarlyEnd")
     return done, done - failed
+
+
+def _gap_balance(ledger, batch, frame, drop):
+    """A long run can include regeneration, drops and confirmed grants.
+
+    The first debit was checked exactly. Here reject contradictions without
+    treating net balance as the attempt counter or inventing a per-run refund.
+    """
+    frame.require(capacity=batch.pre_capacity)
+    energy = frame.number("energy")
+    attempts = max(1, _same_batch(frame, batch))
+    available = batch.pre_energy - ledger.front_spent
+    minimum = available - attempts * batch.cost
+    # Regeneration may reach capacity before a drop. After that point each
+    # further fight adds at most the excess of its drop over the ticket price.
+    ceiling = max(
+        minimum + attempts * drop, batch.pre_capacity + drop + (attempts - 1) * max(0, drop - batch.cost)
+    )
+    if energy < minimum or (not ledger.possible_credit and energy > ceiling):
+        raise Takeover("UnexplainedDailyEnergy")
 
 
 def _today(ledger: Ledger, now: datetime) -> Ledger:
@@ -117,27 +137,27 @@ class Commission:
                 return _timestamp(batch.due, now) if batch.due > stamp else now + RECHECK
             # A crash between intent and positive acknowledgement cannot authorize a retry.
             if (
-                batch.status != "running"
-                or not batch.task
-                or not batch.ticket.strip()
-                or batch.pre_energy is None
-                or batch.pre_energy < batch.cost
-                or not batch.pre_capacity
+                not confirmed_online(ledger, now)
                 or (plan.mode == "lucky" and batch.pre_luck is None)
-                or not batch.floor.strip()
-                or not batch.target.strip()
-                or batch.size not in BATCH_SIZES
-                or not batch.cost
-                or batch.ticket == ledger.last_ticket
-                or batch.wins is not None
-                or batch.sale_done
-                or not 0 < batch.started <= batch.observed_at <= stamp
-                or batch.due <= batch.observed_at
+                or (plan.mode == "daily_gap") != bool(batch.mission_row)
+                or (
+                    batch.mission_row
+                    and (
+                        batch.target != plan.target
+                        or batch.loot != plan.loot
+                        or batch.snapshot_at != plan.snapshot_at
+                    )
+                )
             ):
                 peek = getattr(self.port, "peek", None)
                 if peek:
                     peek()
                 raise Takeover("UnconfirmedTicket")
+            # Opening the repeat panel ends the preceding foreground handoff.
+            # Do this before any navigation, including a read that might fail.
+            if batch.minimized:
+                batch = replace(batch, minimized=False)
+                ledger = self.store.save(replace(ledger, batch=batch))
             frame = self.port.read()
             if self.clock:
                 observed = self.clock()
@@ -145,6 +165,8 @@ class Commission:
                     raise Takeover("InvalidClock")
                 now = observed
             ledger = _today(ledger, now)
+            if batch.mission_row and frame.kind in {"result", "running"}:
+                _gap_balance(ledger, batch, frame, self.services.catalog["max_energy_drop"])
             if (
                 frame.kind in {"result", "running"}
                 and int(now.timestamp()) == batch.observed_at
@@ -156,6 +178,8 @@ class Commission:
             return self._delegate(ledger, batch, frame, now, plan.seconds)
 
         _validate(plan)
+        if plan.mode == "daily_gap":
+            require_gap(plan, ledger, now)
         today = _today(ledger, now)
         if today is not ledger:
             ledger = self.store.save(today) if ledger.day else today
@@ -181,7 +205,9 @@ class Commission:
         if frame.kind == "full":
             raise Takeover("UnownedInterception")
         if frame.kind == "panel":
-            frame = self._act(ledger, "prepare", frame, target=plan.target)
+            frame = self._act(
+                ledger, "prepare_single" if plan.size == 1 else "prepare", frame, target=plan.target
+            )
             if frame.kind == "full":
                 return self._clear(frame, current_time(), ledger.revision)
         if frame.kind != "ready":
@@ -193,7 +219,7 @@ class Commission:
             frame = switched
             decision = decide(plan, frame, ledger, self.policy, now)
         if decision == "done":
-            self._exit(ledger, frame)
+            self._exit(ledger, frame, "leave_single" if plan.size == 1 else "leave")
             cost = frame.number("price") * plan.size
             if _reached(plan, ledger, self.policy, cost, now) or (
                 plan.mode == "lucky" and frame.number("luck") == 0
@@ -229,14 +255,18 @@ class Commission:
 
         luck = (
             frame.number("luck")
-            if plan.pool == "normal" and (plan.mode == "lucky" or "luck" in frame.fields)
+            if plan.pool == "normal"
+            and plan.loot != "story"
+            and (plan.mode in ("lucky", "daily_gap") or "luck" in frame.fields)
             else None
         )
         now = current_time()
+        if plan.mode == "daily_gap":
+            require_gap(plan, ledger, now)
         stamp = int(now.timestamp())
         intent = Batch(
             secrets.token_hex(16),
-            "online",
+            "single" if plan.size == 1 else "online",
             "starting",
             task=plan.task,
             target=plan.target,
@@ -249,13 +279,27 @@ class Commission:
             pre_luck=luck,
             pre_energy=frame.number("energy"),
             pre_capacity=frame.number("capacity", 1),
+            mission_row=plan.loot if plan.mode == "daily_gap" else "",
+            prior=plan.prior,
+            snapshot_at=plan.snapshot_at,
         )
         last_luck = ledger.last_luck if plan.pool == "dimension" else luck
         ledger = self.store.save(
             replace(ledger, batch=intent, day=now.date().isoformat(), last_luck=last_luck)
         )
-        current_time()
-        active = self._act(ledger, "start", frame)
+
+        def admit():
+            # Maa can wait for a source scene after this intent was saved.
+            # Resolve both the clock and the ledger again on the input frame.
+            if self.store.read() != ledger:
+                raise Takeover("StaleVisit")
+            current_time()
+            return True
+
+        admit()
+        if plan.size == 1:
+            return self._single(ledger, intent, frame, now, admit)
+        active = self._act(ledger, "start", frame, admit=admit)
         if active.kind == "full":
             # Only a full interception returned directly by this start is eligible.
             active.require(inventory="rune")
@@ -286,6 +330,8 @@ class Commission:
         if frame.kind != "running":
             raise Takeover("MissingBattle")
         progress = _same_batch(frame, batch)
+        if max(1, progress) < ledger.paid_floor:
+            raise Takeover("MissingPaidEntries")
         if "sold" in frame.fields:
             frame.require(sold=False)
         luck, minimum, maximum = _luck(ledger, batch, frame, now)
@@ -309,10 +355,13 @@ class Commission:
             )
         )
         self._exit(active, frame, "minimize")
+        self.store.save(replace(active, batch=replace(active.batch, minimized=True)))
         return target
 
     def _settle(self, ledger: Ledger, batch: Batch, frame: Screen, now: datetime) -> datetime:
         done, wins = _result(frame, batch)
+        if done < ledger.paid_floor:
+            raise Takeover("MissingPaidEntries")
         if frame.flag("sold"):
             raise Takeover("AlreadySold")
         luck, _, _ = _luck(ledger, batch, frame, now, wins)
@@ -339,9 +388,81 @@ class Commission:
             replace(
                 latest,
                 batch=None,
+                paid_floor=0,
+                front_spent=0,
+                possible_credit=False,
                 last_ticket=batch.ticket,
                 last_luck=luck,
                 totals={**latest.totals, batch.task: updated},
+                **self._credit(latest, batch, wins, now),
             )
         )
         return now + NEXT_VISIT
+
+    def _single(self, ledger, intent, ready, now, admit):
+        # No repeat toggle or guessed N/10 stop. One normal battle, under the same
+        # exclusive slot until a matching result and verified return to the map.
+        result = self._act(ledger, "start_single", ready, admit=admit)
+        if result.kind != "single_result" or _same_batch(result, intent) != 1:
+            raise Takeover("UnverifiedSingle")
+        result.require(won=True)
+        marked = replace(intent, status="settling", progress=1, wins=1)
+        ledger = self.store.save(replace(ledger, batch=marked))
+        self._exit(ledger, result, "close_single")
+        # The victory animation carries no balance. Reopen the shared idle panel
+        # after returning to the map, without starting another battle.
+        check = self.port.read()
+        if check.kind != "panel":
+            raise Takeover("UnconfirmedSingleReturn")
+        check.require(pool=intent.pool, capacity=intent.pre_capacity)
+        # A victory has already been observed. The returned wallet includes
+        # monster drops as well as a possible recovery tick after paying.
+        minimum = intent.pre_energy - intent.cost
+        maximum = minimum + self.services.catalog["max_energy_drop"] + int(minimum < intent.pre_capacity)
+        if not minimum <= check.number("energy") <= maximum:
+            raise Takeover("UnverifiedEnergy")
+        self._exit(ledger, check)
+        after = self.clock() if self.clock else now
+        if after.utcoffset() is None or after < now:
+            raise Takeover("InvalidClock")
+        if intent.pre_luck is not None and now.date() == after.date():
+            check.require(luck=max(0, intent.pre_luck - intent.cost))
+        ledger = _today(ledger, after)
+        total = ledger.totals.get(intent.task, Totals())
+        updated = Totals(total.batches + 1, total.wins + 1, total.energy + intent.cost)
+        self.store.save(
+            replace(
+                ledger,
+                batch=None,
+                last_ticket=intent.ticket,
+                last_luck=None,
+                totals={**ledger.totals, intent.task: updated},
+                **self._credit(ledger, intent, 1, after),
+            )
+        )
+        return after + NEXT_VISIT
+
+    @staticmethod
+    def _credit(ledger, batch, wins, now):
+        if not batch.mission_row:
+            return {}
+        if _timestamp(batch.started, now).date() != now.date():
+            # A cross-reset victory cannot be assigned to either day's list by inference.
+            previous = ledger.daily or ledger.daily_floor
+            today = now.date().isoformat()
+            return dict(daily=None, daily_floor=previous if previous and previous.day == today else None)
+        if batch.prior + wins > 10 or batch.mission_row != batch.loot:
+            raise Takeover("ExcessDailyRuns")
+        entry = Receipt(
+            now.date().isoformat(),
+            int(now.timestamp()),
+            "settled",
+            values={
+                "observed": batch.snapshot_at,
+                "prior": batch.prior,
+                "credited": batch.prior + wins,
+                "wins": wins,
+            },
+        )
+        group = {**ledger.receipts.get(batch.task, {}), batch.mission_row: entry}
+        return dict(receipts={**ledger.receipts, batch.task: group})

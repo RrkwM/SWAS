@@ -5,6 +5,7 @@ import msvcrt
 import os
 import tempfile
 from contextlib import contextmanager
+from datetime import timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -18,7 +19,7 @@ Token = Annotated[str, msgspec.Meta(min_length=1, max_length=128)]
 
 class Batch(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
     ticket: Token
-    mode: Literal["online", "scout"]
+    mode: Literal["online", "scout", "single"]
     status: Literal["starting", "running", "settling"]
     task: str = ""
     target: str = ""
@@ -38,12 +39,75 @@ class Batch(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaul
     observed_at: Count = 0
     min_wins: Count = 0
     max_wins: Count = 0
+    mission_row: str = ""
+    prior: Count = 0
+    snapshot_at: Count = 0
+    minimized: bool = False
 
 
 class Totals(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
     batches: Count = 0
     wins: Count = 0
     energy: Count = 0
+
+
+class Receipt(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
+    """Per-item evidence, including cooldowns which can span several reset boundaries."""
+
+    day: Token
+    observed_at: Count
+    status: Token
+    due: Count = 0
+    values: dict[Token, Count] = msgspec.field(default_factory=dict)
+
+
+class MissionRow(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
+    current: Count
+    target: Annotated[int, msgspec.Meta(gt=0)]
+    claimed: bool
+    dungeon: str = ""
+
+
+class DailySnapshot(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
+    day: Token
+    observed_at: Count
+    expires_at: Count
+    rows: dict[Token, MissionRow]
+    points: Count
+    rewards: dict[Token, bool]
+
+    def valid(self, now, catalog=None) -> bool:
+        if now.utcoffset() is None:
+            return False
+        return (
+            self.day == now.date().isoformat()
+            and now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+            <= self.observed_at
+            <= now.timestamp()
+            < self.expires_at
+            and self.expires_at
+            == int((now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+            and len(self.rows) == 10
+            and len(self.rewards) == 5
+            and 0 <= self.points <= 100
+            and all(
+                key.isdecimal() and (not value or int(key) <= self.points)
+                for key, value in self.rewards.items()
+            )
+            and (
+                catalog is None
+                or (
+                    {k: row.target for k, row in self.rows.items()} == catalog["targets"]
+                    and self.rewards.keys() == {str(t) for t in catalog["tiers"]}
+                    and self.rows["luck_one"].current
+                    == min(self.rows["luck_one"].target, self.rows["luck_two"].current)
+                )
+            )
+            and all(
+                0 <= row.current <= row.target and (not row.claimed or row.current == row.target)
+                for row in self.rows.values()
+            )
+        )
 
 
 class Ledger(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defaults=True):
@@ -58,6 +122,16 @@ class Ledger(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defau
     foreground: dict[str, Count] = msgspec.field(default_factory=dict)
     last_ticket: Token | None = None
     last_luck: Count | None = None
+    receipts: dict[Token, dict[Token, Receipt]] = msgspec.field(default_factory=dict)
+    daily: DailySnapshot | None = None
+    # While a rescan is in progress the last verified counts can only veto
+    # regressions. They no longer authorize new farming.
+    daily_floor: DailySnapshot | None = None
+    # Lower bound for entries already debited on the active ordinary batch.
+    # Foreground visits can observe a debit before the next repeat-panel poll.
+    paid_floor: Count = 0
+    front_spent: Count = 0
+    possible_credit: bool = False
 
     @property
     def protect_online(self):
@@ -66,10 +140,19 @@ class Ledger(msgspec.Struct, frozen=True, forbid_unknown_fields=True, omit_defau
     def require_reconciled(self):
         if self.pending is not None or self.bag_lock is not None:
             raise LedgerError("PendingConfirmation")
+        if self.daily is not None and self.daily_floor is not None:
+            raise LedgerError("AmbiguousDailyEvidence")
+        if (self.paid_floor or self.front_spent or self.possible_credit) and (
+            not self.batch
+            or self.batch.mode != "online"
+            or self.batch.pool != "normal"
+            or self.paid_floor > self.batch.size
+        ):
+            raise LedgerError("UnboundDebit")
 
 
 class Envelope(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
-    version: Literal[1, 2]
+    version: Literal[1, 2, 3]
     profile: str
     data: Ledger
     sha256: str
@@ -99,7 +182,7 @@ class StateStore:
         except (OSError, msgspec.DecodeError, ValueError, TypeError, OverflowError) as exc:
             raise LedgerError("LedgerUnavailable") from exc
 
-    def _pack(self, data: Ledger, version=2) -> bytes:
+    def _pack(self, data: Ledger, version=3) -> bytes:
         digest = hashlib.sha256(msgspec.json.encode([version, self.profile, data])).hexdigest()
         return msgspec.json.encode(Envelope(version, self.profile, data, digest))
 
@@ -117,6 +200,25 @@ class StateStore:
             legacy = msgspec.json.decode(raw)["data"]
             if len(legacy) != 4 or (record.data.batch and len(legacy["batch"]) != 3):
                 raise LedgerError("InvalidLegacyLedger")
+        if record.version < 3 and (
+            record.data.receipts
+            or record.data.paid_floor
+            or record.data.front_spent
+            or record.data.possible_credit
+            or record.data.daily is not None
+            or record.data.daily_floor is not None
+            or (
+                record.data.batch
+                and (
+                    record.data.batch.mode == "single"
+                    or record.data.batch.mission_row
+                    or record.data.batch.prior
+                    or record.data.batch.snapshot_at
+                    or record.data.batch.minimized
+                )
+            )
+        ):
+            raise LedgerError("InvalidLegacyLedger")
         return record.data
 
     def read(self) -> Ledger:

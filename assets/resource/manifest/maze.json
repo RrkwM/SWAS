@@ -1,0 +1,79 @@
+{
+  "activities": {
+    "maze": {
+      "catalog": {"lamps": 5, "spacing": 62, "team_size": 5, "recheck_minutes": 45, "max_pan": 4, "limit": 10, "threshold": 300, "period": 14},
+      "scenes": {"world": "World", "island": "Island", "entering": "MzEntering", "board": "MzBoard", "room": "MzRoom", "locked": "MzLocked", "ready": "MzReady", "won": "MzWon", "lost": "MzLost", "automatic": "MzOn", "manual": "MzOff", "chest": "MzChest", "rune": "MzRune", "cycle": "MzCycle", "awarded": "MzAwarded"},
+      "signals": {"entry": "MzEntry", "lamp_on": "MzLampOn", "lamp_off": "MzLampOff", "open": "MzOpen", "done": "MzDone", "protected": "MzProtected", "test": "MzTest", "easy": "MzEasy", "speed": "MzSpeed", "delay": "MzDelay", "speed_info": "MzSpeedInfo", "delay_info": "MzDelayInfo", "prize": "MzPrize", "bolt": "MzBolt", "team": "MzTeam", "start": "MzStart", "manual": "MzOff", "automatic": "MzOn", "choice": "MzChoice", "rune_x": "MzRuneExit", "exit": "MzReturn", "room_x": "MzClose", "claim": "MzClaim", "taken": "MzTaken", "confirm": "MzYes", "map_labels": "MzMapLabels", "battle": "MzBattle", "unsafe": "MzUnsafe"},
+      "commands": {
+        "east": {"entry": "MzEast", "source": "world", "control": "MzMapLabels", "targets": ["world"]},
+        "west": {"entry": "MzWest", "source": "world", "control": "MzMapLabels", "targets": ["world"]},
+        "locate": {"entry": "MzLocate", "source": "world", "control": "MzEntry", "targets": ["entering", "board"]},
+        "enter": {"entry": "MzEnter", "source": "entering", "control": "MzYes", "targets": ["board"]},
+        "inspect": {"entry": "MzInspect", "source": "board", "control": "MzOpen", "targets": ["locked", "room"]},
+        "dismiss": {"entry": "MzDismiss", "source": "locked", "control": "MzOk", "targets": ["board"]},
+        "cancel": {"entry": "MzCancel", "source": "room", "control": "MzClose", "targets": ["board"]},
+        "prepare": {"entry": "MzPrepare", "source": "room", "control": "MzBattle", "targets": ["ready"]},
+        "cancelReady": {"entry": "MzCancelReady", "source": "ready", "control": "MzEnd", "targets": ["room", "board"]},
+        "launch": {"entry": "MzLaunch", "source": "ready", "control": "MzStart", "targets": ["won", "lost", "automatic", "manual"]},
+        "enable": {"entry": "MzEnable", "source": "manual", "control": "MzOff", "targets": ["won", "lost", "automatic"]},
+        "award": {"entry": "MzAward", "source": "won", "control": "MzSuccess", "targets": ["chest", "room", "board"]},
+        "choose": {"entry": "MzChoose", "source": "chest", "control": "MzChoice", "targets": ["rune"], "offset": [0, -45, 0, 0]},
+        "keep": {"entry": "MzKeep", "source": "rune", "control": "MzRuneExit", "targets": ["room", "board"]},
+        "rewards": {"entry": "MzRewards", "source": "board", "control": "MzPrize", "targets": ["cycle"]},
+        "collect": {"entry": "MzCollect", "source": "cycle", "control": "MzClaim", "targets": ["awarded"]},
+        "closeRewards": {"entry": "MzCloseRewards", "source": "cycle", "control": "MzClose", "targets": ["board"]},
+        "leave": {"entry": "MzLeave", "source": "board", "control": "MzReturn", "targets": ["world", "island"]},
+        "closeAwarded": {"entry": "MzCloseAwarded", "source": "awarded", "control": "MzClose", "targets": ["board"]}
+      },
+      "waits": {
+        "result": {"entry": "MzWaitResult", "targets": ["won", "lost"]}
+      },
+      "local_stops": ["MzUnsafe"]
+    }
+  },
+  "primary_inputs": {
+    "MzEastDo": "task",
+    "MzWestDo": "task",
+    "MzLocateDo": "task",
+    "MzEnterDo": "task",
+    "MzInspectDo": "task",
+    "MzDismissDo": "task",
+    "MzCancelDo": "task",
+    "MzPrepareDo": "task",
+    "MzCancelReadyDo": "task",
+    "MzLaunchDo": "task",
+    "MzEnableDo": "task",
+    "MzAwardDo": "task",
+    "MzChooseDo": "task",
+    "MzKeepDo": "task",
+    "MzRewardsDo": "task",
+    "MzCollectDo": "task",
+    "MzCloseRewardsDo": "task",
+    "MzLeaveDo": "task",
+    "MzCloseAwardedDo": "task"
+  },
+  "public_entries": {
+    "MzWaitResult": {"role": "wait"},
+    "MzEast": {"role": "task"},
+    "MzWest": {"role": "task"},
+    "MzLocate": {"role": "task"},
+    "MzEnter": {"role": "task"},
+    "MzInspect": {"role": "task"},
+    "MzDismiss": {"role": "task"},
+    "MzCancel": {"role": "task"},
+    "MzPrepare": {"role": "task"},
+    "MzCancelReady": {"role": "task"},
+    "MzLaunch": {"role": "task"},
+    "MzEnable": {"role": "task"},
+    "MzAward": {"role": "task"},
+    "MzChoose": {"role": "task"},
+    "MzKeep": {"role": "task"},
+    "MzRewards": {"role": "task"},
+    "MzCollect": {"role": "task"},
+    "MzCloseRewards": {"role": "task"},
+    "MzLeave": {"role": "task"},
+    "MzCloseAwarded": {"role": "task"}
+  },
+  "center_bands": ["MzDanger", "MzSpend", "MzPrompt", "MzYes", "MzLampOn", "MzLampOff", "MzLockInfo", "MzOk", "MzDetails", "MzClose", "MzProtected", "MzTest", "MzEasy", "MzSpeed", "MzDelay", "MzSpeedInfo", "MzDelayInfo", "MzBattle", "MzStage", "MzSuccess", "MzFailure", "MzTitle", "MzLoot", "MzBox", "MzPick", "MzChoice", "MzRuneExit", "MzRuneName", "MzStoneName", "MzSale", "MzPower", "MzLegacy", "MzPersonal"],
+  "vertical_lists": []
+}

@@ -1,0 +1,66 @@
+HarvestPlan:
+  args:
+    ExtractorHours: {value: 0, ge: 0, le: 24}
+    ExtractorOffset: {value: ""}
+    FountainHours: {value: 0, ge: 0, le: 24}
+    FountainOffset: {value: ""}
+    AncientHours: {value: 0, ge: 0, le: 24}
+    AncientOffset: {value: ""}
+    ForestHours: {value: 0, ge: 0, le: 24}
+    ForestOffset: {value: ""}
+    MineHours: {value: 0, ge: 0, le: 24}
+    MineOffset: {value: ""}
+    GiantHours: {value: 0, ge: 0, le: 24}
+    GiantOffset: {value: ""}
+    DragonHours: {value: 0, ge: 0, le: 24}
+    DragonOffset: {value: ""}
+
+RivalPlan:
+  args:
+    RivalOrder:
+      dt: filter-order
+      value: N1 > N2 > N3 > N4 > N5 > N6 > N7 > N8 > N9
+      option: [N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    AllowN1: false
+    AllowN2: false
+    AllowN3: false
+    AllowN4: false
+    AllowN5: false
+    AllowN6: false
+    AllowN7: false
+    AllowN8: false
+    AllowN9: false
+    WingReserve: {value: 0, ge: 0}
+    MaxFights: {value: 1, ge: 1, le: 9}
+
+FreePlan:
+  args:
+    Wish: false
+    Gift: false
+    Rift: false
+    Friends: false
+    FriendLimit: {value: 5, ge: 1, le: 50}
+    Guild: false
+    Rewards: false
+
+BossPlan:
+  args:
+    Mode: {value: single, option: [single, triple]}
+    FillEmpty: false
+
+MazePlan:
+  args:
+    DailyLamps: {value: 0, ge: 0, le: 5}
+    ReservePerLamp: {value: 5, ge: 0}
+    AllowSpeed: false
+    AllowDelay: false
+    UnsafeRoom: {value: stop, option: [stop, skip]}
+    RuneOrder: {value: ""}
+    ClaimCycle: false
+
+MissionPlan:
+  args:
+    ClaimRows: false
+    ClaimTiers: false
+    SummonUnknown: false
+    EnhanceRune: false

@@ -1,0 +1,45 @@
+{
+  "activities": {
+    "gap": {
+      "reads": {
+        "chapter": {"roi": [-260, 0, 520, 98], "pattern": "(.+)", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["[-—－【】\\[\\]（）()]", ""], ["加伦", "加仑"]], "calibrated": false, "anchor": ""},
+        "dungeons": {"roi": [-315, 131, 630, 483], "pattern": "(.+地下城)", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": false, "anchor": "", "axis": "vertical"},
+        "floors": {"roi": [-833, 142, 633, 505], "pattern": "地下(\\d+)层", "origin": "right", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": false, "anchor": "", "axis": "vertical"},
+        "level": {"roi": [-560, 124, 611, 504], "pattern": "(?:\\d+[.、])?(.+)", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["[-—－【】\\[\\]（）()]", ""], ["加伦", "加仑"]], "calibrated": false, "anchor": "", "axis": "vertical"},
+        "difficulty": {"roi": [-421, 5, 384, 157], "pattern": "(普通|困难|地狱)", "origin": "right", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": false, "anchor": ""},
+        "price": {"roi": [0, -47, 94, 45], "pattern": "([1-9]\\d?)", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": false, "anchor": ""},
+        "title": {"roi": [-270, 0, 540, 72], "pattern": "(.+)", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["[-—－【】\\[\\]（）()]", ""], ["加伦", "加仑"]], "calibrated": false, "anchor": ""},
+        "amount": {"roi": [35, -2, 62, 54], "pattern": "([1-9]\\d?)", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": false, "anchor": ""},
+        "victory": {"roi": [-341, 116, 682, 144], "pattern": "(.+)", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["[-—－【】\\[\\]（）()]", ""], ["加伦", "加仑"]], "calibrated": false, "anchor": ""}
+      },
+      "ocr": {
+        "SgRepeat": {"calibrated": false},
+        "SgRecharge": {"calibrated": false},
+        "SgCairos": {"calibrated": false},
+        "SgCairosTitle": {"calibrated": false},
+        "SgDungeon": {"calibrated": false},
+        "SgFloorTitle": {"calibrated": false},
+        "SgLevel": {"calibrated": false},
+        "SgUnit": {"calibrated": false},
+        "SgCleared": {"calibrated": false},
+        "SgFight": {"calibrated": false},
+        "SgGaren": {"calibrated": false},
+        "SgGarenTitle": {"calibrated": false},
+        "SgLevelName": {"calibrated": false},
+        "SgReadyTitle": {"calibrated": false},
+        "SgStart": {"calibrated": false},
+        "SgEnd": {"calibrated": false},
+        "SgFee": {"calibrated": false},
+        "SgVictory": {"calibrated": false},
+        "SgDefeat": {"calibrated": false},
+        "SgAward": {"calibrated": false},
+        "SgConfirm": {"calibrated": false},
+        "SgMap": {"calibrated": false},
+        "SgAgain": {"calibrated": false},
+        "SgListName": {"calibrated": false},
+        "SgDragName": {"calibrated": false},
+        "SgDragFloor": {"calibrated": false}
+      }
+    }
+  }
+}

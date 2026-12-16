@@ -33,9 +33,25 @@ class TaskEntryGenerated(AlasioScheduler):
     ========== normal tasks ==========
     """
 
+    def ArenaNPC(self):
+        from module.tasks.front import ForegroundTasks
+        ForegroundTasks(config=self.config, device=self.device).arena()
+
+    def DailyFreebies(self):
+        from module.tasks.front import ForegroundTasks
+        ForegroundTasks(config=self.config, device=self.device).freebies()
+
+    def DailyMission(self):
+        from module.tasks.front import ForegroundTasks
+        ForegroundTasks(config=self.config, device=self.device).mission()
+
     def FarmAmeriaLucky(self):
         from module.tasks.farm import FarmTasks
         FarmTasks(config=self.config, device=self.device).lucky()
+
+    def FarmDailyGap(self):
+        from module.tasks.farm import FarmTasks
+        FarmTasks(config=self.config, device=self.device).daily_gap()
 
     def FarmDimension(self):
         from module.tasks.farm import FarmTasks
@@ -45,6 +61,14 @@ class TaskEntryGenerated(AlasioScheduler):
         from module.tasks.farm import FarmTasks
         FarmTasks(config=self.config, device=self.device).ordinary()
 
+    def GuildMaze(self):
+        from module.tasks.front import ForegroundTasks
+        ForegroundTasks(config=self.config, device=self.device).maze()
+
+    def IslandHarvest(self):
+        from module.tasks.front import ForegroundTasks
+        ForegroundTasks(config=self.config, device=self.device).harvest()
+
     def ProbeAlpha(self):
         from module.tasks.probe import Probes
         Probes(config=self.config, device=self.device).alpha()
@@ -52,3 +76,7 @@ class TaskEntryGenerated(AlasioScheduler):
     def ProbeBeta(self):
         from module.tasks.probe import Probes
         Probes(config=self.config, device=self.device).beta()
+
+    def WorldBoss(self):
+        from module.tasks.front import ForegroundTasks
+        ForegroundTasks(config=self.config, device=self.device).boss()

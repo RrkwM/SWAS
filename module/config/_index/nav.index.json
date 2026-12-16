@@ -21,6 +21,49 @@
       }
     }
   },
+  "front": {
+    "_info": {
+      "i18n": {
+        "zh-CN": "前台任务"
+      }
+    },
+    "card-IslandHarvest-HarvestPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "主岛收菜"
+      }
+    },
+    "card-ArenaNPC-RivalPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "限时对手"
+      }
+    },
+    "card-DailyFreebies-FreePlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "每日免费福利"
+      }
+    },
+    "card-WorldBoss-BossPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "世界首领"
+      }
+    },
+    "card-GuildMaze-MazePlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "公会迷宫"
+      }
+    },
+    "card-DailyMission-MissionPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "每日任务"
+      }
+    }
+  },
   "probe": {
     "_info": {
       "i18n": {
@@ -62,6 +105,12 @@
       "scheduler": true,
       "i18n": {
         "zh-CN": "常规清体"
+      }
+    },
+    "card-FarmDailyGap-GapPlan": {
+      "scheduler": true,
+      "i18n": {
+        "zh-CN": "每日差额补刷"
       }
     }
   }

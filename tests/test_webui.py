@@ -248,3 +248,34 @@ def test_native_preview_canvas(tmp_path):
             page.close()
         browser.close()
     assert set((root / "events.txt").read_text().splitlines()) == {"attached"}
+
+
+def test_foreground_and_gap_cards(tmp_path):
+    """Seven separate disabled schedules and localized grants in the installed WebUI."""
+    root = sandbox(tmp_path / "SWAS")
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome", headless=True)
+        with serve(root, root) as url:
+            page = login(browser, root, url)
+            page.get_by_role("button", name="前台任务", exact=True).click()
+            main = page.get_by_role("main")
+            disabled = main.get_by_role("button", name="已关闭")
+            expect(disabled).to_have_count(6)
+            for label in (
+                "能量提取机间隔（小时）",
+                "允许挑战基安",
+                "收取非体力邮件",
+                "允许空队自动布置",
+                "每盏灯预留体力",
+                "领取当期达标箱",
+                "领取五档积分奖",
+            ):
+                expect(main.get_by_text(label, exact=True)).to_be_visible()
+            expect(main.locator("button[role=checkbox][aria-checked=true]")).to_have_count(0)
+            page.get_by_role("button", name="后台连战", exact=True).click()
+            expect(disabled).to_have_count(4)
+            for label in ("当日属性精髓", "剧情目标", "补差顺序"):
+                expect(main.get_by_text(label, exact=True)).to_be_visible()
+            expect(main.locator("[data-slot=badge]:visible")).to_have_text(["属性精髓", "剧情探访"])
+            page.close()
+        browser.close()

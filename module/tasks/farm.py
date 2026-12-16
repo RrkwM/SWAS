@@ -18,3 +18,7 @@ class FarmTasks:
     @alasio_task("FarmEnergyDump")
     def ordinary(self):
         self.config.inspect_farm("dump")
+
+    @alasio_task("FarmDailyGap")
+    def daily_gap(self):
+        self.config.inspect_farm("daily_gap")

@@ -1,0 +1,586 @@
+{
+  "card-IslandHarvest-HarvestPlan": {
+    "_info": {"group": "HarvestPlan", "arg": "_info", "card": "card-IslandHarvest-HarvestPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "IslandHarvest",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "IslandHarvest",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Harvest": {
+      "ExtractorHours": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "ExtractorHours",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 24
+      },
+      "ExtractorOffset": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "ExtractorOffset",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input",
+        "value": ""
+      },
+      "FountainHours": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "FountainHours",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 24
+      },
+      "FountainOffset": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "FountainOffset",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input",
+        "value": ""
+      },
+      "AncientHours": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "AncientHours",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 24
+      },
+      "AncientOffset": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "AncientOffset",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input",
+        "value": ""
+      },
+      "ForestHours": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "ForestHours",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 24
+      },
+      "ForestOffset": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "ForestOffset",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input",
+        "value": ""
+      },
+      "MineHours": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "MineHours",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 24
+      },
+      "MineOffset": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "MineOffset",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input",
+        "value": ""
+      },
+      "GiantHours": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "GiantHours",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 24
+      },
+      "GiantOffset": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "GiantOffset",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input",
+        "value": ""
+      },
+      "DragonHours": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "DragonHours",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 24
+      },
+      "DragonOffset": {
+        "task": "IslandHarvest",
+        "group": "Harvest",
+        "arg": "DragonOffset",
+        "cls": "HarvestPlan",
+        "i18ngroup": "HarvestPlan",
+        "dt": "input",
+        "value": ""
+      }
+    }
+  },
+  "card-ArenaNPC-RivalPlan": {
+    "_info": {"group": "RivalPlan", "arg": "_info", "card": "card-ArenaNPC-RivalPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "ArenaNPC",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "ArenaNPC",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Rival": {
+      "RivalOrder": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "RivalOrder",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "filter-order",
+        "value": ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9"],
+        "option": ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9"],
+        "layout": "vert"
+      },
+      "AllowN1": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN1",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowN2": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN2",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowN3": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN3",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowN4": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN4",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowN5": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN5",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowN6": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN6",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowN7": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN7",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowN8": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN8",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowN9": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "AllowN9",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "WingReserve": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "WingReserve",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
+      "MaxFights": {
+        "task": "ArenaNPC",
+        "group": "Rival",
+        "arg": "MaxFights",
+        "cls": "RivalPlan",
+        "i18ngroup": "RivalPlan",
+        "dt": "input-int",
+        "value": 1,
+        "ge": 1,
+        "le": 9
+      }
+    }
+  },
+  "card-DailyFreebies-FreePlan": {
+    "_info": {"group": "FreePlan", "arg": "_info", "card": "card-DailyFreebies-FreePlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "DailyFreebies",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "DailyFreebies",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Free": {
+      "Wish": {
+        "task": "DailyFreebies",
+        "group": "Free",
+        "arg": "Wish",
+        "cls": "FreePlan",
+        "i18ngroup": "FreePlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "Gift": {
+        "task": "DailyFreebies",
+        "group": "Free",
+        "arg": "Gift",
+        "cls": "FreePlan",
+        "i18ngroup": "FreePlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "Rift": {
+        "task": "DailyFreebies",
+        "group": "Free",
+        "arg": "Rift",
+        "cls": "FreePlan",
+        "i18ngroup": "FreePlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "Friends": {
+        "task": "DailyFreebies",
+        "group": "Free",
+        "arg": "Friends",
+        "cls": "FreePlan",
+        "i18ngroup": "FreePlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "FriendLimit": {
+        "task": "DailyFreebies",
+        "group": "Free",
+        "arg": "FriendLimit",
+        "cls": "FreePlan",
+        "i18ngroup": "FreePlan",
+        "dt": "input-int",
+        "value": 5,
+        "ge": 1,
+        "le": 50
+      },
+      "Guild": {
+        "task": "DailyFreebies",
+        "group": "Free",
+        "arg": "Guild",
+        "cls": "FreePlan",
+        "i18ngroup": "FreePlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "Rewards": {
+        "task": "DailyFreebies",
+        "group": "Free",
+        "arg": "Rewards",
+        "cls": "FreePlan",
+        "i18ngroup": "FreePlan",
+        "dt": "checkbox",
+        "value": false
+      }
+    }
+  },
+  "card-WorldBoss-BossPlan": {
+    "_info": {"group": "BossPlan", "arg": "_info", "card": "card-WorldBoss-BossPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "WorldBoss",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "WorldBoss",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Boss": {
+      "Mode": {
+        "task": "WorldBoss",
+        "group": "Boss",
+        "arg": "Mode",
+        "cls": "BossPlan",
+        "i18ngroup": "BossPlan",
+        "dt": "select",
+        "value": "single",
+        "option": ["single", "triple"]
+      },
+      "FillEmpty": {
+        "task": "WorldBoss",
+        "group": "Boss",
+        "arg": "FillEmpty",
+        "cls": "BossPlan",
+        "i18ngroup": "BossPlan",
+        "dt": "checkbox",
+        "value": false
+      }
+    }
+  },
+  "card-GuildMaze-MazePlan": {
+    "_info": {"group": "MazePlan", "arg": "_info", "card": "card-GuildMaze-MazePlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "GuildMaze",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "GuildMaze",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Maze": {
+      "DailyLamps": {
+        "task": "GuildMaze",
+        "group": "Maze",
+        "arg": "DailyLamps",
+        "cls": "MazePlan",
+        "i18ngroup": "MazePlan",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0,
+        "le": 5
+      },
+      "ReservePerLamp": {
+        "task": "GuildMaze",
+        "group": "Maze",
+        "arg": "ReservePerLamp",
+        "cls": "MazePlan",
+        "i18ngroup": "MazePlan",
+        "dt": "input-int",
+        "value": 5,
+        "ge": 0
+      },
+      "AllowSpeed": {
+        "task": "GuildMaze",
+        "group": "Maze",
+        "arg": "AllowSpeed",
+        "cls": "MazePlan",
+        "i18ngroup": "MazePlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "AllowDelay": {
+        "task": "GuildMaze",
+        "group": "Maze",
+        "arg": "AllowDelay",
+        "cls": "MazePlan",
+        "i18ngroup": "MazePlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "UnsafeRoom": {
+        "task": "GuildMaze",
+        "group": "Maze",
+        "arg": "UnsafeRoom",
+        "cls": "MazePlan",
+        "i18ngroup": "MazePlan",
+        "dt": "select",
+        "value": "stop",
+        "option": ["stop", "skip"]
+      },
+      "RuneOrder": {
+        "task": "GuildMaze",
+        "group": "Maze",
+        "arg": "RuneOrder",
+        "cls": "MazePlan",
+        "i18ngroup": "MazePlan",
+        "dt": "input",
+        "value": ""
+      },
+      "ClaimCycle": {
+        "task": "GuildMaze",
+        "group": "Maze",
+        "arg": "ClaimCycle",
+        "cls": "MazePlan",
+        "i18ngroup": "MazePlan",
+        "dt": "checkbox",
+        "value": false
+      }
+    }
+  },
+  "card-DailyMission-MissionPlan": {
+    "_info": {"group": "MissionPlan", "arg": "_info", "card": "card-DailyMission-MissionPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "DailyMission",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "DailyMission",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Mission": {
+      "ClaimRows": {
+        "task": "DailyMission",
+        "group": "Mission",
+        "arg": "ClaimRows",
+        "cls": "MissionPlan",
+        "i18ngroup": "MissionPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "ClaimTiers": {
+        "task": "DailyMission",
+        "group": "Mission",
+        "arg": "ClaimTiers",
+        "cls": "MissionPlan",
+        "i18ngroup": "MissionPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "SummonUnknown": {
+        "task": "DailyMission",
+        "group": "Mission",
+        "arg": "SummonUnknown",
+        "cls": "MissionPlan",
+        "i18ngroup": "MissionPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "EnhanceRune": {
+        "task": "DailyMission",
+        "group": "Mission",
+        "arg": "EnhanceRune",
+        "cls": "MissionPlan",
+        "i18ngroup": "MissionPlan",
+        "dt": "checkbox",
+        "value": false
+      }
+    }
+  }
+}

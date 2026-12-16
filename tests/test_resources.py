@@ -24,6 +24,35 @@ def resource_names():
 def assert_data_boundary(source, filename, names, pages):
     # Fold compile-time string joins as well as looking at literal tokens. Ignore docstrings.
     tree = ast.parse(source, filename=filename)
+    re_modules = {"re"}
+    aliases = set()
+    for statement in ast.walk(tree):
+        if isinstance(statement, ast.Import):
+            re_modules.update(a.asname or a.name for a in statement.names if a.name == "re")
+        if isinstance(statement, ast.ImportFrom) and statement.module == "re":
+            aliases.update(a.asname or a.name for a in statement.names)
+
+    def literal(n):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            return n.value
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            left, right = literal(n.left), literal(n.right)
+            if left is not None and right is not None:
+                return left + right
+        if isinstance(n, ast.JoinedStr):
+            parts = []
+            for part in n.values:
+                if isinstance(part, ast.FormattedValue):
+                    if part.conversion != -1 or part.format_spec:
+                        return None
+                    part = part.value
+                text = literal(part)
+                if text is None:
+                    return None
+                parts.append(text)
+            return "".join(parts)
+        return None
+
     docstrings = {
         id(item.body[0].value)
         for item in ast.walk(tree)
@@ -35,40 +64,46 @@ def assert_data_boundary(source, filename, names, pages):
     for node in ast.walk(tree):
         if (
             isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and isinstance(node.func.value, ast.Name)
-            and node.func.value.id == "re"
-            and node.args
-            and isinstance(node.args[0], (ast.Constant, ast.JoinedStr))
+            and (
+                (
+                    isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id in re_modules
+                )
+                or (isinstance(node.func, ast.Name) and node.func.id in aliases)
+            )
+            and any(
+                literal(n) is not None or isinstance(n, ast.JoinedStr)
+                for n in list(node.args[:1]) + [a.value for a in node.keywords if a.arg == "pattern"]
+            )
         ):
             raise AssertionError((filename, node.lineno, "embedded pattern"))
         if isinstance(node, ast.keyword) and node.arg in names | pages:
             raise AssertionError((filename, node.lineno, "embedded identifier"))
-        if isinstance(node, ast.Dict) and any(
-            isinstance(key, ast.Constant) and key.value in {"expected", "replace"} for key in node.keys
-        ):
+        if isinstance(node, ast.Dict) and any(literal(key) in {"expected", "replace"} for key in node.keys):
             raise AssertionError((filename, node.lineno, "embedded OCR rule"))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "dict":
+            for kw in node.keywords:
+                if kw.arg in {"expected", "replace"} and any(
+                    isinstance(n, ast.Constant) for n in ast.walk(kw.value)
+                ):
+                    raise AssertionError((filename, node.lineno, "embedded OCR rule"))
+        if isinstance(node, (ast.BoolOp, ast.Compare)):
+            assert len({literal(n) for n in ast.walk(node)} & pages) < 2, (
+                filename,
+                node.lineno,
+                "embedded route",
+            )
         # A single semantic page key is legitimate for a task requesting navigation.
         # An embedded adjacency table is not. Compile-time dict keys count too.
         if isinstance(node, (ast.Dict, ast.List, ast.Set, ast.Tuple)):
-            literals = {
-                item.value
-                for item in ast.walk(node)
-                if isinstance(item, ast.Constant) and isinstance(item.value, str)
-            }
+            literals = {literal(item) for item in ast.walk(node)}
             assert not literals & pages, (filename, node.lineno, "embedded page table")
-        if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings:
-            tokens = set(re.findall(r"[a-zA-Z0-9_]+", node.value))
-            assert not (tokens & names or node.value in names), (filename, node.lineno, "Pipeline literal")
-            assert not re.search(r"[\u3400-\u9fff]", node.value), (filename, node.lineno, "localized text")
-        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-            if isinstance(node.left, ast.Constant) and isinstance(node.right, ast.Constant):
-                if isinstance(node.left.value, str) and isinstance(node.right.value, str):
-                    assert node.left.value + node.right.value not in names, (
-                        filename,
-                        node.lineno,
-                        "joined identifier",
-                    )
+        value = literal(node)
+        if value is not None and id(node) not in docstrings:
+            tokens = set(re.findall(r"[a-zA-Z0-9_]+", value))
+            assert not (tokens & names or value in names), (filename, node.lineno, "Pipeline literal")
+            assert not re.search(r"[\u3400-\u9fff]", value), (filename, node.lineno, "localized text")
         if isinstance(node, ast.Call) and getattr(node.func, "attr", None) in {
             "post_task",
             "run",
@@ -78,16 +113,13 @@ def assert_data_boundary(source, filename, names, pages):
                 arg.value for arg in node.keywords if arg.arg in {"entry", "name"}
             ]
             for entry in entries:
-                assert not isinstance(entry, (ast.Constant, ast.JoinedStr)), (
+                assert literal(entry) is None and not isinstance(entry, (ast.Constant, ast.JoinedStr)), (
                     filename,
                     node.lineno,
                     "literal entry",
                 )
         if isinstance(node, ast.Compare) and any(
-            isinstance(n, ast.Constant)
-            and isinstance(n.value, str)
-            and n.value.startswith("[JumpBack]")
-            and n.value != "[JumpBack]"
+            (value := literal(n)) and value.startswith("[JumpBack]") and value != "[JumpBack]"
             for n in ast.walk(node)
         ):
             raise AssertionError((filename, node.lineno, "single-target exception"))
@@ -119,8 +151,19 @@ def test_architecture_boundary():
         "if (node,key,dest)==('SyntheticA','next','[JumpBack]SyntheticB'): pass",
         "if step == '[JumpBack]FuturePromo': pass",
         "key='Synthetic'+'B'",
+        "key='Syn'+'thetic'+'B'",
+        "rule=dict(expected=['private'])",
+        "from re import compile as c; c('private')",
+        "import re as engine; engine.compile('private')",
+        "if source=='landing' and dest=='field': pass",
         "text='\\u793c\\u5305'",
         "engine.post_task('future-entry')",
+        "engine.post_task('future-' + 'entry')",
+        "key='[JumpBack]' + 'Synthetic' + 'A'",
+        """x=f'Synthetic{"A"}'""",
+        "ref={'land'+'ing': 'field'[:2]}",
+        "if x == '[JumpBack]' + 'future': pass",
+        "rule={'ex'+'pected': 'pattern'}",
         "engine.post_task(entry='future-entry')",
         "value=re.fullmatch('^coded$', text)",
     ],
@@ -186,6 +229,8 @@ def test_rename_every_node_and_route(tmp_path):
     from tests.test_battle import guarded_action
 
     guarded_action(dev, 1680)
+    for width in (1280, 1680):
+        harvest_marker(dev, width)
 
 
 @pytest.mark.parametrize(
@@ -293,7 +338,7 @@ def test_nested_typed_algorithms_and_swipe(tmp_path):
     hashes.pop("zh_cn/offer_alt.png")
     write_json(inventory, hashes)
     write_json(
-        root / "pipeline/extra/another/controls.json",
+        root / "pipeline/extra/zh_cn/another/controls.json",
         {
             "DragPanel": {
                 "recognition": {
@@ -349,16 +394,19 @@ def test_region_inputs_derive_from_localized_definition(tmp_path):
     root = copy_bundle(tmp_path)
     language = root / "manifest/zh_cn/farm.json"
     fragment = json.loads(language.read_bytes())
-    selector = next(iter(fragment["battle"]["regions"].values()))
-    selector["expected"] = ["^NewArea$"]
+    selectors = fragment["battle"]["regions"]
+    for index, selector in enumerate(selectors.values()):
+        selector["expected"] = [f"^NewArea{index}$"]
     write_json(language, fragment)
     device = device_for(bundle=root)
     spec = device.manifest.battle
     rules = spec.region_rules()
-    assert len(rules) >= 2
-    for key in rules:
-        data = device.runtime.resource.get_node_data(key)["recognition"]["param"]
-        assert data["expected"] == selector["expected"]
+    assert len(rules) == 2 * len(selectors) >= 4
+    for region_id, selector in selectors.items():
+        region = spec.regions[region_id]
+        for key in (spec.commands[region.enter].control, spec.signals[region.header]):
+            data = device.runtime.resource.get_node_data(key)["recognition"]["param"]
+            assert data["expected"] == selector["expected"]
 
 
 @pytest.mark.parametrize("case", ["duplicate", "outside", "unmarked", "truncated", "absolute"])
@@ -388,3 +436,285 @@ def test_reject_invalid_farm_resource_changes(tmp_path, case):
         write_json(file, nodes)
     with pytest.raises(ValueError):
         verify(root)
+
+
+def harvest_marker(dev, width):
+    """Real input on an unmodified foreground flow with every resource symbol renamed."""
+    import cv2
+    import numpy as np
+
+    from sw_core.foreground import Panel
+
+    frame = scene("Island", width=width)
+    x, y = width // 2 + 15, 191
+    patch = cv2.imdecode(
+        np.frombuffer((BUNDLE / "image/common/harvest/energy.png").read_bytes(), np.uint8), 1
+    )
+    h, w = patch.shape[:2]
+    frame[y : y + h, x : x + w] = patch
+    dev.driver.frames.clear()
+    dev.driver.frames.append(frame)
+    dev.driver.inputs.clear()
+
+    def tap(u, v):
+        dev.driver.inputs.append((u, v))
+        dev.driver.frames.clear()
+        dev.driver.frames.append(scene("Island", width=width))
+        return True
+
+    dev.driver.click = tap
+    panel = Panel(dev, "harvest", lambda: None)
+    assert (
+        panel.act("energy", lambda v: v.boxes("energy") == [(x, y, w, h)], restrict=(x, y, w, h)) == "island"
+    )
+    [(u, v)] = dev.driver.inputs
+    assert x <= u < x + w and y <= v < y + h
+    assert panel.wait("settle") == "island"
+
+
+def test_relative_swipes_in_every_activity(tmp_path):
+    """Keep shipping actions, guards and offsets. Use a movable patch for their source controls."""
+    import cv2
+    import numpy as np
+
+    from sw_core.foreground import Panel
+    from sw_core.resources import read_manifest
+
+    root = copy_bundle(tmp_path)
+    pipelines = {p: json.loads(p.read_bytes()) for p in (root / "pipeline").rglob("*.json")}
+    nodes = {key: node for file in pipelines.values() for key, node in file.items()}
+    requests = []
+    marker = "common/harvest/temple.png"
+    patch = cv2.imdecode(np.frombuffer((BUNDLE / "image" / marker).read_bytes(), np.uint8), 1)
+    h, w = patch.shape[:2]
+    for domain, spec in read_manifest(root)["activities"].items():
+        for name, step in spec["commands"].items():
+            action = nodes[nodes[step["entry"]]["next"][-1]]
+            if action.get("action") != "Swipe":
+                continue
+            assert len(step["targets"]) == 1 and step["targets"] == [step["source"]]
+            requests.append((domain, name, action))
+            source = spec["scenes"][step["source"]]
+            replace_symbols = {step["control"], source}
+            if step.get("overlay"):
+                # Preserve the source conjunction and its registered shared symbol.
+                replace_symbols.remove(source)
+                for child in nodes[source]["all_of"]:
+                    replace_symbols.add(nodes[child].get("any_of", [child])[0])
+            for symbol in replace_symbols:
+                n = nodes[symbol]
+                n.clear()
+                n.update(
+                    recognition="TemplateMatch",
+                    template=marker,
+                    roi=[0, 380, 0, 132],
+                    method=5,
+                    threshold=0.94,
+                )
+    assert len(requests) >= 13
+    for path, data in pipelines.items():
+        write_json(path, data)
+    dev = device_for(bundle=root)
+    events = []
+
+    def drag(*event):
+        events.append(event)
+        return True
+
+    dev.driver.swipe = drag
+    for width in (1280, 1680):
+        x, y = width // 2 - w // 2, 430
+        image = np.zeros((720, width, 3), np.uint8)
+        image[y : y + h, x : x + w] = patch
+        dev.driver.frames.clear()
+        dev.driver.frames.append(image)
+        for domain, name, action in requests:
+            p = Panel(dev, domain, lambda: None)
+            events.clear()
+            p.act(name, restrict=(x - 5, y - 5, w + 10, h + 10))
+            [(left, top, right, bottom, duration)] = events
+            ox, oy = x + w // 2, y + h // 2
+            dx, dy = action.get("begin_offset", [0, 0])[:2]
+            ex, ey = action["end_offset"][:2]
+            assert (left - ox, top - oy, right - ox, bottom - oy) == (dx, dy, ex, ey), (
+                domain,
+                name,
+                width,
+                events,
+            )
+            assert 0 <= right < width and 0 <= bottom < 720 and duration > 0
+    assert not dev.driver.inputs
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "missing_pending",
+        "skip_wait",
+        "skip_local",
+        "unowned",
+        "unstacked",
+        "lose_sibling",
+        "single_feature",
+        "move_offset",
+        "undeclared_offset",
+        "surface",
+        "language",
+        "language_fields",
+        "foreign_action",
+        "foreign_wait",
+        "foreign_stop",
+        "foreign_control",
+        "foreign_signal",
+        "foreign_scene",
+        "nested_foreign_control",
+        "foreign_public_condition",
+        "foreign_color_filter",
+    ],
+)
+def test_foreground_domain_mutations_fail_closed(tmp_path, case):
+    from sw_core.resources import read_manifest
+
+    root = copy_bundle(tmp_path)
+    data = read_manifest(root)
+    group = data["interference"]["common"]
+    arena = data["activities"]["arena"]
+    command = arena["commands"]["againPick"]
+    maze = data["activities"]["maze"]
+    hub = root / "manifest/hub.json"
+    sources = {p: json.loads(p.read_bytes()) for p in (root / "pipeline").rglob("*.json")}
+    nodes = {k: v for content in sources.values() for k, v in content.items()}
+    if case == "foreign_public_condition":
+        nodes["Begin"]["all_of"] = [data["activities"]["boss"]["commands"]["start_three"]["control"]]
+    elif case == "foreign_color_filter":
+        nodes["ArStrike"]["color_filter"] = "WbSelected1"
+    elif case in ("foreign_action", "foreign_wait", "foreign_stop"):
+        key = {
+            "foreign_action": nodes[command["entry"]]["next"][-1],
+            "foreign_wait": arena["waits"]["result"]["entry"],
+            "foreign_stop": arena["local_stops"][0],
+        }[case]
+        source = next(file for file, content in sources.items() if key in content)
+        sources[root / "pipeline/maze/moved.json"] = {key: sources[source].pop(key)}
+    elif case in ("foreign_control", "foreign_signal", "foreign_scene", "nested_foreign_control"):
+        other = data["activities"]["boss"]
+        control = other["commands"]["start_three"]["control"]
+        path = root / "manifest/arena.json"
+        fragment = json.loads(path.read_bytes())
+        wf = fragment["activities"]["arena"]
+        action = nodes[nodes[command["entry"]]["next"][-1]]
+        if case == "foreign_control":
+            wf["commands"]["againPick"]["control"] = control
+            action["all_of"][0] = control
+        elif case == "foreign_signal":
+            wf["signals"]["extra"] = control
+        elif case == "foreign_scene":
+            wf["scenes"]["extra"] = other["scenes"][other["commands"]["start_three"]["source"]]
+        else:
+            sources[root / "pipeline/arena/proxy.json"] = {
+                "ExtraEvidence": {"recognition": "Or", "any_of": [control]}
+            }
+            wf["commands"]["againPick"]["control"] = "ExtraEvidence"
+            action["all_of"][0] = "ExtraEvidence"
+        write_json(path, fragment)
+    elif case == "missing_pending":
+        entry = data["activities"]["mission"]["commands"]["draw"]["entry"]
+        nodes[entry]["next"].remove(data["mandatory_stops"][0])
+    elif case in ("skip_wait", "skip_local"):
+        entry = maze["waits"]["result"]["entry"]
+        nodes[entry]["next"].remove(group["barrier"] if case == "skip_wait" else maze["local_stops"][0])
+    elif case == "unowned":
+        j = json.loads(hub.read_bytes())
+        del j["interference"]["common"]["owned"][arena["scenes"]["again"]]
+        write_json(hub, j)
+    elif case == "unstacked":
+        nodes[command["entry"]]["next"].remove(group["guard"])
+    elif case == "lose_sibling":
+        shared = group["owned"][arena["scenes"]["again"]]
+        parent = next(k for k in nodes[group["barrier"]]["any_of"] if shared in nodes[k].get("any_of", []))
+        nodes[parent]["any_of"] = [shared]
+    elif case == "single_feature":
+        node = nodes[arena["scenes"]["again"]]
+        node["all_of"] = node["all_of"][:1]
+    elif case in ("move_offset", "undeclared_offset"):
+        entry = maze["commands"]["choose" if case == "move_offset" else "collect"]["entry"]
+        nodes[nodes[entry]["next"][-1]]["target_offset"] = [7, -42, 0, 0]
+    elif case == "surface":
+        path = root / "manifest/freebies.json"
+        j = json.loads(path.read_bytes())
+        j["activities"]["freebies"]["surfaces"] = {
+            "invalid": {
+                "regions": [[-20, 190, 40, 50]],
+                "lower": [10] * 3,
+                "upper": [15] * 3,
+                "coverage": 0.1,
+            }
+        }
+        write_json(path, j)
+    elif case == "language":
+        path = root / "pipeline/mission/zh_cn/ocr.json"
+        sources[path.parent.parent / path.name] = sources.pop(path)
+        path.unlink()
+    elif case == "language_fields":
+        p = root / "manifest/zh_cn/mission.json"
+        dst = root / "manifest/mission.json"
+        a, b = json.loads(p.read_bytes()), json.loads(dst.read_bytes())
+        b["activities"]["mission"]["reads"] = a["activities"]["mission"].pop("reads")
+        write_json(p, a)
+        write_json(dst, b)
+    for path, nodes in sources.items():
+        write_json(path, nodes)
+    with pytest.raises(ValueError):
+        verify(root)
+    if case not in {"language", "undeclared_offset"}:
+        with pytest.raises(Takeover, match="InvalidManifest"):
+            device_for(bundle=root)
+
+
+def test_shared_overlay_never_hides_sibling_or_unrelated_controls():
+    runtime = device_for().runtime
+    spec = runtime.manifest
+    for workflow, cmd in spec.bindings():
+        if not cmd.overlay:
+            assert cmd.entry not in runtime.overlay_rules
+            continue
+        group = spec.interference[cmd.overlay]
+        owner = group.owned[workflow.scenes[cmd.source]]
+
+        def children(node):
+            data = runtime.resource.get_node_data(node)["recognition"]["param"]
+            return set(data.get("any_of", []))
+
+        expected = set()
+        for node in children(group.barrier):
+            if node == owner:
+                continue
+            if owner in children(node):
+                expected.update(children(node) - {owner})
+            else:
+                expected.add(node)
+        override = runtime.overlay_rules[cmd.entry]
+        assert override.keys() == {group.barrier} and group.guard not in override
+        assert expected and set(override[group.barrier]["any_of"]) == expected
+
+
+def test_false_calibration_table_tracks_all_domains():
+    from sw_core.resources import read_manifest
+
+    spec = read_manifest(BUNDLE)
+    report = (ROOT / "docs/phase3.md").read_text(encoding="utf8").split("## 待校准的识别项", 1)[1]
+    for name, workflow in [*spec["activities"].items(), ("farm", spec["battle"])]:
+        (line,) = [row for row in report.splitlines() if row.startswith("| " + name + " |")]
+        cols = line.split("|")
+        for key, col in zip(("reads", "ocr"), cols[2:4], strict=True):
+            expected = {k for k, v in workflow[key].items() if v["calibrated"] is False}
+            assert set(re.findall(r"`([^`]+)`", col)) == expected
+
+
+def test_native_guard_rejects_clipped_region_before_input():
+    dev = device_for(scene("Island"))
+    step = dev.manifest.activities["harvest"].commands["energy"]
+    for region in [(-1, 20, 15, 15), (0, 0, 0, 10), (False, 20, 15, 15), (7, 8, 10.2, 12), (1, 1, 8)]:
+        with pytest.raises(Takeover, match="UnverifiedAnchor"):
+            dev.runtime.checked(step, lambda _: True, restrict=region)
+    assert not dev.driver.inputs

@@ -18,3 +18,10 @@ FarmEnergyDump:
     Farming: EnergyPlan
   displays:
     - [{info: EnergyPlan}, Scheduler, Farming]
+
+FarmDailyGap:
+  groups:
+    Scheduler: SchedulerU00
+    Gap: GapPlan
+  displays:
+    - [{info: GapPlan}, Scheduler, Gap]

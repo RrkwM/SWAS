@@ -1,0 +1,53 @@
+{
+  "activities": {
+    "boss": {
+      "catalog": {"attempts": 3, "unit": 10, "min_team": 10, "team": 20},
+      "scenes": {"world": "World", "island": "Island", "hint": "WbHint", "detail": "WbDetail", "ready": "WbReady", "choice": "WbChoicePanel", "movie": "WbSkip", "score": "WbSheet", "one": "WbDoneOne", "three": "WbDoneThree"},
+      "signals": {"enter": "WbMap", "single": "WbOneMode", "triple": "WbThreeMode", "fight": "WbFight", "once": "WbFeeOne", "multiple": "WbFeeThree", "start_one": "WbStartOne", "start_three": "WbStartThree", "top": "WbTop", "bottom": "WbBottom", "slot1": "WbSelected1", "slot2": "WbSelected2", "slot3": "WbSelected3", "team1": "WbTeam1", "team2": "WbTeam2", "team3": "WbTeam3", "last": "WbLast", "reward_x": "WbRewardX", "confirm": "WbOK", "auto": "WbPlace"},
+      "local_stops": [],
+      "commands": {
+        "enter": {"entry": "WbEnter", "source": "world", "control": "WbMap", "targets": ["hint", "detail"]},
+        "guide": {"entry": "WbGuideRead", "source": "hint", "control": "WbGuide", "targets": ["detail"]},
+        "open_one": {"entry": "WbEditOne", "source": "detail", "control": "WbOneMode", "targets": ["choice"]},
+        "open_three": {"entry": "WbEditThree", "source": "detail", "control": "WbThreeMode", "targets": ["choice"]},
+        "choose_one": {"entry": "WbSelectOne", "source": "choice", "control": "WbOpt1", "targets": ["detail"]},
+        "choose_three": {"entry": "WbSelectThree", "source": "choice", "control": "WbOpt3", "targets": ["detail"]},
+        "prepare": {"entry": "WbPrepare", "source": "detail", "control": "WbFight", "targets": ["ready"]},
+        "fill": {"entry": "WbFill", "source": "ready", "control": "WbPlace", "targets": ["ready"]},
+        "second": {"entry": "WbSecond", "source": "ready", "control": "WbTeam2", "targets": ["ready"]},
+        "third": {"entry": "WbThird", "source": "ready", "control": "WbTeam3", "targets": ["ready"]},
+        "start_one": {"entry": "WbPayOne", "source": "ready", "control": "WbStartOne", "targets": ["movie", "score"]},
+        "start_three": {"entry": "WbPayThree", "source": "ready", "control": "WbStartThree", "targets": ["movie", "score"]},
+        "skip": {"entry": "WbSkipMovie", "source": "movie", "control": "WbSkip", "targets": ["score"]},
+        "collect": {"entry": "WbCollect", "source": "score", "control": "WbName", "targets": ["one", "three"]},
+        "confirm": {"entry": "WbConfirm", "source": "one", "control": "WbOK", "targets": ["score"]},
+        "close_loot": {"entry": "WbLeaveRewards", "source": "three", "control": "WbRewardX", "targets": ["score"]},
+        "return_detail": {"entry": "WbRecount", "source": "score", "control": "WbName", "targets": ["detail"]},
+        "close": {"entry": "WbClose", "source": "detail", "control": "WbExit", "targets": ["world", "island"]}
+      },
+      "waits": {}
+    }
+  },
+  "primary_inputs": {"WbEnterInput": "task", "WbGuideReadInput": "task", "WbEditOneInput": "task", "WbEditThreeInput": "task", "WbSelectOneInput": "task", "WbSelectThreeInput": "task", "WbPrepareInput": "task", "WbFillInput": "task", "WbSecondInput": "task", "WbThirdInput": "task", "WbPayOneInput": "task", "WbPayThreeInput": "task", "WbSkipMovieInput": "task", "WbCollectInput": "task", "WbConfirmInput": "task", "WbLeaveRewardsInput": "task", "WbRecountInput": "task", "WbCloseInput": "task"},
+  "public_entries": {
+    "WbEnter": {"role": "task"},
+    "WbGuideRead": {"role": "task"},
+    "WbEditOne": {"role": "task"},
+    "WbEditThree": {"role": "task"},
+    "WbSelectOne": {"role": "task"},
+    "WbSelectThree": {"role": "task"},
+    "WbPrepare": {"role": "task"},
+    "WbFill": {"role": "task"},
+    "WbSecond": {"role": "task"},
+    "WbThird": {"role": "task"},
+    "WbPayOne": {"role": "task"},
+    "WbPayThree": {"role": "task"},
+    "WbSkipMovie": {"role": "task"},
+    "WbCollect": {"role": "task"},
+    "WbConfirm": {"role": "task"},
+    "WbLeaveRewards": {"role": "task"},
+    "WbRecount": {"role": "task"},
+    "WbClose": {"role": "task"}
+  },
+  "center_bands": ["WbTitle", "WbSheetName", "WbGuide", "WbReadyTitle", "WbScore", "WbSheetText", "WbLoot", "WbBox", "WbOK"]
+}

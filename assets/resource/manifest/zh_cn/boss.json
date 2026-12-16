@@ -1,0 +1,47 @@
+{
+  "activities": {
+    "boss": {
+      "reads": {
+        "attempts": {"roi": [-414, 518, 248, 47], "pattern": "剩余次数([0-3])/3", "origin": "right", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "energy": {"roi": [205, 5, 180, 43], "pattern": "(\\d+)/([1-9]\\d*)", "origin": "left", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "members": {"roi": [-241, 362, 231, 56], "pattern": "(\\d+)/(\\d+)", "origin": "right", "threshold": 0.75, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "damage": {"roi": [-468, 494, 560, 160], "pattern": "([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "card1": {"roi": [18, 189, 108, 37], "pattern": "(\\d+)/(\\d+)", "origin": "left", "threshold": 0.68, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "column1": {"roi": [-353, 609, 280, 106], "pattern": "([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "row1": {"roi": [222, 70, 306, 75], "pattern": "伤害([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "card2": {"roi": [18, 262, 108, 37], "pattern": "(\\d+)/(\\d+)", "origin": "left", "threshold": 0.68, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "column2": {"roi": [-65, 609, 280, 106], "pattern": "([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "row2": {"roi": [222, 244, 306, 75], "pattern": "伤害([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "card3": {"roi": [18, 330, 108, 39], "pattern": "(\\d+)/(\\d+)", "origin": "left", "threshold": 0.68, "only_rec": false, "substitutions": [], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "column3": {"roi": [223, 609, 280, 106], "pattern": "([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"},
+        "row3": {"roi": [222, 418, 306, 75], "pattern": "伤害([1-9]\\d{3,})", "origin": "center", "threshold": 0.75, "only_rec": false, "substitutions": [["(?<=\\d)[,，](?=\\d{3}(?:[,，/]|$))", ""]], "calibrated": true, "anchor": "", "reject": "\\d\\s+\\d"}
+      },
+      "ocr": {
+        "WbMap": {"calibrated": true},
+        "WbGuide": {"calibrated": false},
+        "WbCount": {"calibrated": true},
+        "WbOneMode": {"calibrated": true},
+        "WbThreeMode": {"calibrated": true},
+        "WbOpt1": {"calibrated": false},
+        "WbOpt3": {"calibrated": false},
+        "WbReadyTitle": {"calibrated": true},
+        "WbEnd": {"calibrated": true},
+        "WbPlace": {"calibrated": true},
+        "WbStartOne": {"calibrated": true},
+        "WbStartThree": {"calibrated": true},
+        "WbSkip": {"calibrated": true},
+        "WbScore": {"calibrated": true},
+        "WbSheetText": {"calibrated": true},
+        "WbTop": {"calibrated": true},
+        "WbBottom": {"calibrated": true},
+        "WbLoot": {"calibrated": true},
+        "WbBox": {"calibrated": true},
+        "WbOK": {"calibrated": true},
+        "WbAll": {"calibrated": true},
+        "WbTeam1": {"calibrated": true},
+        "WbTeam2": {"calibrated": true},
+        "WbTeam3": {"calibrated": true}
+      }
+    }
+  }
+}

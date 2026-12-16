@@ -37,3 +37,16 @@ class DimensionPlan(LuckyPlan):
 
 class EnergyPlan(LuckyPlan):
     Tail: LITERAL_DimensionPlan_Tail = 'until_zero'
+
+
+LITERAL_GapPlan_StoryTarget = t.Literal['Unset', 'GarenOutskirts']
+LITERAL_GapPlan_GapOrder = t.Literal['Essence', 'Story']
+
+
+class GapPlan(a.GroupBase):
+    Essence: bool = False
+    Story: bool = False
+    StoryTarget: LITERAL_GapPlan_StoryTarget = 'Unset'
+    GapOrder: t.Tuple[LITERAL_GapPlan_GapOrder, ...] = ('Essence', 'Story')
+    Deadline: str = ''
+    SecondsPerRun: e.Annotated[int, m.Meta(ge=1, le=3600)] = 60

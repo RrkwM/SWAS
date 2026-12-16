@@ -1,0 +1,23 @@
+{
+  "RbChapter": {"recognition": "And", "all_of": ["RbChapterTitle", "RbDifficulty"]},
+  "RbDailySelectFire": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailySelectFireInput"], "timeout": 900},
+  "RbDailySelectFireInput": {"recognition": "And", "all_of": ["RbStageFire", "RbFloor", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbFloor"]},
+  "RbDailySelectDark": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailySelectDarkInput"], "timeout": 900},
+  "RbDailySelectDarkInput": {"recognition": "And", "all_of": ["RbStageDark", "RbFloor", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbFloor"]},
+  "RbDailySelectWind": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailySelectWindInput"], "timeout": 900},
+  "RbDailySelectWindInput": {"recognition": "And", "all_of": ["RbStageWind", "RbFloor", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbFloor"]},
+  "RbDailySelectWater": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailySelectWaterInput"], "timeout": 900},
+  "RbDailySelectWaterInput": {"recognition": "And", "all_of": ["RbStageWater", "RbFloor", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbFloor"]},
+  "RbDailySelectLight": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailySelectLightInput"], "timeout": 900},
+  "RbDailySelectLightInput": {"recognition": "And", "all_of": ["RbStageLight", "RbFloor", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbFloor"]},
+  "RbDailySelectMagic": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailySelectMagicInput"], "timeout": 900},
+  "RbDailySelectMagicInput": {"recognition": "And", "all_of": ["RbStageMagic", "RbFloor", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbFloor"]},
+  "RbDailyBrowseStory": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailyBrowseStoryInput"], "timeout": 900},
+  "RbDailyBrowseStoryInput": {"recognition": "And", "all_of": ["RbStoryCard", "RbPanel", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbChapter", "RbInventoryFull"]},
+  "RbDailySelectGaren": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailySelectGarenInput"], "timeout": 900},
+  "RbDailySelectGarenInput": {"recognition": "And", "all_of": ["RbGaren", "RbChapter", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbChapter"]},
+  "RbDailyFightChapter": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailyFightChapterInput"], "timeout": 900},
+  "RbDailyFightChapterInput": {"recognition": "And", "all_of": ["RbStoryBattle", "RbChapter", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbReady", "RbInventoryFull"]},
+  "RbDailyLeaveChapter": {"next": ["Blocked", "BlockOverlay", "RbStopUnsafe", "RbDailyLeaveChapterInput"], "timeout": 900},
+  "RbDailyLeaveChapterInput": {"recognition": "And", "all_of": ["RbListX", "RbChapter", "RbFresh"], "action": "Click", "max_hit": 1, "target_method": "Center", "post_delay": 540, "timeout": 6000, "next": ["RbPanel", "RbIdle"]}
+}

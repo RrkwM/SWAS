@@ -74,10 +74,22 @@ class Reader:
         return items
 
     def stage(self, key):
+        if key in self.spec.catalog["titles"]:
+            full = self.match(self.spec.catalog["titles"][key])
+            if full:
+                import re
+
+                for code, t in self.spec.targets.items():
+                    if t.pattern and re.fullmatch(t.pattern, full[0]):
+                        return dict(target=code, floor=t.level)
+                    if t.loot == "essence" and full[0].startswith(t.title):
+                        floor = full[0][len(t.title) :]
+                        if floor:
+                            return dict(target=code, floor=floor)
         text = self.match(key)
         if text:
             for code, t in self.spec.targets.items():
-                if text[0].startswith(t.title):
+                if not t.level and t.loot != "essence" and text[0].startswith(t.title):
                     floor = text[0][len(t.title) :]
                     if floor:
                         return dict(target=code, floor=floor)
@@ -103,7 +115,14 @@ class Reader:
                     if self.has("Moon"):
                         out["moon"] = True
             if kind == "result":
-                if counts := self.match("summary"):
+                counts = self.match("summary")
+                if (
+                    (not counts or int(counts[1]) > int(counts[2]))
+                    and out.get("target")
+                    and self.spec.targets[out["target"]].level
+                ):
+                    counts = self.match("story_summary")
+                if counts and int(counts[1]) <= int(counts[2]):
                     if "size" in out and int(counts[2]) != out["size"]:
                         raise Takeover("BatchDenominatorChanged")
                     out.update(done=int(counts[1]), failed=int(counts[3] or 0))
@@ -134,6 +153,14 @@ class Reader:
                         rows=(rows[0] if (rows := self.match("list_rows")) else ""),
                         price=int(cost[0]),
                     )
+        elif kind == "chapter":
+            title = self.match("selected_stage")
+            if title:
+                for code, t in self.spec.targets.items():
+                    if t.level and self.has(self.spec.regions[t.region].header):
+                        out["region"] = t.region
+                        if title[0] == t.title:
+                            out["target"] = code
         elif kind == "ready":
             out.update(self.stage("prepared"))
             checked = self.has("Checked")

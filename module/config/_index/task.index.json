@@ -41,6 +41,55 @@
     },
     "config": {"task": ["FarmEnergyDump"], "group": []}
   },
+  "FarmDailyGap": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "FarmDailyGap"},
+      "Gap": {"file": "farm/farm_model.py", "cls": "GapPlan", "task": "FarmDailyGap"}
+    },
+    "config": {"task": ["FarmDailyGap"], "group": []}
+  },
+  "IslandHarvest": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "IslandHarvest"},
+      "Harvest": {"file": "front/front_model.py", "cls": "HarvestPlan", "task": "IslandHarvest"}
+    },
+    "config": {"task": ["IslandHarvest"], "group": []}
+  },
+  "ArenaNPC": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "ArenaNPC"},
+      "Rival": {"file": "front/front_model.py", "cls": "RivalPlan", "task": "ArenaNPC"}
+    },
+    "config": {"task": ["ArenaNPC"], "group": []}
+  },
+  "DailyFreebies": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "DailyFreebies"},
+      "Free": {"file": "front/front_model.py", "cls": "FreePlan", "task": "DailyFreebies"}
+    },
+    "config": {"task": ["DailyFreebies"], "group": []}
+  },
+  "WorldBoss": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "WorldBoss"},
+      "Boss": {"file": "front/front_model.py", "cls": "BossPlan", "task": "WorldBoss"}
+    },
+    "config": {"task": ["WorldBoss"], "group": []}
+  },
+  "GuildMaze": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "GuildMaze"},
+      "Maze": {"file": "front/front_model.py", "cls": "MazePlan", "task": "GuildMaze"}
+    },
+    "config": {"task": ["GuildMaze"], "group": []}
+  },
+  "DailyMission": {
+    "group": {
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "DailyMission"},
+      "Mission": {"file": "front/front_model.py", "cls": "MissionPlan", "task": "DailyMission"}
+    },
+    "config": {"task": ["DailyMission"], "group": []}
+  },
   "General": {
     "group": {
       "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"},

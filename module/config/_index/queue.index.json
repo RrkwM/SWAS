@@ -14,6 +14,27 @@
   "FarmEnergyDump": {
     "zh-CN": "常规清体"
   },
+  "FarmDailyGap": {
+    "zh-CN": "每日差额补刷"
+  },
+  "IslandHarvest": {
+    "zh-CN": "主岛收菜"
+  },
+  "ArenaNPC": {
+    "zh-CN": "限时对手"
+  },
+  "DailyFreebies": {
+    "zh-CN": "每日免费福利"
+  },
+  "WorldBoss": {
+    "zh-CN": "世界首领"
+  },
+  "GuildMaze": {
+    "zh-CN": "公会迷宫"
+  },
+  "DailyMission": {
+    "zh-CN": "每日任务"
+  },
   "ProbeAlpha": {
     "zh-CN": "离线任务甲"
   },

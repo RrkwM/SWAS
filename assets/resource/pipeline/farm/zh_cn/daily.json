@@ -1,0 +1,14 @@
+{
+  "RbStageFire": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^火之地下城$"], "threshold": 0.86},
+  "RbStageDark": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^黑暗地下城$"], "threshold": 0.86},
+  "RbStageWind": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^风之地下城$"], "threshold": 0.86},
+  "RbStageWater": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^水之地下城$"], "threshold": 0.86},
+  "RbStageLight": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^光之地下城$"], "threshold": 0.86},
+  "RbStageMagic": {"recognition": "OCR", "roi": [230, 202, 504, 457], "expected": ["^魔力地下城$"], "threshold": 0.86},
+  "RbStoryCard": {"recognition": "OCR", "roi": [-562, 188, 529, 138], "expected": ["^剧情$"], "threshold": 0.85},
+  "RbChapterTitle": {"recognition": "OCR", "roi": [0, 24, 0, 79], "expected": ["^剧情$"], "threshold": 0.85},
+  "RbDifficulty": {"recognition": "OCR", "roi": [-592, 101, 560, 86], "expected": ["^难度级别$"], "threshold": 0.7},
+  "RbGaren": {"recognition": "OCR", "roi": [234, 191, 495, 457], "expected": ["^加[仑伦]丛林$"], "threshold": 0.84},
+  "RbStoryBattle": {"recognition": "OCR", "roi": [-464, 192, 459, 502], "expected": ["^战斗$"], "threshold": 0.85},
+  "RbNextStoryControl": {"recognition": "OCR", "roi": [-464, 192, 459, 502], "expected": ["^战斗$"], "threshold": 0.85}
+}

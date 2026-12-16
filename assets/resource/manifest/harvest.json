@@ -1,0 +1,33 @@
+{
+  "activities": {
+    "harvest": {
+      "catalog": {
+        "groups": {
+          "energy": ["extractor"],
+          "mana": ["fountain", "ancient", "forest"],
+          "gem": ["mine", "giant", "dragon"]
+        },
+        "radius": [320, 220],
+        "tolerance": 12
+      },
+      "scenes": {"island": "Island"},
+      "signals": {"temple": "HvTemple", "energy": "HvEnergy", "mana": "HvMana", "gem": "HvGem"},
+      "waits": {"settle": {"entry": "HvReinspect", "targets": ["island"]}},
+      "commands": {
+        "energy": {"entry": "HvEnergyEnter", "source": "island", "control": "HvEnergy", "targets": ["island"]},
+        "mana": {"entry": "HvManaEnter", "source": "island", "control": "HvMana", "targets": ["island"]},
+        "gem": {"entry": "HvGemEnter", "source": "island", "control": "HvGem", "targets": ["island"]}
+      },
+      "local_stops": []
+    }
+  },
+  "primary_inputs": {"HvCollectEnergy": "task", "HvCollectMana": "task", "HvCollectGem": "task"},
+  "public_entries": {
+    "HvReinspect": {"role": "wait"},
+    "HvEnergyEnter": {"role": "task"},
+    "HvManaEnter": {"role": "task"},
+    "HvGemEnter": {"role": "task"}
+  },
+  "center_bands": [],
+  "vertical_lists": []
+}

@@ -1,0 +1,41 @@
+IslandHarvest:
+  groups:
+    Scheduler: SchedulerU00
+    Harvest: HarvestPlan
+  displays:
+    - [{info: HarvestPlan}, Scheduler, Harvest]
+
+ArenaNPC:
+  groups:
+    Scheduler: SchedulerU00
+    Rival: RivalPlan
+  displays:
+    - [{info: RivalPlan}, Scheduler, Rival]
+
+DailyFreebies:
+  groups:
+    Scheduler: SchedulerU00
+    Free: FreePlan
+  displays:
+    - [{info: FreePlan}, Scheduler, Free]
+
+WorldBoss:
+  groups:
+    Scheduler: SchedulerU00
+    Boss: BossPlan
+  displays:
+    - [{info: BossPlan}, Scheduler, Boss]
+
+GuildMaze:
+  groups:
+    Scheduler: SchedulerU00
+    Maze: MazePlan
+  displays:
+    - [{info: MazePlan}, Scheduler, Maze]
+
+DailyMission:
+  groups:
+    Scheduler: SchedulerU00
+    Mission: MissionPlan
+  displays:
+    - [{info: MissionPlan}, Scheduler, Mission]

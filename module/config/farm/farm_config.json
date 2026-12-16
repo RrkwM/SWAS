@@ -280,5 +280,88 @@
         "le": 3600
       }
     }
+  },
+  "card-FarmDailyGap-GapPlan": {
+    "_info": {"group": "GapPlan", "arg": "_info", "card": "card-FarmDailyGap-GapPlan"},
+    "Scheduler": {
+      "Enable": {
+        "task": "FarmDailyGap",
+        "group": "Scheduler",
+        "arg": "Enable",
+        "cls": "SchedulerU00",
+        "dt": "enable",
+        "value": false,
+        "option": ["true", "false"]
+      },
+      "NextRun": {
+        "task": "FarmDailyGap",
+        "group": "Scheduler",
+        "arg": "NextRun",
+        "cls": "SchedulerU00",
+        "dt": "datetime",
+        "value": "2020-01-01T00:00:00Z"
+      }
+    },
+    "Gap": {
+      "Essence": {
+        "task": "FarmDailyGap",
+        "group": "Gap",
+        "arg": "Essence",
+        "cls": "GapPlan",
+        "i18ngroup": "GapPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "Story": {
+        "task": "FarmDailyGap",
+        "group": "Gap",
+        "arg": "Story",
+        "cls": "GapPlan",
+        "i18ngroup": "GapPlan",
+        "dt": "checkbox",
+        "value": false
+      },
+      "StoryTarget": {
+        "task": "FarmDailyGap",
+        "group": "Gap",
+        "arg": "StoryTarget",
+        "cls": "GapPlan",
+        "i18ngroup": "GapPlan",
+        "dt": "select",
+        "value": "Unset",
+        "option": ["Unset", "GarenOutskirts"]
+      },
+      "GapOrder": {
+        "task": "FarmDailyGap",
+        "group": "Gap",
+        "arg": "GapOrder",
+        "cls": "GapPlan",
+        "i18ngroup": "GapPlan",
+        "dt": "filter-order",
+        "value": ["Essence", "Story"],
+        "option": ["Essence", "Story"],
+        "layout": "vert"
+      },
+      "Deadline": {
+        "task": "FarmDailyGap",
+        "group": "Gap",
+        "arg": "Deadline",
+        "cls": "GapPlan",
+        "i18ngroup": "GapPlan",
+        "dt": "input",
+        "value": ""
+      },
+      "SecondsPerRun": {
+        "task": "FarmDailyGap",
+        "group": "Gap",
+        "arg": "SecondsPerRun",
+        "cls": "GapPlan",
+        "i18ngroup": "GapPlan",
+        "dt": "input-int",
+        "value": 60,
+        "ge": 1,
+        "le": 3600
+      }
+    }
   }
 }

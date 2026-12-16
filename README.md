@@ -1,8 +1,8 @@
 # SWAS · 魔灵召唤自动化助手
 
-当前版本是 **Phase 2 离线验证版**。本机 Alasio WebUI 提供幸运优先、次元连战、常规清体三个独立计划和两个离线探针。MaaFramework 6.0.0 使用内存控制器验收。启动 WebUI 不会选择设备或连接 ADB。三个连战任务默认关闭，目标均为未选择。离线宿主不创建真机控制器。连战以开战意图、扣体回读和本地票据确认归属，选层以连续两次成功上滑后的列表稳定性确认到底。
+当前版本是 **Phase 3 离线验证版**。Alasio WebUI 提供六项前台任务、四项互斥的刷本计划和两个离线探针。所有玩法默认关闭。启动 WebUI 不选择设备，离线宿主不创建真机控制器。可在本机试用配置和离线探针，游戏操作只在内存控制器与受限回放中验证。
 
-[Phase 2 离线报告](docs/phase2.md) · [Phase 1 离线报告](docs/phase1.md) · [Phase 0 基线](docs/phase0.md) · [离线截图资产索引表](docs/offline_screenshot_index.md) · [开发约定](AGENTS.md) · [资源与架构](docs/architecture_and_resource_map.md) · [资产迁移](docs/legacy_maasw_migration.md) · [v6 协议](docs/reference_maafw_pipeline_v6.md)
+[Phase 3 离线报告](docs/phase3.md) · [Phase 2 离线报告](docs/phase2.md) · [Phase 1 离线报告](docs/phase1.md) · [Phase 0 基线](docs/phase0.md) · [离线截图资产索引表](docs/offline_screenshot_index.md) · [开发约定](AGENTS.md) · [资源与架构](docs/architecture_and_resource_map.md) · [资产迁移](docs/legacy_maasw_migration.md) · [v6 协议](docs/reference_maafw_pipeline_v6.md)
 
 ## 启动
 
@@ -18,11 +18,18 @@
 4. 在 **调度验证** 中启用离线任务甲和乙，再点“启动”。两项默认都关闭。两者同时到期由 DSL 决定甲先乙后，等待中的任务先比较 NextRun。字段拖拽只改变日志顺序。两条重启占位只把自己排到下一天，不执行设备操作。
 5. 要平稳停下，点“停止”旁的**圆形暂停图标**，等恢复为“启动”后再在控制台按一次 Ctrl+C。直接点大号“停止”会请求立即终止工作进程。单独关闭浏览器不会退出服务。
 
+### 前台任务
+
+- 主岛收菜按七座建筑分别设置小时数。0 表示关闭。同类不同节奏需要填写相对许愿神殿中心的浮标偏移，格式为 `dx,dy`。只处理当前画面中可确认的建筑。
+- 每日免费福利有六个子开关。限时对手只执行玩家勾选的 NPC，拖动顺序只影响已授权的对手。世界首领按当日余次自动预留普通能量，三连模式不会自行降档。
+- 公会迷宫要同时给出每日灯数上限、普通格规则和宝箱偏好。上限包含今天玩家已用的灯。每盏计划用灯默认预留 5 体，可调为零。预留只保护普通体力，开战仍按屏幕报价核账。周期箱可独立授权。
+- 每日任务独立盘点十行及五档，领奖、未知书单抽和符文强化分别授权。刷本补差还需启用 **后台连战 → 每日差额补刷** 并选择补差项。未开启时保留快照，不自动改动开关。少于十场的独立单场路径仍待采样。
+
 ### 后台连战设置
 
-- 三个计划的最晚开批时间使用本地时区的 `HH:MM`，留空不限。到期仍巡检旧票据。批次和能量上限按日累计，结算日计入整批。友情点与红水晶预算跨日、跨进程累计。
+- 四个计划的最晚开批时间使用本地时区的 `HH:MM`，留空不限。到期仍巡检旧票据。批次和能量上限按日累计，结算日计入整批。友情点与红水晶预算跨日、跨进程累计。
 - 补体顺序、渠道、档位、前台额外预留、出售、明确满包清理和高品质授权均在 **通用设置 → 全局资源授权** 维护。默认关闭补体总开关及高风险权限。开启补体总开关后默认只启用邮箱。
-- 本版本仅做离线验收。真实商店报价和模拟支付分开验证。请参阅 [未校准项清单](docs/phase2.md#待校准的识别项)。
+- 本版本仅做离线验收。真实商店报价和模拟支付分开验证。请参阅 [未校准项清单](docs/phase3.md#待校准的识别项)。
 
 ## 从干净环境安装
 
@@ -53,15 +60,15 @@ python tools/bootstrap.py --prefix $prefix
 .\.venv\python.exe tools/verify.py
 ```
 
-- 任务定义在 `module/tasks/`。全局组、连战计划、离线探针的 YAML 分别位于 `module/config/general/`、`module/config/farm/`、`module/config/probe/`。入口和 DSL 见 [mod_entry.yaml](module/config/_index/mod_entry.yaml)。中文组名在各导航 `*_i18n.json`，一级导航、队列名称分别由 `nav.index.json` 和 `queue.index.json` 保留。
+- 任务定义在 `module/tasks/`。全局组、前台任务、连战和补差计划、离线探针的 YAML 分别位于 `module/config/general/`、`module/config/front/`、`module/config/farm/`、`module/config/probe/`。入口和 DSL 见 [mod_entry.yaml](module/config/_index/mod_entry.yaml)。中文组名在各导航 `*_i18n.json`，一级导航、队列名称分别由 `nav.index.json` 和 `queue.index.json` 保留。
 - 修改任务注册或 YAML 后先生成，再运行验证。若只做验收，直接运行 `tools/verify.py`。它先验证依赖，连续两次生成并检查文件和 Git 索引，运行 Ruff、pytest、Git 差异与未跟踪文本检查。它不会暂存或提交。发现生成漂移时保留变化并报错供审查。
 - 独立测试可以运行 `.\.venv\python.exe -m pytest -q tests`，不触发代码生成。浏览器测试使用临时 self_mod、临时数据库、回环端口及独立浏览器上下文，实际运行上游后端与工作进程。私图目录和旧项目不属于测试依赖。
-- 默认包含 v6 Schema、控件摘要、原生 Maa 内存模拟、异常诊断和账本损坏保护。仅主集成者可通过 `--replay-root` 追加经审查的两阶段回放，详见 [Phase 2 报告](docs/phase2.md)。回放只向识别器传递脱敏区域，不向仓库写入私图、OCR 模型或旧项目代码。
+- 默认包含 v6 Schema、控件摘要、原生 Maa 内存模拟、异常诊断和账本损坏保护。仅主集成者可通过 `--replay-root` 追加经审查的 P1–P3 回放，详见 [Phase 3 报告](docs/phase3.md)。回放只向识别器传递脱敏区域，不向仓库写入私图、OCR 模型或旧项目代码。
 
 ## 公共资源维护
 
 1. [manifest.json](assets/resource/manifest.json) 只列出分片。[公共导航](assets/resource/manifest/hub.json) 定义页面与有向边，[连战清单](assets/resource/manifest/farm.json) 定义任务入口、目标、区域、翻页限制及局部守卫。[简中清单](assets/resource/manifest/zh_cn/farm.json) 保存标题、字段规则与校准状态。每条导航边声明起点、终点。新增输入必须在 `primary_inputs` 或 `interference` 中恰好登记一次。后者由全局公共弹窗开关控制。Python 通过设备当前清单读取角色和有向图。
-2. Pipeline 根下第一层目录代表玩法域，子目录可按用途或语言分层。公共域含 [导航](assets/resource/pipeline/hub/navigation.json) 与 [启动和恢复](assets/resource/pipeline/hub/recovery.json)。只有同域的局部干扰可使用 `[JumpBack]`，其分支必须先检查清单指定的遮挡守卫。
+2. Pipeline 根下第一层目录代表玩法域，子目录可按用途或语言分层。公共域含 [导航](assets/resource/pipeline/hub/navigation.json) 与 [启动和恢复](assets/resource/pipeline/hub/recovery.json)。动作、入口、等待和局部停止节点必须留在所属域，操作证据只能来自本域或公共域。局部停止条件可识别其他模式以拒绝误入。只有同域的局部干扰可使用 `[JumpBack]`，其分支必须先检查清单指定的遮挡守卫。
 3. 无文字图标放在 `image/common/`，带字控件放在对应语言目录。按相对路径登记 [模板摘要](tools/ui_templates.json)。对屏幕居中标题，用清单的 `center_bands` 声明受限高度的横条。Maa v6 的宽度 0 允许识别区域延伸到画面右缘，高度仍须明确，禁止整屏搜索。
 4. 新促销先审查局部证据。在 [简中特征集](assets/resource/pipeline/hub/zh_cn/offer_signals.json) 增补或替换标题识别分支，保留独立关闭控件验证。将来使用 OCR 时，可将分支改为带 `expected` 和受限 ROI 的 OCR 节点。接入模型后须另做识别回放。连战 OCR 节点集中在 [简中识别文件](assets/resource/pipeline/farm/zh_cn/ocr.json)，未取得真实样本的节点标注 `calibrated: false`。竖向列表需登记有界识别区。滑动使用控件命中框相对位移。
 5. 在仓库根目录运行 `.\.venv\python.exe tools/check_pipeline.py` 单独校验资源，随后由主集成者运行完整验收。

@@ -1,5 +1,6 @@
 {
   "farm/farm_model.py": {},
+  "front/front_model.py": {},
   "general/general_model.py": {},
   "probe/probe_model.py": {}
 }

@@ -43,3 +43,15 @@ EnergyPlan:
     Tail:
       dt: static
       value: until_zero
+
+GapPlan:
+  args:
+    Essence: false
+    Story: false
+    StoryTarget: {value: Unset, option: [Unset, GarenOutskirts]}
+    GapOrder:
+      dt: filter-order
+      value: Essence > Story
+      option: [Essence, Story]
+    Deadline: {value: ""}
+    SecondsPerRun: {value: 60, ge: 1, le: 3600}

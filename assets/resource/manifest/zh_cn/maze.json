@@ -1,0 +1,59 @@
+{
+  "activities": {
+    "maze": {
+      "catalog": {"sets": {"暴走": "violent", "迅速": "swift", "意志": "will"}},
+      "reads": {
+        "energy": {"roi": [6, 654, 212, 65], "anchor": "", "threshold": 0.76, "only_rec": false, "pattern": "([0-9]{1,6})/([1-9][0-9]{0,5})", "substitutions": [["(?<=[0-9])[,，](?=[0-9]{3}(?:/|$))", ""]], "calibrated": true, "origin": "left", "reject": "[0-9]\\s+[0-9]"},
+        "points": {"roi": [-143, 84, 286, 66], "anchor": "", "threshold": 0.76, "only_rec": false, "pattern": "([0-9]+)(?:[+＋]([1-9][0-9]*))?/([1-9][0-9]*)", "substitutions": [], "calibrated": true, "reject": "[0-9]\\s+[0-9]"},
+        "cost": {"roi": [37, -6, 81, 58], "anchor": "", "threshold": 0.76, "only_rec": false, "pattern": "[1-9][0-9]?", "substitutions": [], "calibrated": true},
+        "sets": {"roi": [-272, 237, 544, 88], "anchor": "", "threshold": 0.75, "only_rec": false, "pattern": "[一-龥]{2,4}", "substitutions": [], "calibrated": true},
+        "period": {"roi": [-301, 104, 602, 111], "anchor": "", "threshold": 0.76, "only_rec": false, "pattern": "([0-9]{4})[./-]([01]?[0-9])[./-]([0-3]?[0-9])[~～至-]([0-9]{4})[./-]([01]?[0-9])[./-]([0-3]?[0-9])", "substitutions": [], "calibrated": false},
+        "personal": {"roi": [-306, 175, 612, 167], "anchor": "", "threshold": 0.76, "only_rec": false, "pattern": "个人(?:贡献度|积分|分数)[:：]?([0-9]+)/([1-9][0-9]*)", "substitutions": [], "calibrated": false},
+        "legacy": {"roi": [-305, 268, 610, 333], "anchor": "", "threshold": 0.76, "only_rec": false, "pattern": "太古遗产(?:宝箱)?", "substitutions": [], "calibrated": false, "axis": "vertical"},
+        "reward_set": {"roi": [-248, 162, 450, 81], "pattern": "(?:[一-龥]+的)?(?P<set>[一-龥]{2,4}?)(?:符文?[(（][1-6][)）]|(?:的)?(?:变[换換]石|精炼石))", "threshold": 0.8, "anchor": "", "only_rec": false, "calibrated": true, "substitutions": []}
+      },
+      "ocr": {
+        "MzDanger": {"calibrated": false},
+        "MzSpend": {"calibrated": false},
+        "MzEntry": {"calibrated": true},
+        "MzMapLabels": {"calibrated": false},
+        "MzPrompt": {"calibrated": true},
+        "MzYes": {"calibrated": true},
+        "MzPrize": {"calibrated": true},
+        "MzShop": {"calibrated": true},
+        "MzReturn": {"calibrated": true},
+        "MzLockInfo": {"calibrated": false},
+        "MzOk": {"calibrated": false},
+        "MzDetails": {"calibrated": true},
+        "MzHistory": {"calibrated": true},
+        "MzInfo": {"calibrated": true},
+        "MzProtected": {"calibrated": false},
+        "MzTest": {"calibrated": true},
+        "MzEasy": {"calibrated": true},
+        "MzSpeed": {"calibrated": true},
+        "MzDelay": {"calibrated": true},
+        "MzSpeedInfo": {"calibrated": true},
+        "MzDelayInfo": {"calibrated": true},
+        "MzBattle": {"calibrated": true},
+        "MzStage": {"calibrated": true},
+        "MzStart": {"calibrated": true},
+        "MzEnd": {"calibrated": true},
+        "MzSuccess": {"calibrated": true},
+        "MzFailure": {"calibrated": false},
+        "MzTitle": {"calibrated": true},
+        "MzLoot": {"calibrated": true},
+        "MzBox": {"calibrated": true},
+        "MzPick": {"calibrated": true},
+        "MzChoice": {"calibrated": true},
+        "MzRuneName": {"calibrated": true},
+        "MzStoneName": {"calibrated": false},
+        "MzSale": {"calibrated": true},
+        "MzPower": {"calibrated": true},
+        "MzLegacy": {"calibrated": false},
+        "MzPersonal": {"calibrated": false},
+        "MzClaim": {"calibrated": false},
+        "MzTaken": {"calibrated": false}
+      }
+    }
+  }
+}

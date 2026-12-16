@@ -48,7 +48,7 @@ def test_corruption_quarantine(tmp_path):
     other.save(Ledger(0, None, None, 0))
     for bad in [
         raw[:40],
-        raw.replace(b'"version":2', b'"version":3'),
+        raw.replace(b'"version":3', b'"version":4'),
         raw.replace(b'"tx"', b"null"),
         raw.replace(b":22", b":0"),
         other.path.read_bytes(),
@@ -76,7 +76,37 @@ def test_migrate_v1_only_after_verifying_integrity(tmp_path):
     store.path.write_bytes(raw)
     assert store.read() == original and store.path.read_bytes() == raw
     saved = store.save(original)
-    assert json.loads(store.path.read_bytes())["version"] == 2
+    assert json.loads(store.path.read_bytes())["version"] == 3
     assert saved.crystal_refill_spent == 77 and saved.batch == original.batch
     with pytest.raises(LedgerError, match="PendingConfirmation"):
         saved.require_reconciled()
+
+
+def test_v2_preserves_ticket_locks_balances_and_rejects_downgraded_v3(tmp_path):
+    from sw_core.state import Receipt, Totals
+
+    store = StateStore(tmp_path, "upgraded")
+    store.path.parent.mkdir()
+    batch = Batch(
+        "old", "online", "running", task="Owner", cost=8, size=30, started=100, observed_at=110, progress=2
+    )
+    old = Ledger(
+        42, batch, "pending", 300, friend_spent=120, bag_lock="bag", totals={"Owner": Totals(1, 8, 80)}
+    )
+    raw = store._pack(old, version=2)
+    store.path.write_bytes(raw)
+    assert store.read() == old and store.path.read_bytes() == raw
+    new = store.save(
+        msgspec.structs.replace(old, receipts={"One": {"row": Receipt("2026-10-02", 120, "seen")}})
+    )
+    assert store.read() == new and new.batch == batch and new.friend_spent == 120
+    assert json.loads(store.path.read_bytes())["version"] == 3
+    with pytest.raises(LedgerError, match="PendingConfirmation"):
+        new.require_reconciled()
+    for downgraded in (
+        new,
+        msgspec.structs.replace(old, batch=msgspec.structs.replace(batch, mode="single")),
+    ):
+        store.path.write_bytes(store._pack(downgraded, version=2))
+        with pytest.raises(LedgerError, match="InvalidLegacy"):
+            store.read()

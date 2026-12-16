@@ -1,0 +1,59 @@
+{
+  "activities": {
+    "arena": {
+      "catalog": {"wing_cost": 1, "prizes": [2, 3], "team_size": 4, "max_pages": 14, "wing_minutes": 30, "unknown_minutes": 15},
+      "scenes": {"gate": "Destinations", "landing": "ArTown", "first": "ArFirst", "again": "ArCompact", "ready": "ArReady", "reuse": "ArRepeat", "won": "ArWon", "lost": "ArLost", "choice": "ArChoice", "island": "Island", "world": "World", "manual": "ArOff", "automatic": "ArOn"},
+      "signals": {"wing": "ArWing", "prize": "ArPrize", "team": "ArTeam", "fee": "ArFee", "active": "ArActive", "move": "ArMove", "close": "ArCross", "blocked": "ArUnsafe", "yes": "ArReuseYes", "strike": "ArStrike", "start": "ArStartKey", "continue": "ArReturnList", "halt": "ArHalt", "challenge": "ArChallenge", "manual": "ArOff", "automatic": "ArOn"},
+      "commands": {
+        "enter": {"entry": "ArEnter", "source": "gate", "control": "ArMove", "targets": ["landing", "first"]},
+        "shut": {"entry": "ArShut", "source": "gate", "control": "ArGateCross", "targets": ["island"]},
+        "gateDown": {"entry": "ArGateDown", "source": "gate", "control": "ArCard", "targets": ["gate"]},
+        "gateUp": {"entry": "ArGateUp", "source": "gate", "control": "ArCard", "targets": ["gate"]},
+        "open": {"entry": "ArOpen", "source": "landing", "control": "ArChallenge", "targets": ["first"]},
+        "firstNext": {"entry": "ArFirstNext", "source": "first", "control": "ArScrollName", "targets": ["first"]},
+        "firstPrev": {"entry": "ArFirstPrev", "source": "first", "control": "ArScrollName", "targets": ["first"]},
+        "firstPick": {"entry": "ArFirstPick", "source": "first", "control": "ArStrike", "targets": ["ready"]},
+        "firstClose": {"entry": "ArFirstClose", "source": "first", "control": "ArCross", "targets": ["landing", "island"]},
+        "againNext": {"entry": "ArAgainNext", "source": "again", "control": "ArScrollName", "targets": ["again"], "overlay": "common"},
+        "againPrev": {"entry": "ArAgainPrev", "source": "again", "control": "ArScrollName", "targets": ["again"], "overlay": "common"},
+        "againPick": {"entry": "ArAgainPick", "source": "again", "control": "ArStrike", "targets": ["reuse", "ready"], "overlay": "common"},
+        "againClose": {"entry": "ArAgainClose", "source": "again", "control": "ArCross", "targets": ["choice"], "overlay": "common"},
+        "enable": {"entry": "ArEnable", "source": "manual", "control": "ArOff", "targets": ["won", "lost", "automatic"]},
+        "launch": {"entry": "ArLaunch", "source": "ready", "control": "ArStartKey", "targets": ["won", "lost", "automatic", "manual"]},
+        "reuse": {"entry": "ArReuse", "source": "reuse", "control": "ArReuseYes", "targets": ["won", "lost", "automatic", "manual"]},
+        "award": {"entry": "ArAward", "source": "won", "control": "ArSuccess", "targets": ["choice"]},
+        "review": {"entry": "ArReview", "source": "choice", "control": "ArReturnList", "targets": ["again"]},
+        "stop": {"entry": "ArStop", "source": "choice", "control": "ArHalt", "targets": ["first", "landing", "island", "world"]},
+        "leave": {"entry": "ArLeave", "source": "landing", "control": "ArTownBack", "targets": ["island", "world"]}
+      },
+      "waits": {"result": {"entry": "ArWaitResult", "targets": ["won", "lost"]}},
+      "local_stops": ["ArUnsafe"]
+    }
+  },
+  "primary_inputs": {"ArEnterDo": "task", "ArShutDo": "task", "ArGateDownDo": "task", "ArGateUpDo": "task", "ArOpenDo": "task", "ArFirstNextDo": "task", "ArFirstPrevDo": "task", "ArFirstPickDo": "task", "ArFirstCloseDo": "task", "ArAgainNextDo": "task", "ArAgainPrevDo": "task", "ArAgainPickDo": "task", "ArAgainCloseDo": "task", "ArEnableDo": "task", "ArLaunchDo": "task", "ArReuseDo": "task", "ArAwardDo": "task", "ArReviewDo": "task", "ArStopDo": "task", "ArLeaveDo": "task"},
+  "public_entries": {
+    "ArEnter": {"role": "task"},
+    "ArShut": {"role": "task"},
+    "ArGateDown": {"role": "task"},
+    "ArGateUp": {"role": "task"},
+    "ArOpen": {"role": "task"},
+    "ArFirstNext": {"role": "task"},
+    "ArFirstPrev": {"role": "task"},
+    "ArFirstPick": {"role": "task"},
+    "ArFirstClose": {"role": "task"},
+    "ArAgainNext": {"role": "task"},
+    "ArAgainPrev": {"role": "task"},
+    "ArAgainPick": {"role": "task"},
+    "ArAgainClose": {"role": "task"},
+    "ArEnable": {"role": "task"},
+    "ArWaitResult": {"role": "wait"},
+    "ArLaunch": {"role": "task"},
+    "ArReuse": {"role": "task"},
+    "ArAward": {"role": "task"},
+    "ArReview": {"role": "task"},
+    "ArStop": {"role": "task"},
+    "ArLeave": {"role": "task"}
+  },
+  "center_bands": ["ArForeign", "ArPlayers", "ArHeader", "ArCompactTitle", "ArCross", "ArStage", "ArReuseText", "ArReuseAsk", "ArReuseYes", "ArSuccess", "ArFailure", "ArStageEnd", "ArRewards", "ArReturnList", "ArHalt"],
+  "vertical_lists": ["ArName", "ArStrike", "ArWing", "ArPrize", "ArScrollName"]
+}

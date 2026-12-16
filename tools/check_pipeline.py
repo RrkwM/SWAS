@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -12,25 +13,45 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
-from sw_core.resources import BUNDLE, INPUTS, PASSIVE, Manifest, unique  # noqa: E402
+from sw_core.resources import BUNDLE, INPUTS, PASSIVE, Manifest, localized, unique  # noqa: E402
 
 SCHEMA = ROOT / "tools/schema/maafw-v6"
 
 
-def validator():
+def _schema_id():
     hashes = json.loads((ROOT / "toolchain.lock.json").read_bytes())["maafw"]["schema_sha256"]
     for file, sha in hashes.items():
         if hashlib.sha256((SCHEMA / file).read_bytes()).hexdigest() != sha:
             raise ValueError(f"Schema digest mismatch: {file}")
+    return tuple(sorted(hashes.items()))
+
+
+def validator():
+    return _validator(_schema_id())[0]
+
+
+@lru_cache(maxsize=2)
+def _validator(locked_files):
     registry = Registry()
-    for file in SCHEMA.glob("custom.*.json"):
+    for filename, _ in locked_files:
+        if not filename.startswith("custom."):
+            continue
+        file = SCHEMA / filename
         registry = registry.with_resource(
             file.as_uri(), Resource.from_contents(json.loads(file.read_bytes()))
         )
     main = SCHEMA / "pipeline.schema.json"
     schema = json.loads(main.read_bytes())
     schema["$id"] = main.as_uri()
-    return Draft202012Validator(schema, registry=registry)
+    checker = Draft202012Validator(schema, registry=registry)
+
+    @lru_cache(maxsize=128)
+    def validate(raw):
+        # Shared only by repeated mutation tests in this process. Both the
+        # exact file bytes and the checked upstream schema identify the result.
+        checker.validate(json.loads(raw, object_pairs_hook=unique))
+
+    return checker, validate
 
 
 LEAVES = {"TemplateMatch", "ColorMatch", "OCR"}
@@ -130,8 +151,14 @@ def check_node(name, node, nodes, spec, domains):
     if action not in INPUTS | PASSIVE:
         raise ValueError(f"{name}: unexpected input")
     if action in INPUTS:
-        if node.get("max_hit") != 1 or not node.get("next") or set(node) & {"target", "target_offset"}:
+        if node.get("max_hit") != 1 or not node.get("next") or "target" in node:
             raise ValueError(f"{name}: input lacks guard or destination")
+        if "target_offset" in node and (
+            action != "Click"
+            or spec.primary_inputs.get(name) != "task"
+            or not any(nodes[c.entry]["next"][-1] == name and c.offset for _, c in spec.bindings())
+        ):
+            raise ValueError("Unbound offset")
         if action == "Swipe":
             begin = node.get("begin_offset", [0] * 4)
             end = node.get("end_offset")
@@ -184,10 +211,11 @@ def check_route(name, entry, spec, nodes):
 
 
 def check_manifest(spec, nodes, domains):
-    farm_domains = {domains[c.entry] for c in spec.battle.commands.values()}
-    ocr = {k for k, v in nodes.items() if v.get("recognition") == "OCR" and domains[k] in farm_domains}
-    if ocr != spec.battle.ocr.keys():
-        raise ValueError("Missing OCR calibration status")
+    for workflow in spec.workflows():
+        domain = {domains[c.entry] for c in workflow.commands.values()}
+        ocr = {k for k, v in nodes.items() if v.get("recognition") == "OCR" and domains[k] in domain}
+        if ocr != workflow.ocr.keys():
+            raise ValueError("Missing OCR calibration status")
     for name in spec.vertical_lists:
         if nodes[name].get("recognition") not in LEAVES:
             raise ValueError("Invalid list recognition")
@@ -206,18 +234,22 @@ def check_manifest(spec, nodes, domains):
     links = {key: [dest.removeprefix(JUMP) for dest in node.get("next", [])] for key, node in nodes.items()}
     stops = {key for key, node in nodes.items() if node.get("action") == "StopTask"}
     spec.validate_flow(links, stops)
-    for guard in spec.battle.local_stops:
+    spec.validate_domains(domains, links, nodes)
+    spec.overlay_rules(nodes)
+    for guard in {g for w in spec.workflows() for g in w.local_stops} | set(spec.mandatory_stops):
         check_recognition(guard, nodes, set())
-    for scene in spec.battle.scenes.values():
+    for scene in {s for w in spec.workflows() for s in w.scenes.values()}:
         if links[scene] or nodes[scene].get("action", "DoNothing") != "DoNothing":
             raise ValueError("Nonpassive screen")
         check_recognition(scene, nodes, set())
-    for transition in spec.battle.commands.values():
+    for workflow, transition in spec.bindings():
         action = nodes[links[transition.entry][-1]]
         if (
             action.get("all_of")
-            != [transition.control, spec.battle.scenes[transition.source], spec.battle.guard]
+            != [transition.control, workflow.scenes[transition.source], spec.battle.guard]
             or action.get("box_index", 0) != 0
+            or tuple(action.get("target_offset", [])) != (transition.offset or ())
+            or (transition.offset and nodes[transition.control].get("recognition") != "OCR")
         ):
             raise ValueError("Missing action evidence")
     for name, entry in spec.public_entries.items():
@@ -226,9 +258,10 @@ def check_manifest(spec, nodes, domains):
 
 
 def verify(bundle=BUNDLE, inventory=ROOT / "tools/ui_templates.json"):
-    checker = validator()
-    defaults = json.loads((bundle / "default_pipeline.json").read_bytes(), object_pairs_hook=unique)
-    checker.validate(defaults)
+    _, validate = _validator(_schema_id())
+    raw = (bundle / "default_pipeline.json").read_bytes()
+    validate(raw)
+    defaults = json.loads(raw, object_pairs_hook=unique)
     if (
         set(defaults) != {"Default"}
         or set(defaults["Default"]) != {"rate_limit", "pre_delay", "post_delay", "timeout"}
@@ -238,14 +271,19 @@ def verify(bundle=BUNDLE, inventory=ROOT / "tools/ui_templates.json"):
     nodes, domains = {}, {}
     pipeline = bundle / "pipeline"
     for path in sorted(pipeline.rglob("*.json")):
-        data = json.loads(path.read_bytes(), object_pairs_hook=unique)
-        checker.validate(data)
+        raw = path.read_bytes()
+        validate(raw)
+        data = json.loads(raw, object_pairs_hook=unique)
         if nodes.keys() & data.keys():
             raise ValueError("Duplicate node")
         parts = path.relative_to(pipeline).parts
         for name, node in data.items():
             domains[name] = parts[0] if len(parts) > 1 else ""
             nodes[name] = normalize(node)
+            if nodes[name].get("recognition") == "OCR" and (
+                len(parts) < 3 or not localized(Path(*parts[1:]))
+            ):
+                raise ValueError("OCR pipeline requires a locale")
     inputs = {name for name, node in nodes.items() if node.get("action") in INPUTS}
     spec = Manifest.load(bundle, set(nodes), inputs)
     check_manifest(spec, nodes, domains)

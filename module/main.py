@@ -2,6 +2,7 @@
 
 import secrets
 import sqlite3
+from datetime import timedelta
 from pathlib import Path
 
 from alasio.base.exception import GamePageUnknownError, GameStuckError, RequestHumanTakeover
@@ -17,9 +18,11 @@ from alasio.logger import logger
 from module.config._index.config_generated import ConfigGenerated
 from module.config._index.task_entry import TaskEntryGenerated
 from module.device import MaaDevice
+from sw_core.boss import reserve
 from sw_core.commission import Commission
 from sw_core.contracts import LedgerError, Policy, Stuck, Takeover, UnknownPage
-from sw_core.planning import Plan
+from sw_core.foreground import Visit, reserve_daily
+from sw_core.planning import Plan, gap_plan
 from sw_core.state import Ledger, StateStore
 
 
@@ -43,13 +46,24 @@ class Config(ConfigGenerated):
             p.ForegroundReserve,
         )
 
-    def wake_if_enabled(self, task):
+    def saved_enabled(self, task):
         # task_call consults the worker's old snapshot. Also check the saved row
         # without releasing the caller's in-flight config or batch.
         ref = ModelConfigRef(task=[], group=[(task, "Scheduler")])
         saved = self.mod.config_read(self.config_name, ref)
-        if saved.get(task, {}).get("Scheduler", {}).get("Enable") is not True:
+        return saved.get(task, {}).get("Scheduler", {}).get("Enable") is True
+
+    def wake_if_enabled(self, task):
+        if not self.saved_enabled(task):
             return False
+        if not self.is_task_enabled(task):
+            # The player enabled it after the queue snapshot. Leave this worker's
+            # pending edits alone, and let Alasio verify the fresh row itself.
+            current = Config(self.config_name)
+            try:
+                return current.task_call(task, force_call=False)
+            finally:
+                current.release()
         return self.task_call(task, force_call=False)
 
     def init_task(self, task=None):
@@ -65,15 +79,98 @@ class Scheduler(TaskEntryGenerated):
     def create_config(self):
         cfg = Config(self.config_name)
         cfg.inspect_farm = self.inspect_farm
+        cfg.inspect_front = self.inspect_front
         return cfg
 
+    def _reserve(self, store, now):
+        tasks = self.device.manifest.activities
+        ref = ModelConfigRef(task=["WorldBoss", "GuildMaze"], group=[])
+        saved = self.config.mod.config_read(self.config.config_name, ref)
+        guild = saved["GuildMaze"]
+        reserve(
+            store,
+            "WorldBoss",
+            saved["WorldBoss"]["Scheduler"]["Enable"],
+            now,
+            tasks["boss"].catalog,
+        )
+        return reserve_daily(
+            store,
+            "GuildMaze",
+            now,
+            "lamps",
+            ceiling=tasks["maze"].catalog["lamps"],
+            limit=guild["Maze"]["DailyLamps"] if guild["Scheduler"]["Enable"] else 0,
+            unit=guild["Maze"]["ReservePerLamp"],
+        )
+
+    def inspect_front(self, domain, run, options):
+        if not self.config.saved_enabled(self.config.task):
+            self.config.task_stop()
+
+        def visit():
+            cfg, store, now = self.config, self.state, getnow()
+            self._reserve(store, now)
+            ctx = Visit(self.device, domain, cfg.task, store, cfg.policy(), now, clock=getnow)
+            due = run(ctx, options)
+            ctx.check()
+            ctx.ledger.require_reconciled()
+            ctx.panel.clean()
+            if due.utcoffset() is None:
+                raise Takeover("MissingTimezone")
+            snapshot = ctx.ledger.daily
+            alert = (
+                domain == "mission"
+                and snapshot
+                and snapshot.valid(getnow(), ctx.panel.catalog)
+                and any(snapshot.rows[k].current < snapshot.rows[k].target for k in ("essence", "story"))
+            )
+            return due, alert
+
+        due, alert = self.execute(visit)
+        self.config.task_delay(target=due)
+        if alert:
+            self.config.wake_if_enabled("FarmDailyGap")
+        self.config.task_stop()
+
     def inspect_farm(self, mode):
+        if not self.config.saved_enabled(self.config.task):
+            self.config.task_stop()
+
         def visit():
             cfg = self.config
-            choice = cfg.Farming
-            spec = self.device.manifest.battle
             store = self.state
-            batch = store.read().batch
+            now = getnow()
+            if mode == "daily_gap":
+                snapshot = store.read()
+                snapshot.require_reconciled()
+                if not (snapshot.batch and snapshot.batch.task == cfg.task) and (
+                    not snapshot.daily or not snapshot.daily.valid(now)
+                ):
+                    return now + timedelta(minutes=15), False
+            spec = self.device.manifest.battle
+            ledger = self._reserve(store, now)
+            batch = ledger.batch
+            runner = Commission(self.device.farm_port, store, cfg.policy(), spec.catalog, clock=getnow)
+            if mode == "daily_gap":
+                choice = cfg.Gap
+                order = [key.lower() for key in choice.GapOrder if getattr(choice, key) is True]
+                plan = gap_plan(
+                    cfg.task,
+                    ledger,
+                    now,
+                    spec.targets,
+                    order,
+                    choice.StoryTarget,
+                    choice.SecondsPerRun,
+                    choice.Deadline,
+                    mission=self.device.manifest.activities["mission"].catalog,
+                )
+                if not plan:
+                    return now + timedelta(minutes=15), False
+                due = runner.visit(plan, now)
+                return due, store.read().last_ticket != ledger.last_ticket
+            choice = cfg.Farming
             selected = batch.target if batch and batch.task == cfg.task else choice.Target
             target = spec.targets.get(selected)
             if not target:
@@ -91,11 +188,12 @@ class Scheduler(TaskEntryGenerated):
                 choice.Deadline,
                 choice.SecondsPerRun,
             )
-            runner = Commission(self.device.farm_port, store, cfg.policy(), spec.catalog, clock=getnow)
-            return runner.visit(plan, getnow())
+            return runner.visit(plan, now), False
 
-        due = self.execute(visit)
+        due, rescan = self.execute(visit)
         self.config.task_delay(target=due)
+        if rescan:
+            self.config.wake_if_enabled("DailyMission")
         self.config.task_stop()
 
     def create_device(self):
@@ -139,6 +237,11 @@ class Scheduler(TaskEntryGenerated):
             raise RequestHumanTakeover(str(exc)) from exc
 
     def _run_task(self, task):
+        # The queue snapshot can predate edits made during the wait or task
+        # switch. Rebind before the generated entry constructs any options.
+        if self.config.task == task:
+            self.config.release()
+            self.config.init_task(task)
         try:
             return super()._run_task(task)
         except SchedulerError as exc:

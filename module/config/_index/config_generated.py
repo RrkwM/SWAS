@@ -6,6 +6,7 @@ from .mod_entry import MOD_ENTRY
 
 if t.TYPE_CHECKING:
     from ..farm import farm_model as farm
+    from ..front import front_model as front
     from ..general import general_model as general
     from ..probe import probe_model as probe
 
@@ -25,6 +26,33 @@ class ConfigGenerated(AlasioConfigBase):
     # ----- General -----
     Diagnostics: "general.Diagnostics"
     ResourcePolicy: "general.ResourcePolicy"
+
+    """
+    ========== nav: front ==========
+    """
+    # ----- IslandHarvest -----
+    # Scheduler: "alasio.SchedulerU00"
+    Harvest: "front.HarvestPlan"
+
+    # ----- ArenaNPC -----
+    # Scheduler: "alasio.SchedulerU00"
+    Rival: "front.RivalPlan"
+
+    # ----- DailyFreebies -----
+    # Scheduler: "alasio.SchedulerU00"
+    Free: "front.FreePlan"
+
+    # ----- WorldBoss -----
+    # Scheduler: "alasio.SchedulerU00"
+    Boss: "front.BossPlan"
+
+    # ----- GuildMaze -----
+    # Scheduler: "alasio.SchedulerU00"
+    Maze: "front.MazePlan"
+
+    # ----- DailyMission -----
+    # Scheduler: "alasio.SchedulerU00"
+    Mission: "front.MissionPlan"
 
     """
     ========== nav: probe ==========
@@ -51,3 +79,7 @@ class ConfigGenerated(AlasioConfigBase):
     # ----- FarmEnergyDump -----
     # Scheduler: "alasio.SchedulerU00"
     # Farming: "farm.EnergyPlan"
+
+    # ----- FarmDailyGap -----
+    # Scheduler: "alasio.SchedulerU00"
+    Gap: "farm.GapPlan"

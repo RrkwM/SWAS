@@ -1,0 +1,50 @@
+{
+  "activities": {
+    "gap": {
+      "scenes": {"world": "World", "island": "Island", "dungeons": "SgAreas", "tower": "SgFloors", "chapter": "SgChapter", "ready": "SgReady", "manual": "SgOff", "auto": "SgOn", "win": "SgWon", "lost": "SgLost", "receipt": "SgReceipt", "menu": "SgMenu"},
+      "signals": {"energy": "SgBolt", "exit": "SgReturn", "fee": "SgFee", "cost": "SgUnit", "fight": "SgFight", "start": "SgStart", "complete": "SgCleared", "manual": "SgOff", "automatic": "SgOn", "loss": "SgDefeat", "area": "SgCairos", "chapter": "SgGaren", "selected": "SgLevel", "win": "SgVictory", "world": "SgMap"},
+      "catalog": {"main": "enter_cairos", "room": "enter_garen", "scrolls": 9},
+      "local_stops": ["SgRejectRepeat", "SgRejectPurchase"],
+      "commands": {
+        "enter_cairos": {"entry": "SgOpenDungeons", "source": "world", "control": "SgCairos", "targets": ["dungeons"]},
+        "enter_garen": {"entry": "SgOpenChapter", "source": "world", "control": "SgGaren", "targets": ["chapter"]},
+        "target": {"entry": "SgPickStage", "source": "dungeons", "control": "SgDungeon", "targets": ["tower"]},
+        "more": {"entry": "SgNextStages", "source": "dungeons", "control": "SgDragName", "targets": ["dungeons"]},
+        "bottom": {"entry": "SgNextFloor", "source": "tower", "control": "SgDragFloor", "targets": ["tower"]},
+        "floor": {"entry": "SgStage", "source": "tower", "control": "SgFight", "targets": ["ready"]},
+        "episode": {"entry": "SgEpisode", "source": "chapter", "control": "SgFight", "targets": ["ready"]},
+        "leave": {"entry": "SgBack", "source": "ready", "control": "SgEnd", "targets": ["world", "tower", "chapter"]},
+        "exit_tower": {"entry": "SgExitTower", "source": "tower", "control": "SgReturn", "targets": ["world", "dungeons"]},
+        "exit_dungeons": {"entry": "SgExitAreas", "source": "dungeons", "control": "SgReturn", "targets": ["world"]},
+        "exit_chapter": {"entry": "SgExitChapter", "source": "chapter", "control": "SgReturn", "targets": ["world"]},
+        "fight": {"entry": "SgBegin", "source": "ready", "control": "SgStart", "targets": ["manual", "auto", "win", "lost"]},
+        "auto": {"entry": "SgToggle", "source": "manual", "control": "SgOff", "targets": ["auto", "win", "lost"]},
+        "advance": {"entry": "SgAdvance", "source": "win", "control": "SgAward", "targets": ["receipt", "menu"]},
+        "keep": {"entry": "SgKeep", "source": "receipt", "control": "SgConfirm", "targets": ["menu"]},
+        "world": {"entry": "SgFinish", "source": "menu", "control": "SgMap", "targets": ["world", "island"]}
+      },
+      "waits": {"outcome": {"entry": "SgObserve", "targets": ["win", "lost"]}}
+    }
+  },
+  "primary_inputs": {"SgOpenDungeonsInput": "task", "SgOpenChapterInput": "task", "SgPickStageInput": "task", "SgNextStagesInput": "task", "SgNextFloorInput": "task", "SgStageInput": "task", "SgEpisodeInput": "task", "SgBackInput": "task", "SgExitTowerInput": "task", "SgExitAreasInput": "task", "SgExitChapterInput": "task", "SgBeginInput": "task", "SgToggleInput": "task", "SgAdvanceInput": "task", "SgKeepInput": "task", "SgFinishInput": "task"},
+  "public_entries": {
+    "SgOpenDungeons": {"role": "task"},
+    "SgOpenChapter": {"role": "task"},
+    "SgPickStage": {"role": "task"},
+    "SgNextStages": {"role": "task"},
+    "SgNextFloor": {"role": "task"},
+    "SgStage": {"role": "task"},
+    "SgEpisode": {"role": "task"},
+    "SgBack": {"role": "task"},
+    "SgExitTower": {"role": "task"},
+    "SgExitAreas": {"role": "task"},
+    "SgExitChapter": {"role": "task"},
+    "SgBegin": {"role": "task"},
+    "SgToggle": {"role": "task"},
+    "SgAdvance": {"role": "task"},
+    "SgKeep": {"role": "task"},
+    "SgFinish": {"role": "task"},
+    "SgObserve": {"role": "wait"}
+  },
+  "center_bands": ["SgRepeat", "SgRecharge", "SgCairosTitle", "SgFloorTitle", "SgGarenTitle", "SgReadyTitle", "SgVictory", "SgDefeat", "SgAward", "SgConfirm", "SgMap", "SgAgain"]
+}
