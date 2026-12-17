@@ -30,8 +30,12 @@ def _purchases(row, budgets, *, magic=False):
 
 def migrate_magic(MagicShopIsland_Magic: dict, MagicShopGuild_Magic: dict):
     items = ("UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem")
+    allowed = {"ManaBudget", "QuantityUnknownScroll"}
     for row in (MagicShopIsland_Magic, MagicShopGuild_Magic):
         _purchases(row, dict.fromkeys(items, "ManaBudget"), magic=True)
+        for key in list(row):
+            if key not in allowed:
+                row.pop(key, None)
 
 
 def migrate_calendar(

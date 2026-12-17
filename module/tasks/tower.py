@@ -19,10 +19,10 @@ class TowerTasks:
     @alasio_task("GuildNPC")
     def opponents(self):
         p = self.config.GuildRival
-        options = guild.NpcOptions(p.Mode, p.Targets, p.DailyLimit)
+        options = guild.NpcOptions(p.Mode, p.Targets, daily_limit=0)
         self.config.inspect_front("guild", guild.npc, options)
 
     @alasio_task("GuildSubjugation")
     def subjugation(self):
-        options = guild.SubjugationOptions(self.config.Subjugation.Mode)
+        options = guild.SubjugationOptions("window")
         self.config.inspect_front("guild", guild.subjugation, options)

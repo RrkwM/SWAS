@@ -38,16 +38,12 @@ def context(root, mode="guild", policy=POLICY):
 def test_task_adapters_read_native_order_once_per_task(mode):
     seen = []
     p = SimpleNamespace(
-        ItemOrder=[GEM, SCROLL],
         QuantityUnknownScroll=2,
-        QuantityAccuracyGem=0,
-        LimitAccuracyGem=5,
-        LimitUnknownScroll=9,
         ManaBudget=17,
     )
     cfg = SimpleNamespace(Magic=p, inspect_front=lambda *args: seen.append(args))
     getattr(MagicTasks(config=cfg, device=None), mode)()
-    assert seen == [("magic", magic.visit, magic.Options(mode, ((GEM, 0), (SCROLL, 2)), False, 17))]
+    assert seen == [("magic", magic.visit, magic.Options(mode, ((SCROLL, 2),), False, 17))]
 
 
 @pytest.mark.parametrize(

@@ -30,45 +30,6 @@
         "dt": "select",
         "value": "Unset",
         "option": ["Unset", "Hero", "Event", "Secret"]
-      },
-      "QuoteOnly": {
-        "task": "FarmSpecialMonster",
-        "group": "Special",
-        "arg": "QuoteOnly",
-        "cls": "SpecialPlan",
-        "i18ngroup": "SpecialPlan",
-        "dt": "checkbox",
-        "value": true
-      },
-      "EnergyBudget": {
-        "task": "FarmSpecialMonster",
-        "group": "Special",
-        "arg": "EnergyBudget",
-        "cls": "SpecialPlan",
-        "i18ngroup": "SpecialPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "Battles": {
-        "task": "FarmSpecialMonster",
-        "group": "Special",
-        "arg": "Battles",
-        "cls": "SpecialPlan",
-        "i18ngroup": "SpecialPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "Fragments": {
-        "task": "FarmSpecialMonster",
-        "group": "Special",
-        "arg": "Fragments",
-        "cls": "SpecialPlan",
-        "i18ngroup": "SpecialPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
       }
     }
   },
@@ -114,15 +75,6 @@
         "value": 2,
         "option": [2, 4, 8]
       },
-      "QuoteOnly": {
-        "task": "ScoutBattle",
-        "group": "Scout",
-        "arg": "QuoteOnly",
-        "cls": "ScoutPlan",
-        "i18ngroup": "ScoutPlan",
-        "dt": "checkbox",
-        "value": true
-      },
       "OverrideLuck": {
         "task": "ScoutBattle",
         "group": "Scout",
@@ -131,16 +83,6 @@
         "i18ngroup": "ScoutPlan",
         "dt": "checkbox",
         "value": false
-      },
-      "EnergyBudget": {
-        "task": "ScoutBattle",
-        "group": "Scout",
-        "arg": "EnergyBudget",
-        "cls": "ScoutPlan",
-        "i18ngroup": "ScoutPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
       }
     }
   }

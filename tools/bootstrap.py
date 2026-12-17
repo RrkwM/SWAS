@@ -1,4 +1,4 @@
-"""Install the pinned WebUI host and offline Maa runtime in a fresh Windows prefix."""
+"""DEV-ONLY (excluded from release packages). Install the pinned WebUI host and offline Maa runtime in a fresh Windows prefix."""
 
 import argparse
 import hashlib

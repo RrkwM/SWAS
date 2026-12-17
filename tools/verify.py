@@ -1,4 +1,4 @@
-"""Main integrator only. Verify the SWAS working tree without staging any file."""
+"""DEV-ONLY (excluded from release packages). Verify the SWAS working tree without staging any file."""
 
 import argparse
 import hashlib

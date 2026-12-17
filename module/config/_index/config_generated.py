@@ -10,7 +10,6 @@ if t.TYPE_CHECKING:
     from ..front import front_model as front
     from ..general import general_model as general
     from ..magic import magic_model as magic
-    from ..probe import probe_model as probe
     from ..scout import scout_model as scout
     from ..tower import tower_model as tower
 
@@ -28,9 +27,8 @@ class ConfigGenerated(AlasioConfigBase):
     ========== nav: general ==========
     """
     # ----- General -----
-    Diagnostics: "general.Diagnostics"
-    ResourcePolicy: "general.ResourcePolicy"
     GameDevice: "general.GameDevice"
+    ResourcePolicy: "general.ResourcePolicy"
 
     """
     ========== nav: front ==========
@@ -87,7 +85,6 @@ class ConfigGenerated(AlasioConfigBase):
 
     # ----- GuildSubjugation -----
     # Scheduler: "alasio.SchedulerU00"
-    Subjugation: "tower.SubjugationPlan"
 
     # ----- ToA -----
     # Scheduler: "alasio.SchedulerU00"
@@ -129,14 +126,3 @@ class ConfigGenerated(AlasioConfigBase):
     # ----- ScoutBattle -----
     # Scheduler: "alasio.SchedulerU00"
     Scout: "scout.ScoutPlan"
-
-    """
-    ========== nav: probe ==========
-    """
-    # ----- ProbeAlpha -----
-    # Scheduler: "alasio.SchedulerU00"
-    Probe: "probe.Probe"
-
-    # ----- ProbeBeta -----
-    # Scheduler: "alasio.SchedulerU00"
-    # Probe: "probe.ProbeSecond"

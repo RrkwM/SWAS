@@ -98,13 +98,11 @@ def test_native_upgrade_preserves_authorized_limits_and_currency_boundaries(role
         )
         report = upgrade.run(role=role)
 
-    assert report.get_version() >= 1
+    assert report.get_version() >= 2
     assert report.value("MagicShopIsland", "Magic") == {"ManaBudget": 2000}
     assert report.value("MagicShopGuild", "Magic") == {
         "ManaBudget": 7000,
-        "ItemOrder": ["MysticalScroll", "UnknownScroll"],
         "QuantityUnknownScroll": 2,
-        "QuantityMysticalScroll": 3,
     }
     assert report.value("WeeklyCraft", "Craft") == {"BudgetMana": 800, "QuantityAncientReappraisal": 1}
     assert report.value("ExchangeShopWeekly", "Weekly") == {
@@ -128,6 +126,8 @@ def test_native_missing_migration_cannot_import_old_limit_as_a_purchase():
         report = upgrade.run()
     assert report.values() == {}
     for key, model in report.models.items():
+        if model is None:
+            continue
         quantities = [field for field in model.__struct_fields__ if field.startswith("Quantity")]
         if not quantities:
             continue
@@ -183,3 +183,41 @@ def test_native_legacy_order_remains_manual_and_only_used_resources_are_collecte
         "CollectMana": True,
         "CollectCrystal": True,
     }
+
+
+@pytest.mark.parametrize("role", ["backend", "worker"])
+def test_v1_to_v2_scrubs_stub_switches_and_preserves_safe_settings(role):
+    with Migrate.for_file(__file__, uppath=2) as upgrade:
+        upgrade.at_version(1)
+        upgrade.seed(
+            "MagicShopGuild",
+            "Magic",
+            dict(
+                ItemOrder=["AccuracyGem", "UnknownScroll"],
+                QuantityUnknownScroll=3,
+                QuantityAccuracyGem=2,
+                QuantityMysticalScroll=1,
+                ManaBudget=9000,
+            ),
+        )
+        upgrade.seed(
+            "ScoutBattle",
+            "Scout",
+            dict(Target="Giant", Hours=4, QuoteOnly=False, EnergyBudget=300, OverrideLuck=True),
+        )
+        upgrade.seed(
+            "FarmSpecialMonster",
+            "Special",
+            dict(Target="Secret", QuoteOnly=False, EnergyBudget=200, Battles=5, Fragments=40),
+        )
+        upgrade.seed("GuildNPC", "GuildRival", dict(Mode="battle", Targets="1,2", DailyLimit=3))
+        upgrade.seed("GuildSubjugation", "Subjugation", dict(Mode="window"))
+        report = upgrade.run(role=role)
+
+    assert report.get_version() == 2
+    assert report.value("MagicShopGuild", "Magic") == {"ManaBudget": 9000, "QuantityUnknownScroll": 3}
+    assert report.value("ScoutBattle", "Scout") == {"Target": "Giant", "Hours": 4, "OverrideLuck": True}
+    assert report.value("FarmSpecialMonster", "Special") == {"Target": "Secret"}
+    assert report.value("GuildNPC", "GuildRival") == {"Targets": "1,2"}
+    assert report.effective("GuildNPC", "GuildRival") == {"Mode": "window", "Targets": "1,2"}
+    assert report.value("GuildSubjugation", "Subjugation") == {}

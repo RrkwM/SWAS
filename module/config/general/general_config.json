@@ -1,31 +1,28 @@
 {
-  "card-General-Diagnostics": {
-    "_info": {"group": "Diagnostics", "arg": "_info", "card": "card-General-Diagnostics"},
-    "Diagnostics": {
-      "Details": {
+  "card-General-GameDevice": {
+    "_info": {"group": "GameDevice", "arg": "_info", "card": "card-General-GameDevice"},
+    "GameDevice": {
+      "Serial": {
         "task": "General",
-        "group": "Diagnostics",
-        "arg": "Details",
-        "dt": "checkbox",
-        "value": false
+        "group": "GameDevice",
+        "arg": "Serial",
+        "dt": "input",
+        "value": "auto"
       },
-      "IntervalMinutes": {
+      "AdbPath": {
         "task": "General",
-        "group": "Diagnostics",
-        "arg": "IntervalMinutes",
-        "dt": "input-int",
-        "value": 15,
-        "ge": 1,
-        "le": 1440
+        "group": "GameDevice",
+        "arg": "AdbPath",
+        "dt": "input",
+        "value": ""
       },
-      "OutputOrder": {
+      "DeviceChange": {
         "task": "General",
-        "group": "Diagnostics",
-        "arg": "OutputOrder",
-        "dt": "filter-order",
-        "value": ["Clock", "Interval", "Name"],
-        "option": ["Clock", "Interval", "Name"],
-        "layout": "vert"
+        "group": "GameDevice",
+        "arg": "DeviceChange",
+        "dt": "select",
+        "value": "ChooseProfile",
+        "option": ["ChooseProfile", "KeepCurrent"]
       }
     }
   },
@@ -48,12 +45,51 @@
         "dt": "checkbox",
         "value": false
       },
+      "RefillOrder": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "RefillOrder",
+        "dt": "filter-order",
+        "value": ["Mail", "Friend", "Crystal"],
+        "option": ["Mail", "Friend", "Crystal"],
+        "layout": "vert"
+      },
+      "AllowMailRefill": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "AllowMailRefill",
+        "dt": "checkbox",
+        "value": true
+      },
+      "AllowFriendRefill": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "AllowFriendRefill",
+        "dt": "checkbox",
+        "value": false
+      },
+      "FriendRefillBudget": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "FriendRefillBudget",
+        "dt": "input-int",
+        "value": 0,
+        "ge": 0
+      },
       "AllowCrystalRefill": {
         "task": "General",
         "group": "ResourcePolicy",
         "arg": "AllowCrystalRefill",
         "dt": "checkbox",
         "value": false
+      },
+      "CrystalRefillTier": {
+        "task": "General",
+        "group": "ResourcePolicy",
+        "arg": "CrystalRefillTier",
+        "dt": "select",
+        "value": "IV",
+        "option": ["I", "II", "III", "IV"]
       },
       "CrystalRefillBudget": {
         "task": "General",
@@ -91,45 +127,6 @@
         "dt": "checkbox",
         "value": false
       },
-      "RefillOrder": {
-        "task": "General",
-        "group": "ResourcePolicy",
-        "arg": "RefillOrder",
-        "dt": "filter-order",
-        "value": ["Mail", "Friend", "Crystal"],
-        "option": ["Mail", "Friend", "Crystal"],
-        "layout": "vert"
-      },
-      "AllowMailRefill": {
-        "task": "General",
-        "group": "ResourcePolicy",
-        "arg": "AllowMailRefill",
-        "dt": "checkbox",
-        "value": true
-      },
-      "AllowFriendRefill": {
-        "task": "General",
-        "group": "ResourcePolicy",
-        "arg": "AllowFriendRefill",
-        "dt": "checkbox",
-        "value": false
-      },
-      "FriendRefillBudget": {
-        "task": "General",
-        "group": "ResourcePolicy",
-        "arg": "FriendRefillBudget",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "CrystalRefillTier": {
-        "task": "General",
-        "group": "ResourcePolicy",
-        "arg": "CrystalRefillTier",
-        "dt": "select",
-        "value": "IV",
-        "option": ["I", "II", "III", "IV"]
-      },
       "ForegroundReserve": {
         "task": "General",
         "group": "ResourcePolicy",
@@ -137,33 +134,6 @@
         "dt": "input-int",
         "value": 0,
         "ge": 0
-      }
-    }
-  },
-  "card-General-GameDevice": {
-    "_info": {"group": "GameDevice", "arg": "_info", "card": "card-General-GameDevice"},
-    "GameDevice": {
-      "Serial": {
-        "task": "General",
-        "group": "GameDevice",
-        "arg": "Serial",
-        "dt": "input",
-        "value": "auto"
-      },
-      "AdbPath": {
-        "task": "General",
-        "group": "GameDevice",
-        "arg": "AdbPath",
-        "dt": "input",
-        "value": ""
-      },
-      "DeviceChange": {
-        "task": "General",
-        "group": "GameDevice",
-        "arg": "DeviceChange",
-        "dt": "select",
-        "value": "ChooseProfile",
-        "option": ["ChooseProfile", "KeepCurrent"]
       }
     }
   },

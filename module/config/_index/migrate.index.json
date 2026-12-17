@@ -8,5 +8,13 @@
       {"name": "migrate_harvest", "args": {"IslandHarvest_Scheduler": ["IslandHarvest", "Scheduler"], "IslandHarvest_Harvest": ["IslandHarvest", "Harvest"]}},
       {"name": "migrate_front", "args": {"ArenaNPC_Scheduler": ["ArenaNPC", "Scheduler"], "ArenaNPC_Rival": ["ArenaNPC", "Rival"], "DailyFreebies_Scheduler": ["DailyFreebies", "Scheduler"], "DailyFreebies_Free": ["DailyFreebies", "Free"], "DailyMission_Scheduler": ["DailyMission", "Scheduler"], "DailyMission_Mission": ["DailyMission", "Mission"]}}
     ]
+  },
+  "2": {
+    "file": "_migrate/v2.py",
+    "func": [
+      {"name": "migrate_magic", "args": {"MagicShopIsland_Magic": ["MagicShopIsland", "Magic"], "MagicShopGuild_Magic": ["MagicShopGuild", "Magic"]}},
+      {"name": "migrate_exclusive", "args": {"ScoutBattle_Scout": ["ScoutBattle", "Scout"], "FarmSpecialMonster_Special": ["FarmSpecialMonster", "Special"]}},
+      {"name": "migrate_guild", "args": {"GuildNPC_GuildRival": ["GuildNPC", "GuildRival"], "GuildSubjugation_Subjugation": ["GuildSubjugation", "Subjugation"]}}
+    ]
   }
 }

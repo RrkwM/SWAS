@@ -41,7 +41,6 @@ ADDITIONS = FRONT + ("FarmSpecialMonster", "ScoutBattle")
 def setup(host, tasks):
     assert isinstance(host, AlasioScheduler)
     cfg = host.config
-    cfg.cross_set("ProbeAlpha", "Scheduler", "Enable", False)
     for name in ADDITIONS:
         assert not cfg.is_task_enabled(name)
     for name in tasks:
@@ -53,10 +52,7 @@ def test_ten_disabled_extensions_and_conservative_groups(scheduler):
     cfg = setup(scheduler, ())
     for name in FRONT[:2]:
         assert cfg.cross_get(name, "Magic", "ManaBudget") == 0
-        assert not any(
-            cfg.cross_get(name, "Magic", "Quantity" + k)
-            for k in ("UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem")
-        )
+        assert cfg.cross_get(name, "Magic", "QuantityUnknownScroll") == 0
     for task, key in zip(FRONT[3:6], ("Craft", "Weekly", "Monthly"), strict=True):
         for item in cfg.cross_get(task, key, "Order"):
             assert cfg.cross_get(task, key, "Quantity" + item) == 0
@@ -64,11 +60,9 @@ def test_ten_disabled_extensions_and_conservative_groups(scheduler):
     for name in ("NormalTarget", "HardTarget"):
         assert cfg.cross_get("ToA", "Tower", name) == 0
     assert cfg.cross_get("GuildNPC", "GuildRival", "Mode") == "window"
-    assert cfg.cross_get("GuildSubjugation", "Subjugation", "Mode") == "window"
     assert not cfg.cross_get("ScoutBattle", "Scout", "OverrideLuck")
     for task, key in (("FarmSpecialMonster", "Special"), ("ScoutBattle", "Scout")):
         assert cfg.cross_get(task, key, "Target") == "Unset"
-        assert cfg.cross_get(task, key, "QuoteOnly") and not cfg.cross_get(task, key, "EnergyBudget")
 
 
 def lease(owner, now):
@@ -94,7 +88,6 @@ def test_every_other_exclusive_owner_delays_before_accessing_screen(scheduler, o
     names = [n for n in EXCLUSIVE if n != owner]
     cfg = setup(scheduler, names)
     cfg.cross_set("ScoutBattle", "Scout", "OverrideLuck", True)
-    cfg.cross_set("ScoutBattle", "Scout", "EnergyBudget", 3000)
     cfg.cross_set("ScoutBattle", "Scout", "Target", "Giant")
     cfg.cross_set("FarmSpecialMonster", "Special", "Target", "Secret")
     now = getnow()

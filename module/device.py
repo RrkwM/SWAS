@@ -151,6 +151,7 @@ class MaaDevice(DeviceBase):
             device._bound_serial = serial
             device._bound_adb_path = resolved_path
             device.handle_common_popups = self.handle_common_popups
+            logger.info(f"Connected ADB device: {serial} ({resolved_path})")
         return device
 
     def _receive(self, bgr):

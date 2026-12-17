@@ -10,24 +10,24 @@ class TaskEntryGenerated(AlasioScheduler):
     """
 
     def GotoMain(self):
-        from module.tasks.probe import Probes
-        Probes(config=self.config, device=self.device).goto_main()
+        from module.tasks.lifecycle import Lifecycle
+        Lifecycle(config=self.config, device=self.device).goto_main()
 
     def RestartDevice(self):
-        from module.tasks.probe import Probes
-        Probes(config=self.config, device=self.device).restart_device()
+        from module.tasks.lifecycle import Lifecycle
+        Lifecycle(config=self.config, device=self.device).restart_device()
 
     def RestartGame(self):
-        from module.tasks.probe import Probes
-        Probes(config=self.config, device=self.device).restart_game()
+        from module.tasks.lifecycle import Lifecycle
+        Lifecycle(config=self.config, device=self.device).restart_game()
 
     def StopDevice(self):
-        from module.tasks.probe import Probes
-        Probes(config=self.config, device=self.device).stop_device()
+        from module.tasks.lifecycle import Lifecycle
+        Lifecycle(config=self.config, device=self.device).stop_device()
 
     def StopGame(self):
-        from module.tasks.probe import Probes
-        Probes(config=self.config, device=self.device).stop_game()
+        from module.tasks.lifecycle import Lifecycle
+        Lifecycle(config=self.config, device=self.device).stop_game()
 
     """
     ========== normal tasks ==========
@@ -96,14 +96,6 @@ class TaskEntryGenerated(AlasioScheduler):
     def MagicShopIsland(self):
         from module.tasks.magic import MagicTasks
         MagicTasks(config=self.config, device=self.device).island()
-
-    def ProbeAlpha(self):
-        from module.tasks.probe import Probes
-        Probes(config=self.config, device=self.device).alpha()
-
-    def ProbeBeta(self):
-        from module.tasks.probe import Probes
-        Probes(config=self.config, device=self.device).beta()
 
     def ScoutBattle(self):
         from module.tasks.scout import ScoutTasks

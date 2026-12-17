@@ -19,17 +19,9 @@ class TowerPlan(a.GroupBase):
     Strategy: LITERAL_TowerPlan_Strategy = 'single'
 
 
-LITERAL_GuildRivalPlan_Mode = t.Literal['window', 'preview', 'battle']
+LITERAL_GuildRivalPlan_Mode = t.Literal['window', 'preview']
 
 
 class GuildRivalPlan(a.GroupBase):
     Mode: LITERAL_GuildRivalPlan_Mode = 'window'
     Targets: str = ''
-    DailyLimit: e.Annotated[int, m.Meta(ge=0, le=3)] = 0
-
-
-LITERAL_SubjugationPlan_Mode = t.Literal['window', 'battle']
-
-
-class SubjugationPlan(a.GroupBase):
-    Mode: LITERAL_SubjugationPlan_Mode = 'window'

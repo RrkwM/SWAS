@@ -36,12 +36,12 @@ from tests.memory import device_for, scene
 @pytest.fixture
 def scheduler(tmp_path, monkeypatch):
     monkeypatch.setattr(env, "PROJECT_ROOT", PathStr.new(str(tmp_path)))
+    monkeypatch.setenv("SWAS_DEV_OFFLINE", "1")
     TaskRecord().clear()
     host = Scheduler("Test" + uuid4().hex[:10])
     assert isinstance(host.device, MaaDevice) and host.device.runtime is None
-    assert not host.config.is_task_enabled("ProbeAlpha")
-    assert not host.config.is_task_enabled("ProbeBeta")
-    host.config.cross_set("ProbeAlpha", "Scheduler", "Enable", True)
+    assert not host.config.is_task_enabled("IslandHarvest")
+    assert not host.config.is_task_enabled("ArenaNPC")
     # Both built-in restart entries are due at startup and must yield safely.
     assert host._task_loop() is False
     yield host
@@ -49,62 +49,73 @@ def scheduler(tmp_path, monkeypatch):
     TaskRecord().clear()
 
 
+def _stub_delay(host, *names, minutes=15):
+    for name in names:
+
+        def run(task=name):
+            host.config.task_delay(target=getnow() + timedelta(minutes=minutes))
+            host.config.task_stop()
+
+        setattr(host, name, run)
+
+
 def test_priority_and_next_run(scheduler):
     """P0-06. Actual dispatch in DSL order, then a different ordering by deadline."""
     cfg = scheduler.config
-    cfg.cross_set("ProbeBeta", "Scheduler", "Enable", True)
+    _stub_delay(scheduler, "IslandHarvest", "ArenaNPC")
+    cfg.cross_set("IslandHarvest", "Scheduler", "Enable", True)
+    cfg.cross_set("ArenaNPC", "Scheduler", "Enable", True)
     pending, _, _ = cfg.get_next_task()
-    assert [t.TaskName for t in pending] == ["ProbeAlpha", "ProbeBeta"]
+    assert [t.TaskName for t in pending] == ["IslandHarvest", "ArenaNPC"]
     before = getnow()
-    for name in ("ProbeAlpha", "ProbeBeta"):
+    for name in ("IslandHarvest", "ArenaNPC"):
         assert scheduler._task_loop() is True
         assert cfg.task == name
         assert before + timedelta(minutes=15) <= cfg.Scheduler.NextRun <= getnow() + timedelta(minutes=15)
     # Keep the lifecycle entries beyond the deadlines even when testing near midnight.
     for name in ("RestartDevice", "RestartGame"):
         cfg.task_delay(minute=60, task=name)
-    cfg.task_delay(target=getnow() + timedelta(seconds=2), task="ProbeBeta")
+    cfg.task_delay(target=getnow() + timedelta(seconds=2), task="ArenaNPC")
     pending, waiting, first = cfg.get_next_task()
-    assert not pending and first.TaskName == "ProbeBeta"
-    assert waiting[1].TaskName == "ProbeAlpha"
+    assert not pending and first.TaskName == "ArenaNPC"
+    assert waiting[1].TaskName == "IslandHarvest"
     assert scheduler._task_loop() is True
-    assert cfg.task == "ProbeBeta" and getnow() >= first.NextRun
+    assert cfg.task == "ArenaNPC" and getnow() >= first.NextRun
 
 
 def test_wake_respects_disable(scheduler):
     """P0-08. Verify the persisted row as well as the return value."""
     cfg = scheduler.config
-    cfg.cross_set("ProbeBeta", "Scheduler", "Enable", True)
-    cfg.cross_set("ProbeBeta", "Scheduler", "Enable", False)
-    cfg.task_delay(minute=30, task="ProbeBeta")
-    future = cfg.cross_get("ProbeBeta", "Scheduler", "NextRun")
-    assert not cfg.wake_if_enabled("ProbeBeta")
+    cfg.cross_set("ArenaNPC", "Scheduler", "Enable", True)
+    cfg.cross_set("ArenaNPC", "Scheduler", "Enable", False)
+    cfg.task_delay(minute=30, task="ArenaNPC")
+    future = cfg.cross_get("ArenaNPC", "Scheduler", "NextRun")
+    assert not cfg.wake_if_enabled("ArenaNPC")
     cfg.release()
     cfg.init_task()
-    assert not cfg.is_task_enabled("ProbeBeta")
-    assert cfg.cross_get("ProbeBeta", "Scheduler", "NextRun") == future
-    cfg.cross_set("ProbeBeta", "Scheduler", "Enable", True)
-    assert cfg.wake_if_enabled("ProbeBeta")
-    assert cfg.cross_get("ProbeBeta", "Scheduler", "NextRun") <= getnow()
+    assert not cfg.is_task_enabled("ArenaNPC")
+    assert cfg.cross_get("ArenaNPC", "Scheduler", "NextRun") == future
+    cfg.cross_set("ArenaNPC", "Scheduler", "Enable", True)
+    assert cfg.wake_if_enabled("ArenaNPC")
+    assert cfg.cross_get("ArenaNPC", "Scheduler", "NextRun") <= getnow()
 
 
 def test_wake_after_external_disable(scheduler):
     """A worker may still hold the previous snapshot when the user turns off a task."""
     cfg = scheduler.config
-    cfg.cross_set("ProbeBeta", "Scheduler", "Enable", True)
-    cfg.task_delay(minute=40, task="ProbeBeta")
-    deadline = cfg.cross_get("ProbeBeta", "Scheduler", "NextRun")
+    cfg.cross_set("ArenaNPC", "Scheduler", "Enable", True)
+    cfg.task_delay(minute=40, task="ArenaNPC")
+    deadline = cfg.cross_get("ArenaNPC", "Scheduler", "NextRun")
     editor = Scheduler(scheduler.config_name).config
-    editor.cross_set("ProbeBeta", "Scheduler", "Enable", False)
-    assert cfg.is_task_enabled("ProbeBeta")
-    assert not cfg.wake_if_enabled("ProbeBeta")
+    editor.cross_set("ArenaNPC", "Scheduler", "Enable", False)
+    assert cfg.is_task_enabled("ArenaNPC")
+    assert not cfg.wake_if_enabled("ArenaNPC")
     check = Scheduler(scheduler.config_name).config
-    assert not check.is_task_enabled("ProbeBeta")
-    assert check.cross_get("ProbeBeta", "Scheduler", "NextRun") == deadline
+    assert not check.is_task_enabled("ArenaNPC")
+    assert check.cross_get("ArenaNPC", "Scheduler", "NextRun") == deadline
 
 
 def test_only_future_restarts_do_not_spin(scheduler):
-    scheduler.config.cross_set("ProbeAlpha", "Scheduler", "Enable", False)
     host = Scheduler(scheduler.config_name)
     pending, waiting, first = host.config.get_next_task()
     assert not pending and len(waiting) == 2
@@ -115,9 +126,8 @@ def test_only_future_restarts_do_not_spin(scheduler):
 def test_short_wait_revalidates_before_dispatch(scheduler, monkeypatch, change):
     """Commit a different selection from a second config during the first real wait tick."""
     cfg = scheduler.config
-    cfg.cross_set("ProbeAlpha", "Scheduler", "Enable", False)
-    cfg.cross_set("ProbeBeta", "Scheduler", "Enable", True)
-    cfg.task_delay(target=getnow() + timedelta(seconds=2), task="ProbeBeta")
+    cfg.cross_set("ArenaNPC", "Scheduler", "Enable", True)
+    cfg.task_delay(target=getnow() + timedelta(seconds=2), task="ArenaNPC")
     editor = Scheduler(scheduler.config_name).config
     stop = BackendBridge().scheduler_stopping
     wait = stop.wait
@@ -128,15 +138,15 @@ def test_short_wait_revalidates_before_dispatch(scheduler, monkeypatch, change):
         if not edited:
             edited = True
             if change == "disable":
-                editor.cross_set("ProbeBeta", "Scheduler", "Enable", False)
+                editor.cross_set("ArenaNPC", "Scheduler", "Enable", False)
             elif change == "postpone":
-                editor.task_delay(minute=60, task="ProbeBeta")
+                editor.task_delay(minute=60, task="ArenaNPC")
             else:
-                editor.cross_set("ProbeAlpha", "Scheduler", "Enable", True)
+                editor.cross_set("IslandHarvest", "Scheduler", "Enable", True)
         return wait(timeout)
 
     monkeypatch.setattr(stop, "wait", update)
-    monkeypatch.setattr(scheduler, "ProbeBeta", lambda: pytest.fail("stale dispatch"))
+    monkeypatch.setattr(scheduler, "ArenaNPC", lambda: pytest.fail("stale dispatch"))
     assert scheduler._task_loop() is False
     assert edited
 
@@ -144,27 +154,28 @@ def test_short_wait_revalidates_before_dispatch(scheduler, monkeypatch, change):
 @pytest.mark.parametrize("failure", [True, False], ids=["failures", "frequency"])
 def test_circuit_breaker(scheduler, failure, monkeypatch):
     """P0-09. Inject at the task entry and keep the host exception handling intact."""
+    scheduler.config.cross_set("IslandHarvest", "Scheduler", "Enable", True)
 
     def injected():
         if failure:
             raise GameNotRunningError("offline injection")
         # No delay simulates a task that forgets to yield.
 
-    monkeypatch.setattr(scheduler, "ProbeAlpha", injected)
+    monkeypatch.setattr(scheduler, "IslandHarvest", injected)
     limit = 3 if failure else 4
     kind = TaskTooManyFailuresError if failure else TaskTooManyExecutionsError
     for _ in range(limit - 1):
         assert scheduler._task_loop() is True
-        assert scheduler.config.task == "ProbeAlpha"
+        assert scheduler.config.task == "IslandHarvest"
         if failure:
-            # The real error handler inserts RestartGame. Its offline entry only delays itself.
+            # The real error handler inserts RestartGame. Its lifecycle entry delays itself.
             assert scheduler._task_loop() is True
             assert scheduler.config.task == "RestartGame"
     with pytest.raises(SchedulerError) as exc:
         scheduler._task_loop()
     cause = exc.value.__context__
     assert isinstance(cause, kind)
-    assert cause.task == "ProbeAlpha" and cause.actual == limit
+    assert cause.task == "IslandHarvest" and cause.actual == limit
 
 
 def test_policy_boundaries(scheduler):
@@ -177,7 +188,7 @@ def test_policy_boundaries(scheduler):
     assert enabled.permits_crystals_for_refill(500, 60, 40)
     assert not enabled.permits_crystals_for_refill(500, 60, 41)
     scheduler.config.cross_set("General", "ResourcePolicy", "ManaPercent", 35)
-    for task in ("ProbeAlpha", "ProbeBeta"):
+    for task in ("IslandHarvest", "ArenaNPC"):
         scheduler.config.release()
         scheduler.config.init_task(task)
         assert scheduler.config.policy().mana_percent == 35
@@ -201,16 +212,16 @@ def test_error_routing(scheduler, monkeypatch, tmp_path, fault, host_error):
     def failure():
         raise fault("MemoryInjection")
 
-    monkeypatch.setattr(scheduler, "ProbeAlpha", lambda: scheduler.execute(failure))
+    monkeypatch.setattr(scheduler, "IslandHarvest", lambda: scheduler.execute(failure))
     monkeypatch.setattr("alasio.base.scheduler.scheduler.interruptable_sleep", lambda seconds: None)
     with pytest.raises(host_error):
         scheduler.execute(failure)
     if fault is Stuck:
-        assert scheduler._run_task("ProbeAlpha") is False
+        assert scheduler._run_task("IslandHarvest") is False
         assert scheduler.config.cross_get("RestartGame", "Scheduler", "NextRun") <= getnow()
     else:
         with pytest.raises(SchedulerError) as err:
-            scheduler._run_task("ProbeAlpha")
+            scheduler._run_task("IslandHarvest")
         assert isinstance(err.value.__context__, host_error)
         assert scheduler.config.cross_get("RestartGame", "Scheduler", "NextRun") > getnow()
     [archive] = list((tmp_path / "log/error").glob("*.zip"))
@@ -232,6 +243,7 @@ def test_real_idle_and_wake(scheduler, monkeypatch):
 
     scheduler.device = device_for(scene("Island"))
     cfg = scheduler.config
+    cfg.cross_set("IslandHarvest", "Scheduler", "Enable", True)
     cfg.cross_set("Device", "Optimization", "WhenTaskQueueEmpty", "stop_game")
     stops = []
     monkeypatch.setattr(scheduler, "StopGame", lambda: stops.append("stop"))
@@ -240,21 +252,21 @@ def test_real_idle_and_wake(scheduler, monkeypatch):
         stamp = scheduler.state.save(Ledger(n + 1, batch, None, 10 + n))
         Scratch.visits = 9
         scheduler.device.screenshot()
-        scheduler._on_task_switch("ProbeAlpha")
+        scheduler._on_task_switch("IslandHarvest")
         assert (
             Scratch.visits == 0 and scheduler.device.image is None and not scheduler.device.screenshot_deque
         )
         Scratch.visits = 12
         scheduler.device.screenshot()
         future = getnow() + timedelta(milliseconds=320)
-        cfg.task_delay(target=future, task="ProbeAlpha")
-        assert scheduler._wait_future("ProbeAlpha", future)
+        cfg.task_delay(target=future, task="IslandHarvest")
+        assert scheduler._wait_future("IslandHarvest", future)
         assert Scratch.visits == 0 and scheduler.device.image is None
         assert scheduler.state.read() == stamp and len(stops) == n
         assert cfg.Optimization.WhenTaskQueueEmpty == "stop_game"
     scheduler.state.path.write_bytes(b"corrupt")
     with pytest.raises(SchedulerError):
-        scheduler._wait_future("ProbeAlpha", getnow() + timedelta(seconds=1))
+        scheduler._wait_future("IslandHarvest", getnow() + timedelta(seconds=1))
     assert len(stops) == 2
 
 
@@ -330,6 +342,9 @@ def test_commission_scheduler_yields_to_front(scheduler, task, choice, pool):
             assert command == "minimize"
             return Screen("idle", {})
 
+    _stub_delay(scheduler, "IslandHarvest")
+    cfg.cross_set("IslandHarvest", "Scheduler", "Enable", True)
+    cfg.task_delay(target=getnow() + timedelta(seconds=2), task="IslandHarvest")
     dev.farm_port = Port()
     before = getnow()
     assert scheduler._task_loop() is True
@@ -338,7 +353,7 @@ def test_commission_scheduler_yields_to_front(scheduler, task, choice, pool):
     assert before + timedelta(minutes=1) <= cfg.Scheduler.NextRun <= getnow() + timedelta(minutes=1)
     ticket = scheduler.state.read().batch
     assert ticket.task == task and ticket.status == "running" and ticket.pre_energy == 150 and ticket.ticket
-    assert scheduler._task_loop() is True and cfg.task == "ProbeAlpha"
+    assert scheduler._task_loop() is True and cfg.task == "IslandHarvest"
     assert scheduler.state.read().batch == ticket
 
 
@@ -354,8 +369,6 @@ def test_new_profile_keeps_every_game_task_off_and_hides_legacy_inputs(scheduler
             "General",
             "RestartDevice",
             "RestartGame",
-            "ProbeAlpha",
-            "ProbeBeta",
             "_global_bind",
         }
     ]

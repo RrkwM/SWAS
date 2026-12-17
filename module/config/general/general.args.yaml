@@ -1,46 +1,3 @@
-Diagnostics:
-  args:
-    Details: false
-    IntervalMinutes:
-      value: 15
-      ge: 1
-      le: 1440
-    OutputOrder:
-      dt: filter-order
-      value: Clock > Interval > Name
-      option: [Clock, Interval, Name]
-
-ResourcePolicy:
-  args:
-    ManaPercent:
-      value: 20
-      ge: 0
-      le: 100
-    AllowRefill: false
-    AllowCrystalRefill: false
-    CrystalRefillBudget:
-      value: 0
-      ge: 0
-    SellOwnBatch: false
-    ClearOnFull: false
-    AllowQualityWarning: false
-    HandleCommonPopups: false
-    RefillOrder:
-      dt: filter-order
-      value: Mail > Friend > Crystal
-      option: [Mail, Friend, Crystal]
-    AllowMailRefill: true
-    AllowFriendRefill: false
-    FriendRefillBudget:
-      value: 0
-      ge: 0
-    CrystalRefillTier:
-      value: IV
-      option: [I, II, III, IV]
-    ForegroundReserve:
-      value: 0
-      ge: 0
-
 GameDevice:
   args:
     Serial:
@@ -50,3 +7,34 @@ GameDevice:
     DeviceChange:
       value: ChooseProfile
       option: [ChooseProfile, KeepCurrent]
+
+ResourcePolicy:
+  args:
+    ManaPercent:
+      value: 20
+      ge: 0
+      le: 100
+    AllowRefill: false
+    RefillOrder:
+      dt: filter-order
+      value: Mail > Friend > Crystal
+      option: [Mail, Friend, Crystal]
+    AllowMailRefill: true
+    AllowFriendRefill: false
+    FriendRefillBudget:
+      value: 0
+      ge: 0
+    AllowCrystalRefill: false
+    CrystalRefillTier:
+      value: IV
+      option: [I, II, III, IV]
+    CrystalRefillBudget:
+      value: 0
+      ge: 0
+    SellOwnBatch: false
+    ClearOnFull: false
+    AllowQualityWarning: false
+    HandleCommonPopups: false
+    ForegroundReserve:
+      value: 0
+      ge: 0

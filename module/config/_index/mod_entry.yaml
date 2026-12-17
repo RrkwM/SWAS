@@ -32,8 +32,7 @@ Scheduler:
   # continues the order of the line above it
   scheduler_priority: RestartDevice > RestartGame > IslandHarvest > ArenaNPC > MagicShopIsland > MagicShopGuild > DailyFreebies
     > WorldBoss > GuildMaze > GuildNPC > DailyMission > WeeklyCraft > ExchangeShopWeekly > ExchangeShopMonthly > GuildSubjugation
-    > FarmAmeriaLucky > FarmDimension > FarmSpecialMonster > FarmDailyGap > FarmEnergyDump > ToA > ScoutBattle > ProbeAlpha
-    > ProbeBeta
+    > FarmAmeriaLucky > FarmDimension > FarmSpecialMonster > FarmDailyGap > FarmEnergyDump > ToA > ScoutBattle
 # Where the mod comes from and how its dependencies are installed
 Update:
   # Update source of the mod, the mirrors of its update server
@@ -65,7 +64,7 @@ Update:
 Config:
   # Config version the data of the mod is at
   # Generated from the version files of the update folder, do not edit
-  version: 1
+  version: 2
   # Library config version the data of the mod is at
   # Generated from the version files of the library, do not edit
   alasio_version: 0

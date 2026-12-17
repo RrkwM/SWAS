@@ -29,7 +29,7 @@
         "i18ngroup": "GuildRivalPlan",
         "dt": "select",
         "value": "window",
-        "option": ["window", "preview", "battle"]
+        "option": ["window", "preview"]
       },
       "Targets": {
         "task": "GuildNPC",
@@ -39,17 +39,6 @@
         "i18ngroup": "GuildRivalPlan",
         "dt": "input",
         "value": ""
-      },
-      "DailyLimit": {
-        "task": "GuildNPC",
-        "group": "GuildRival",
-        "arg": "DailyLimit",
-        "cls": "GuildRivalPlan",
-        "i18ngroup": "GuildRivalPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0,
-        "le": 3
       }
     }
   },
@@ -72,18 +61,6 @@
         "cls": "SchedulerU00",
         "dt": "datetime",
         "value": "2020-01-01T00:00:00Z"
-      }
-    },
-    "Subjugation": {
-      "Mode": {
-        "task": "GuildSubjugation",
-        "group": "Subjugation",
-        "arg": "Mode",
-        "cls": "SubjugationPlan",
-        "i18ngroup": "SubjugationPlan",
-        "dt": "select",
-        "value": "window",
-        "option": ["window", "battle"]
       }
     }
   },

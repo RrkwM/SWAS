@@ -1,14 +1,7 @@
 MagicPlan:
   args:
     ManaBudget: {value: 0, ge: 0}
-    ItemOrder:
-      dt: filter-order
-      value: UnknownScroll > MysticalScroll > EngravedScroll > AccuracyGem
-      option: [UnknownScroll, MysticalScroll, EngravedScroll, AccuracyGem]
     QuantityUnknownScroll: {value: 0, ge: 0}
-    QuantityMysticalScroll: {value: 0, ge: 0}
-    QuantityEngravedScroll: {value: 0, ge: 0}
-    QuantityAccuracyGem: {value: 0, ge: 0}
 
 MagicGuildPlan:
   parent: MagicPlan

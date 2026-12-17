@@ -1,7 +1,8 @@
-"""Alasio lifecycle and domain exception mapping. Startup never selects a controller."""
+"""Alasio lifecycle and domain exception mapping."""
 
 import hmac
 import json
+import os
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -26,7 +27,7 @@ from module.config._index.task_entry import TaskEntryGenerated
 from module.device import MaaDevice, device_help
 from sw_core.boss import reserve
 from sw_core.commission import Commission
-from sw_core.contracts import LedgerError, Policy, Stuck, Takeover, UnknownPage
+from sw_core.contracts import CaptureError, LedgerError, Policy, Stuck, Takeover, UnknownPage
 from sw_core.foreground import ExclusiveVisit, Visit, reserve_daily
 from sw_core.planning import Plan, gap_plan
 from sw_core.state import Ledger, StateStore
@@ -379,12 +380,33 @@ class Scheduler(TaskEntryGenerated):
                 self._save_error_log()
             raise
 
+    def _ensure_device(self):
+        """Connect ADB eagerly when the worker starts, unless running dev offline fixtures."""
+        if self.device.runtime is not None or os.environ.get("SWAS_DEV_OFFLINE") == "1":
+            return
+        self.config.init_task()
+        try:
+            self._connect_profile(self.state)
+            self.device.screenshot()
+        except (Takeover, CaptureError, LedgerError) as exc:
+            logger.critical(str(exc))
+            self._save_error_log()
+            raise SchedulerError from exc
+
+    def _task_loop(self):
+        self._ensure_device()
+        return super()._task_loop()
+
     def _skip_first_tasks(self, pending_tasks, next_task):
         # Skipping an empty batch leaves the same future restart at the head forever.
         return bool(pending_tasks) and super()._skip_first_tasks(pending_tasks, next_task)
 
     def _wait_future(self, task, future):
         waiting = future > getnow()
+        if waiting and task in ("RestartDevice", "RestartGame"):
+            logger.warning("No gameplay tasks enabled; sleeping until a task card is enabled.")
+            labels = Path(__file__).parent / "config/general/general_i18n.json"
+            logger.warning(json.loads(labels.read_bytes())["GameDevice"]["_info"]["zh-CN"]["help"])
         try:
             guard = False
             if waiting:

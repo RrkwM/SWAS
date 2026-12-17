@@ -42,7 +42,7 @@ def serve(root, cwd):
         process = subprocess.Popen(
             [sys.executable, str(root / "gui.py"), "--port", str(port)],
             cwd=cwd,
-            env=dict(os.environ, PYTHONUTF8="1"),
+            env=dict(os.environ, PYTHONUTF8="1", SWAS_DEV_OFFLINE="1"),
             stdin=subprocess.PIPE,
             stdout=output,
             stderr=subprocess.STDOUT,
@@ -97,7 +97,9 @@ def login(browser, root, url, *, enter=False):
     page.remove_listener("request", track)
     assert submissions == ["POST"]
     page.get_by_role("button", name="通用设置", exact=True).click()
-    expect(page.get_by_text("日志字段优先级", exact=True)).to_be_visible()
+    expect(page.get_by_text("设备序列号或地址", exact=True)).to_be_visible()
+    expect(page.get_by_text("离线检查", exact=True)).to_have_count(0)
+    expect(page.get_by_role("button", name="调度验证", exact=True)).to_have_count(0)
     return page
 
 
@@ -127,70 +129,49 @@ def test_login_click_rejects_wrong_password_then_retries(tmp_path):
 
 
 def test_webui(tmp_path):
-    """P0-02/04/05/07/10. Fresh browser context and fresh supervisor on restart."""
+    """P0-02/04/05/07. Fresh browser context and fresh supervisor on restart."""
     root = sandbox(tmp_path / "SWAS")
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True)
         with serve(root, root) as url:
             page = login(browser, root, url)
             expect(page.get_by_text("魔力石放行比例（%）", exact=True)).to_be_visible()
-            expect(page.get_by_role("textbox").nth(1)).to_have_value("20")
+            mana = page.get_by_role("textbox").nth(2)
+            expect(mana).to_have_value("20")
             page.get_by_role("checkbox").first.click()
-            page.get_by_role("textbox").first.fill("27")
-            page.get_by_role("textbox").first.press("Tab")
+            mana.fill("27")
+            mana.press("Tab")
             page.get_by_role("button", name="编辑").first.click()
-            source = page.get_by_role("button", name="拖动排序 任务名")
-            target = page.get_by_role("button", name="拖动排序 时间")
+            source = page.get_by_role("button", name="拖动排序 红水晶")
+            target = page.get_by_role("button", name="拖动排序 邮箱")
             source.hover()
             box = target.bounding_box()
             page.mouse.down()
             page.mouse.move(box["x"] + 5, box["y"] + 3, steps=25)
             page.mouse.up()
-            expect(page.get_by_role("button", name="上移 任务名")).to_be_disabled()
+            expect(page.get_by_role("button", name="上移 红水晶")).to_be_disabled()
             # The drag overlay consumes clicks while its exit animation is active.
             page.wait_for_timeout(450)
             page.get_by_role("button", name="保存", exact=True).click()
             expect(page.get_by_role("dialog")).to_be_hidden()
-            expect(page.locator("main [data-slot=badge]:visible")).to_have_text(
-                ["任务名", "时间", "间隔", "邮箱", "友情点", "红水晶"]
-            )
+            expect(page.locator("main [data-slot=badge]:visible")).to_have_text(["红水晶", "邮箱", "友情点"])
             page.close()
 
         with serve(root, tmp_path) as url:
             page = login(browser, root, url)
             expect(page.get_by_role("checkbox").first).to_be_checked()
-            expect(page.get_by_role("textbox").first).to_have_value("27")
-            expect(page.locator("main [data-slot=badge]:visible")).to_have_text(
-                ["任务名", "时间", "间隔", "邮箱", "友情点", "红水晶"]
-            )
-            page.get_by_role("button", name="调度验证").click()
-            disabled = page.get_by_role("button", name="已关闭")
-            expect(disabled).to_have_count(2)
-            disabled.first.click()
-            expect(disabled).to_have_count(1)
+            expect(page.get_by_role("textbox").nth(2)).to_have_value("27")
+            expect(page.locator("main [data-slot=badge]:visible")).to_have_text(["红水晶", "邮箱", "友情点"])
             start = page.get_by_role("button", name="启动", exact=True)
             start.click()
             expect(page.get_by_role("img", name="Waiting")).to_be_visible(timeout=15000)
-            times = page.get_by_role("main").get_by_role("textbox")
-            expect(times.first).not_to_have_value("2020-01-01 00:00:00")
-            expect(times.last).to_have_value("2020-01-01 00:00:00")
-            disabled.click()
-            expect(times.last).not_to_have_value("2020-01-01 00:00:00", timeout=15000)
-            # The main Stop button kills the worker. Its adjacent pause icon
-            # asks the scheduler to yield at its next checkpoint.
             page.locator("button:has(svg.lucide-circle-pause)").click()
             expect(start).to_be_visible(timeout=15000)
             page.close()
         browser.close()
     assert not (tmp_path / "config").exists()
     log = "".join(p.read_text(encoding="utf8") for p in sorted((root / "log").glob("*_SWAS.txt")))
-    assert (
-        log.index("ProbeAlpha | ")
-        < log.index("Goto main page during wait")
-        < log.index('Config "SWAS" modified')
-        < log.index("ProbeBeta | ")
-    )
-    assert log.count(" | 27 min") == 2
+    assert "No gameplay tasks enabled" in log and "点击卡片右上角「已关闭」角标开启任务" in log
     assert "scheduler-stopping" in log
     events = (root / "events.txt").read_text().splitlines()
     assert len(events) >= 5 and set(events) == {"attached"}
@@ -204,15 +185,16 @@ def test_recover_deploy_without_losing_tasks(tmp_path):
         browser = pw.chromium.launch(channel="chrome", headless=True)
         with serve(root, root) as url:
             page = login(browser, root, url)
-            page.get_by_role("textbox").first.fill("35")
-            page.get_by_role("textbox").first.press("Tab")
+            mana = page.get_by_role("textbox").nth(2)
+            mana.fill("35")
+            mana.press("Tab")
             expect(page.get_by_text("设置已保存", exact=True).first).to_be_visible()
             page.close()
         previous = yaml.safe_load(deploy.read_bytes())["Backend"]["Password"]
         deploy.rename(deploy.with_suffix(".backup"))
         with serve(root, root) as url:
             page = login(browser, root, url, enter=True)
-            expect(page.get_by_role("textbox").first).to_have_value("35")
+            expect(page.get_by_role("textbox").nth(2)).to_have_value("35")
             current = yaml.safe_load(deploy.read_bytes())["Backend"]["Password"]
             rotated = not secrets.compare_digest(previous, current)
             assert rotated
@@ -222,7 +204,7 @@ def test_recover_deploy_without_losing_tasks(tmp_path):
 
 
 def test_native_preview_canvas(tmp_path):
-    """Only the disposable worker receives a synthetic, controller-backed probe."""
+    """Only the disposable worker receives a synthetic, controller-backed task."""
     root = sandbox(tmp_path / "SWAS")
     shutil.copytree(ROOT / "assets", root / "assets")
     shutil.copy2(ROOT / "tests/memory.py", root / "memory_demo.py")
@@ -238,15 +220,16 @@ def test_native_preview_canvas(tmp_path):
         ),
         encoding="utf8",
     )
-    probe = root / "module/tasks/probe.py"
-    probe.write_text(
-        probe.read_text(encoding="utf8")
+    front = root / "module/tasks/front.py"
+    front.write_text(
+        front.read_text(encoding="utf8")
         .replace("self.config = config", "self.config = config\n        self.device = device")
         .replace(
-            "self._report()",
+            'self.config.inspect_front("harvest", harvest.visit, options)',
             """for _ in range(10):
             self.device.run("Locate",{"Island"})
-        self._report()""",
+        self.config.task_delay(minute=15)
+        self.config.task_stop()""",
         ),
         encoding="utf8",
     )
@@ -254,11 +237,11 @@ def test_native_preview_canvas(tmp_path):
         browser = pw.chromium.launch(channel="chrome", headless=True)
         with serve(root, root) as url:
             page = login(browser, root, url)
-            page.get_by_role("button", name="调度验证").click()
-            disabled = page.get_by_role("button", name="已关闭")
-            expect(disabled).to_have_count(2)
+            page.get_by_role("button", name="前台任务", exact=True).click()
+            disabled = page.get_by_role("main").get_by_role("button", name="已关闭")
+            expect(disabled).to_have_count(6)
             disabled.first.click()
-            expect(disabled).to_have_count(1)
+            expect(disabled).to_have_count(5)
             page.get_by_role("button", name="Open configuration: SWAS").click()
             expect(page.locator("canvas")).to_have_count(1)
             start = page.get_by_role("button", name="启动", exact=True)
@@ -328,9 +311,9 @@ def test_foreground_and_gap_cards(tmp_path):
 
 
 def test_priority_editors_are_independent_across_restarts(tmp_path):
-    """Drag all five purchase plans. Editing order must not enable a task or authorize spending."""
+    """Drag exchange/craft priority plans and verify magic/stub cards stay clean."""
     root = sandbox(tmp_path / "SWAS")
-    groups = {"定时魔法商店": 2, "兑换与制作": 3}
+    groups = {"兑换与制作": 3}
     expected = {}
 
     def open_group(page, group):
@@ -344,28 +327,31 @@ def test_priority_editors_are_independent_across_restarts(tmp_path):
         toggles = page.locator("main").get_by_role("checkbox")
         expect(toggles).to_have_count(0)
         inputs = page.locator("main").get_by_role("textbox")
-        expected = 10 if group == "定时魔法商店" else 17
+        count = 17
         # Each task also renders one editable date/time in its scheduler.
-        expect(inputs).to_have_count(expected + groups[group])
-        assert sum(box.input_value() == "0" for box in inputs.all()) == expected
+        expect(inputs).to_have_count(count + groups[group])
+        assert sum(box.input_value() == "0" for box in inputs.all()) == count
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True)
         with serve(root, root) as url:
             page = login(browser, root, url)
+            page.get_by_role("button", name="定时魔法商店", exact=True).click()
+            expect(page.get_by_text("未知召唤书每轮份数", exact=True)).to_have_count(2)
+            expect(page.get_by_text("神秘召唤书每轮份数", exact=True)).to_have_count(0)
+            expect(page.get_by_text("命中宝石每轮份数", exact=True)).to_have_count(0)
+            page.get_by_role("button", name="特殊副本与探索", exact=True).click()
+            expect(page.get_by_text("只查看所需体力", exact=True)).to_have_count(0)
+            expect(page.get_by_text("仅检查开放状态和报价", exact=True)).to_have_count(0)
             for group in groups:
                 lists = open_group(page, group)
                 check_flags(page, group)
                 expected[group] = [badges.all_text_contents() for badges in lists]
-                if group == "定时魔法商店":
-                    # The pack size changes between shelves. The label describes the item only.
-                    assert all("未知召唤书" in map(str.strip, items) for items in expected[group])
                 for index, items in enumerate(expected[group]):
                     assert len(items) >= 2 and len(set(items)) == len(items)
                     page.get_by_role("button", name="编辑", exact=True).nth(index).click()
                     dialog = page.get_by_role("dialog")
                     expect(dialog).to_be_visible()
-                    # Put a different item at the head in each of the two shared-engine plans.
                     pick = 1 if index == 0 else len(items) - 1
                     moved = items[pick]
                     source = dialog.get_by_role("button", name="拖动排序 " + moved, exact=True)

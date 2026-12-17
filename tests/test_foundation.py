@@ -88,8 +88,6 @@ def test_self_mod_contract():
     tasks = list(loader.self_mod.iter_task_scheduler_group())
     names = {name for name, _ in tasks}
     assert names == {
-        "ProbeAlpha",
-        "ProbeBeta",
         "RestartDevice",
         "RestartGame",
         "FarmAmeriaLucky",
@@ -117,7 +115,8 @@ def test_self_mod_contract():
     for path in CONFIG.rglob("*.json"):
         json.loads(path.read_text(encoding="utf8"))
     index = json.loads((CONFIG / "_index/task.index.json").read_text(encoding="utf8"))
-    assert index["_global_bind"]["group"]["Diagnostics"]["task"] == "General"
+    assert "Diagnostics" not in index["_global_bind"]["group"]
+    assert index["_global_bind"]["group"]["GameDevice"]["task"] == "General"
 
 
 def assert_phase_scope(root):
@@ -186,7 +185,7 @@ def assert_offline_source(source, filename):
     [
         "from alasio import device as adapter",
         "from time import sleep as pause\npause(5)",
-        "config.task_call('ProbeBeta')",
+        "config.task_call('ArenaNPC')",
     ],
 )
 def test_phase_guard_rejects_indirect_calls(source):

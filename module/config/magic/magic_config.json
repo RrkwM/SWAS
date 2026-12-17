@@ -31,51 +31,10 @@
         "value": 0,
         "ge": 0
       },
-      "ItemOrder": {
-        "task": "MagicShopIsland",
-        "group": "Magic",
-        "arg": "ItemOrder",
-        "cls": "MagicPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "filter-order",
-        "value": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
-        "option": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
-        "layout": "vert"
-      },
       "QuantityUnknownScroll": {
         "task": "MagicShopIsland",
         "group": "Magic",
         "arg": "QuantityUnknownScroll",
-        "cls": "MagicPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "QuantityMysticalScroll": {
-        "task": "MagicShopIsland",
-        "group": "Magic",
-        "arg": "QuantityMysticalScroll",
-        "cls": "MagicPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "QuantityEngravedScroll": {
-        "task": "MagicShopIsland",
-        "group": "Magic",
-        "arg": "QuantityEngravedScroll",
-        "cls": "MagicPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "QuantityAccuracyGem": {
-        "task": "MagicShopIsland",
-        "group": "Magic",
-        "arg": "QuantityAccuracyGem",
         "cls": "MagicPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",
@@ -116,51 +75,10 @@
         "value": 0,
         "ge": 0
       },
-      "ItemOrder": {
-        "task": "MagicShopGuild",
-        "group": "Magic",
-        "arg": "ItemOrder",
-        "cls": "MagicGuildPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "filter-order",
-        "value": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
-        "option": ["UnknownScroll", "MysticalScroll", "EngravedScroll", "AccuracyGem"],
-        "layout": "vert"
-      },
       "QuantityUnknownScroll": {
         "task": "MagicShopGuild",
         "group": "Magic",
         "arg": "QuantityUnknownScroll",
-        "cls": "MagicGuildPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "QuantityMysticalScroll": {
-        "task": "MagicShopGuild",
-        "group": "Magic",
-        "arg": "QuantityMysticalScroll",
-        "cls": "MagicGuildPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "QuantityEngravedScroll": {
-        "task": "MagicShopGuild",
-        "group": "Magic",
-        "arg": "QuantityEngravedScroll",
-        "cls": "MagicGuildPlan",
-        "i18ngroup": "MagicPlan",
-        "dt": "input-int",
-        "value": 0,
-        "ge": 0
-      },
-      "QuantityAccuracyGem": {
-        "task": "MagicShopGuild",
-        "group": "Magic",
-        "arg": "QuantityAccuracyGem",
         "cls": "MagicGuildPlan",
         "i18ngroup": "MagicPlan",
         "dt": "input-int",

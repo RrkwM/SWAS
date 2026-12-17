@@ -1,5 +1,7 @@
 """Distribution guards. All controller calls use a memory double, never a device."""
 
+import os
+import subprocess
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -14,7 +16,9 @@ from module.main import Scheduler
 from sw_core.contracts import Takeover
 from tests.memory import active_ticket
 from tests.test_scheduler import scheduler as scheduler
-from tools import platform_tools, portable
+from tools import package_release, platform_tools, portable
+
+REAL_PATH = os.environ.get("PATH", "")
 
 
 @pytest.fixture(autouse=True)
@@ -63,15 +67,53 @@ def simulated(monkeypatch, tmp_path):
     return SimpleNamespace(calls=calls, result=result)
 
 
-def test_offline_probes_never_resolve_device(scheduler, adb):
+def test_worker_auto_connects_adb_on_start_even_when_no_game_tasks_enabled(
+    scheduler, adb, simulated, tmp_path, monkeypatch
+):
+    monkeypatch.delenv("SWAS_DEV_OFFLINE", raising=False)
+    exe = binary(tmp_path / "platform-tools/adb.exe")
+    adb.find.return_value = [online("usb1", exe)]
+    captured = []
+    real_factory = device.MaaDevice.from_adb
+
+    def factory(config, path, serial, *, discovered=None):
+        worker = real_factory(config, path, serial, discovered=discovered)
+        worker.runtime.capture = lambda: captured.append(serial)
+        return worker
+
+    monkeypatch.setattr(device.MaaDevice, "from_adb", staticmethod(factory))
     cfg = scheduler.config
     assert cfg.GameDevice.Serial == "auto" and cfg.GameDevice.AdbPath == ""
-    cfg.cross_set("ProbeBeta", "Scheduler", "Enable", True)
-    for name in ("ProbeAlpha", "ProbeBeta"):
-        assert scheduler._task_loop() and cfg.task == name
-    assert scheduler.device.runtime is None
-    adb.local.assert_not_called()
-    adb.find.assert_not_called()
+    scheduler._ensure_device()
+    assert scheduler.device._bound_serial == "usb1"
+    assert captured == ["usb1"]
+    adb.find.assert_called_once_with(specified_adb=exe)
+
+
+def test_release_package_excludes_dev_offline_checks(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", REAL_PATH)
+    raw = subprocess.check_output(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=package_release.ROOT,
+    ).decode()
+    paths = [p for p in raw.split("\0") if p and (package_release.ROOT / p).is_file()]
+    dest = tmp_path / "SWAS"
+    package_release.project(dest, paths=paths)
+    packaged = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
+    assert {
+        "gui.py",
+        "README.md",
+        "START.md",
+        "docs/images/logo.png",
+        "portable.lock.json",
+        "module/tasks/lifecycle.py",
+        "module/config/_migrate/v2.py",
+    } <= packaged
+    assert not any(
+        name.startswith(package_release.DEV_EXCLUDED_PREFIXES) or "probe" in name.lower() for name in packaged
+    )
+    with pytest.raises(ValueError, match="Dev-only asset"):
+        package_release.project(tmp_path / "bad", paths=paths + ["module/tasks/probe.py"])
 
 
 def test_prestart_respects_existing_profile_without_changing_it(scheduler, tmp_path, adb):
@@ -93,7 +135,7 @@ def test_private_adb_does_not_suppress_setup_for_automatic_profile(scheduler, tm
     scheduler.config.release()
     other = Scheduler("SecondProfile")
     try:
-        other.config.cross_set("General", "Diagnostics", "IntervalMinutes", 25)
+        other.config.cross_set("General", "ResourcePolicy", "ManaPercent", 25)
         other.config.release()
         install = Mock()
         monkeypatch.setattr(platform_tools, "acquire", install)

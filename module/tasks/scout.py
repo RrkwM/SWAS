@@ -12,11 +12,11 @@ class ScoutTasks:
     @alasio_task("FarmSpecialMonster")
     def special(self):
         p = self.config.Special
-        options = special.Options(p.Target, p.QuoteOnly, p.EnergyBudget, p.Battles, p.Fragments)
+        options = special.Options(p.Target, quote_only=True)
         self.config.inspect_exclusive("special", special.visit, options)
 
     @alasio_task("ScoutBattle")
     def scout(self):
         p = self.config.Scout
-        options = scout.Options(p.Target, p.Hours, p.QuoteOnly, p.OverrideLuck, p.EnergyBudget)
+        options = scout.Options(p.Target, p.Hours, quote_only=True, override_luck=p.OverrideLuck)
         self.config.inspect_exclusive("scout", scout.visit, options)

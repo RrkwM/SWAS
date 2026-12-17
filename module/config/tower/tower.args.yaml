@@ -10,10 +10,8 @@ TowerPlan:
 
 GuildRivalPlan:
   args:
-    Mode: {value: window, option: [window, preview, battle]}
+    Mode: {value: window, option: [window, preview]}
     Targets: {value: ""}
-    DailyLimit: {value: 0, ge: 0, le: 3}
 
 SubjugationPlan:
-  args:
-    Mode: {value: window, option: [window, battle]}
+  args: {}

@@ -1,4 +1,4 @@
-"""Validate locally against the upstream v6 schema, then enforce SWAS restrictions."""
+"""DEV-ONLY (excluded from release packages). Validate locally against the upstream v6 schema and SWAS rules."""
 
 import hashlib
 import json

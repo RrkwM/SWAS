@@ -5,19 +5,14 @@
         "zh-CN": "通用设置"
       }
     },
-    "card-General-Diagnostics": {
+    "card-General-GameDevice": {
       "i18n": {
-        "zh-CN": "离线检查"
+        "zh-CN": "游戏设备"
       }
     },
     "card-General-ResourcePolicy": {
       "i18n": {
         "zh-CN": "资源使用与背包管理"
-      }
-    },
-    "card-General-GameDevice": {
-      "i18n": {
-        "zh-CN": "游戏设备"
       }
     },
     "card-General-Optimization": {
@@ -185,25 +180,6 @@
       "scheduler": true,
       "i18n": {
         "zh-CN": "探索战斗"
-      }
-    }
-  },
-  "probe": {
-    "_info": {
-      "i18n": {
-        "zh-CN": "调度验证"
-      }
-    },
-    "card-ProbeAlpha-Probe": {
-      "scheduler": true,
-      "i18n": {
-        "zh-CN": "离线任务甲"
-      }
-    },
-    "card-ProbeBeta-ProbeSecond": {
-      "scheduler": true,
-      "i18n": {
-        "zh-CN": "离线任务乙"
       }
     }
   }

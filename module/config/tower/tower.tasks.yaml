@@ -8,9 +8,8 @@ GuildNPC:
 GuildSubjugation:
   groups:
     Scheduler: SchedulerU00
-    Subjugation: SubjugationPlan
   displays:
-    - [{info: SubjugationPlan}, Scheduler, Subjugation]
+    - [{info: SubjugationPlan}, Scheduler]
 
 ToA:
   groups:

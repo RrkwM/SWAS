@@ -24,11 +24,27 @@ TOP = {
     "portable.lock.json",
     "requirements.lock",
     "README.md",
-    "AGENTS.md",
     "docs/images/logo.png",
     "tools/portable.py",
     "tools/platform_tools.py",
 }
+DEV_EXCLUDED_PREFIXES = (
+    "tests/",
+    "module/config/probe/",
+    "module/tasks/probe.py",
+    "tools/verify.py",
+    "tools/check_pipeline.py",
+    "tools/bootstrap.py",
+    "tools/index_screenshots.py",
+    "AGENTS.md",
+    "docs/phase",
+    "docs/unattended.md",
+    "docs/live_calibration",
+    "docs/offline_screenshot_index.md",
+    "docs/legacy_maasw_migration.md",
+    "docs/reference_maafw_pipeline_v6.md",
+    "docs/architecture_and_resource_map.md",
+)
 RUNTIME = {
     "python",
     "libffi",
@@ -47,11 +63,14 @@ def copy(source, dest):
     shutil.copyfile(source, dest)
 
 
-def project(root):
-    paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
+def project(root, paths=None):
+    if paths is None:
+        paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     registry = json.loads((ROOT / "tools/ui_templates.json").read_bytes())
     templates = {"assets/resource/image/" + k: v for k, v in registry.items()}
     for name in paths:
+        if not name:
+            continue
         path = Path(name)
         if name in templates:
             if digest(ROOT / path) != templates[name]:
@@ -59,9 +78,10 @@ def project(root):
         elif name not in TOP and not (
             (name.startswith(("module/", "sw_core/")) and path.suffix in (".py", ".json", ".yaml"))
             or (name.startswith("assets/resource/") and path.suffix == ".json")
-            or (name.startswith("docs/") and path.suffix == ".md")
         ):
             continue
+        if name.startswith(DEV_EXCLUDED_PREFIXES):
+            raise ValueError("Dev-only asset cannot enter release: " + name)
         copy(ROOT / path, root / path)
     if not (templates.keys() | TOP) <= set(paths):
         raise ValueError("Missing tracked files")

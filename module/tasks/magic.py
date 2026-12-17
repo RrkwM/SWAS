@@ -11,7 +11,7 @@ class MagicTasks:
 
     def _visit(self, mode):
         plan = self.config.Magic
-        items = tuple((item, getattr(plan, "Quantity" + item)) for item in plan.ItemOrder)
+        items = (("UnknownScroll", plan.QuantityUnknownScroll),)
         options = magic.Options(mode, items, quote_only=False, mana_budget=plan.ManaBudget)
         self.config.inspect_front("magic", magic.visit, options)
 

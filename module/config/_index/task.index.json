@@ -113,9 +113,8 @@
   },
   "General": {
     "group": {
-      "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"},
-      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"},
-      "GameDevice": {"file": "general/general_model.py", "cls": "GameDevice", "task": "General"}
+      "GameDevice": {"file": "general/general_model.py", "cls": "GameDevice", "task": "General"},
+      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"}
     },
     "config": {"task": ["General"], "group": []}
   },
@@ -132,20 +131,6 @@
       "Magic": {"file": "magic/magic_model.py", "cls": "MagicGuildPlan", "task": "MagicShopGuild"}
     },
     "config": {"task": ["MagicShopGuild"], "group": []}
-  },
-  "ProbeAlpha": {
-    "group": {
-      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "ProbeAlpha"},
-      "Probe": {"file": "probe/probe_model.py", "cls": "Probe", "task": "ProbeAlpha"}
-    },
-    "config": {"task": ["ProbeAlpha"], "group": []}
-  },
-  "ProbeBeta": {
-    "group": {
-      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "ProbeBeta"},
-      "Probe": {"file": "probe/probe_model.py", "cls": "ProbeSecond", "task": "ProbeBeta"}
-    },
-    "config": {"task": ["ProbeBeta"], "group": []}
   },
   "FarmSpecialMonster": {
     "group": {
@@ -170,8 +155,7 @@
   },
   "GuildSubjugation": {
     "group": {
-      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "GuildSubjugation"},
-      "Subjugation": {"file": "tower/tower_model.py", "cls": "SubjugationPlan", "task": "GuildSubjugation"}
+      "Scheduler": {"file": "alasio/alasio_model.py", "cls": "SchedulerU00", "task": "GuildSubjugation"}
     },
     "config": {"task": ["GuildSubjugation"], "group": []}
   },
@@ -188,9 +172,8 @@
       "EmulatorInfo": {"file": "alasio/device_model.py", "cls": "EmulatorInfo", "task": "Device"},
       "Error": {"file": "alasio/device_model.py", "cls": "Error", "task": "Device"},
       "Optimization": {"file": "alasio/device_model.py", "cls": "Optimization", "task": "Device"},
-      "Diagnostics": {"file": "general/general_model.py", "cls": "Diagnostics", "task": "General"},
-      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"},
-      "GameDevice": {"file": "general/general_model.py", "cls": "GameDevice", "task": "General"}
+      "GameDevice": {"file": "general/general_model.py", "cls": "GameDevice", "task": "General"},
+      "ResourcePolicy": {"file": "general/general_model.py", "cls": "ResourcePolicy", "task": "General"}
     },
     "config": {"task": ["Device", "General"], "group": []}
   }

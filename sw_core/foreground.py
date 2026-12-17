@@ -50,6 +50,7 @@ class View:
         self.spec = spec
         self.frame = frame
         self.width = frame.width
+        self.height = frame.image.shape[0] if hasattr(frame, "image") else 720
         self.kind = kind
         self._matches = {}
         self._boxes = {}

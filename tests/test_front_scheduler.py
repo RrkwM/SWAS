@@ -27,7 +27,6 @@ def init(host, monkeypatch, names):
     assert isinstance(host, AlasioScheduler)
     host.device = device_for(scene("Island"))
     cfg = host.config
-    cfg.cross_set("ProbeAlpha", "Scheduler", "Enable", False)
     for task in names:
         assert not cfg.is_task_enabled(task)
         cfg.cross_set(task, "Scheduler", "Enable", True)
@@ -291,7 +290,6 @@ def test_observation_only_target_yields_without_opening_game_panel(scheduler, mo
 def test_no_snapshot_without_injected_controller(scheduler):
     assert scheduler.device.runtime is None
     cfg = scheduler.config
-    cfg.cross_set("ProbeAlpha", "Scheduler", "Enable", False)
     cfg.cross_set(GAP, "Scheduler", "Enable", True)
     cfg.cross_set(GAP, "Gap", "Essence", True)
     before = getnow()

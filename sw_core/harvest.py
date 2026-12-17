@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sw_core.contracts import Fault, Takeover
+from sw_core.contracts import Fault, Takeover, UnknownPage
 from sw_core.foreground import Visit
 
 
@@ -130,6 +130,15 @@ def _grass(view):
     return None
 
 
+def _pad(box, width, height, margin):
+    x, y, w, h = box
+    left = max(0, x - margin)
+    top = max(0, y - margin)
+    right = min(width, x + w + margin)
+    bottom = min(height, y + h + margin)
+    return left, top, right - left, bottom - top
+
+
 def _inspect(ctx, view, key, anchor):
     panel = ctx.panel
     bodies = _unique(view, key)
@@ -138,16 +147,25 @@ def _inspect(ctx, view, key, anchor):
     box = bodies[0]
     if _nearby(view, box):
         return view, None
+    margin = view.spec.catalog["tolerance"] // 2
+    region = _pad(box, view.width, getattr(view, "height", 720), margin)
 
     def unchanged(fresh):
+        fresh_anchor = _anchor(fresh)
+        fresh_bodies = _unique(fresh, key)
         return (
-            _anchor(fresh) == anchor
-            and _unique(fresh, key) == bodies
-            and not _nearby(fresh, box)
+            fresh_anchor is not None
+            and _near(fresh_anchor, anchor, 2)
+            and len(fresh_bodies) == 1
+            and _near(fresh_bodies[0], box, margin)
+            and not _nearby(fresh, fresh_bodies[0])
             and _grass(fresh) is not None
         )
 
-    panel.act(key, unchanged, restrict=box)
+    try:
+        panel.act(key, unchanged, restrict=region)
+    except UnknownPage:
+        return panel.view("island"), None
     panel.act("details")
     info = panel.view("info")
     reading = _production(info, key)

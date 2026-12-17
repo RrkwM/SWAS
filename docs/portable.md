@@ -7,11 +7,11 @@
 3. 首次运行需要能访问 GitHub、api.github.com、GitHub Releases、codeload.github.com、raw.githubusercontent.com 和 files.pythonhosted.org。约 76 MB 的外部依赖会按 [版本锁](https://github.com/RrkwM/SWAS/blob/v0.1.2/portable.lock.json) 校验，后续可离线启动 WebUI。下载中断可重新运行。不要关闭 HTTPS 或摘要校验。
 4. 启动器在打开网页前检查 ADB。已有可用版本就直接复用，缺少时请在 Windows 确认框里选择是否从 Google 下载。此时不连接设备。
 5. 浏览器自动打开本机 [WebUI](http://127.0.0.1:22267/)。打开 `config/deploy.yaml`，只在自己的浏览器中输入 Backend 下的 Password，点击「登录」或按回车。请勿公开此文件、登录口令、配置数据库、日志或设备信息。
-6. 初始所有玩法均关闭。可先在“调度验证”中开启一个离线探针并启动，确认下次执行时间更新后暂停。离线探针不需要安卓设备。
+6. 初始所有玩法均关闭。先确保手机或模拟器已打开游戏并停留在常规界面，点击左侧「启动」即可自动连接唯一在线设备并在「Overview」查看实时画面；随后进入各分类页面，点击任意玩法卡片右上角的「已关闭」斜角徽标开启需要的任务。
 
 ## 使用游戏任务
 
-- 打开游戏并停留在主岛、世界地图或次元之门等常规界面。WebUI 和离线探针不会搜索设备。只有实际运行游戏任务时才会查找和连接设备。
+- 打开游戏并停留在主岛、世界地图或次元之门等常规界面。只打开 WebUI 不会搜索设备；点击「启动」后会立即按「通用设置 → 游戏设备」自动查找并连接唯一在线设备，并抓取首帧画面。若所有玩法仍为关闭状态，日志会明确提示如何开启任务卡片。
 - 在「通用设置 → 游戏设备」将设备序列号或地址设为 `auto`，留空效果相同。只有一个在线连接时会自动使用。找不到设备时，请开启手机 USB 调试、允许电脑连接，或开启模拟器的 ADB 调试。多台设备或同机 USB 和无线同时在线时会暂停。请从日志复制目标序列号或 `IP:端口` 填入该栏。
 - **「ADB 路径」留空即可。** SWAS 会查找根目录里的 `platform-tools/adb.exe`、系统 PATH、Android SDK 常用位置、SWAS 已校验的缓存和 Alasio 识别到的模拟器自带 ADB。用本地 `adb version` 检查能否运行。已有可用 ADB 但设备不在线时，只提示检查连接。
 - **如果电脑上没有可用的 ADB**，启动 `SWAS.exe` 时 Windows 会弹出确认框。「否」在浏览器查看 [Google Android SDK 许可条款](https://developer.android.com/studio/terms)，「是」表示已阅读并同意，随后 SWAS 从 `dl.google.com` 下载 Windows 版 [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) 37.0.3（约 8 MB），完成校验后再打开 WebUI。「取消」会跳过本次下载，仍可打开设置。网络失败或取消后，重启 `SWAS.exe` 即可重试。游戏任务中不会弹出下载提示。
@@ -19,7 +19,7 @@
 - **指定已有 ADB**　界面填写的 `adb.exe` 绝对路径优先，其次使用环境变量 `SWAS_ADB_PATH`。显式路径无效会暂停，清空或更正后重新启动任务即可。若无法连接 Google，可从 [Android 官方网站](https://developer.android.com/tools/releases/platform-tools) 获取 Windows 版，解压后将整个 `platform-tools` 文件夹放在 SWAS 根目录。
 - **换机或连接地址变化**时，程序会在连接前暂停。可在配置列表选择对应配置。同一个游戏账号可在“通用设置 → 游戏设备 → 设备变化时使用的配置”选择“同号换机，沿用当前配置”，然后重新启动。确认仅对本次提示的设备有效，保留原配置、预算及账本。请先结清原设备上的批次及待确认交易。程序无法判断同一设备内是否换了游戏账号，切换账号时请自行选择对应配置。
 - 新配置的 20 个玩法均关闭。开启主岛收菜默认收三类可见资源，自动读取建筑满仓时间，缺少读数时约 4 小时后复查。每日福利默认全选，每日任务只领奖。九名限时 NPC 默认全选，单轮上限为 0 表示不限制场次，保留白翅膀后按冷却再来。迷宫宝箱默认手选，也可按中文顺序自动选。
-- 商店、兑换和制作每项只填一个份数，0 跳过，正数即允许购买到所填上限。预算为 0 不额外限额，魔力石仍受通用比例保护。**补体、出售和清包要单独开启**。红水晶和友情点补体预算为 0 不购买。当前只有魔法商店的未知召唤书支持自动购买，其他商品、兑换与周制作仍受[实测范围](phase4.md)限制。探索与特殊地下城只查看，公会对手和围剿只查时间或预览。
+- 商店、兑换和制作每项只填一个份数，0 跳过，正数即允许购买到所填上限。预算为 0 不额外限额，魔力石仍受通用比例保护。**补体、出售和清包要单独开启**。红水晶和友情点补体预算为 0 不购买。当前定时魔法商店仅开放未知召唤书，其他未实机校准的空壳选项已隐藏；兑换与周制作仍受[实测范围](https://github.com/RrkwM/SWAS/blob/main/docs/phase4.md)限制。探索、特殊地下城、公会对手与围剿战当前仅提供时间/报价或预览检查。
 - 停止前先按 WebUI 中的圆形暂停按钮，待回到“启动”状态再在控制台按 Ctrl+C。关闭网页不会停止调度。
 
 ## 从 v0.1.0 升级
@@ -44,7 +44,7 @@ v0.1.1 起，正常启动会在打开 WebUI 前检查 GitHub 最新正式版。�
 
 ## 配置迁移与故障排查
 
-从旧版升级后，已启用或保存过选择的日常任务会尽量保留原选择。收菜按资源合并，同类任一建筑原先设置过有效间隔就会启用该类。旧版只查看报价的项目不会变成购买授权，只有原先明确启用消费、选中商品且有正预算的项目才保留购买份数。迷宫宝箱默认手动领取。建议首次运行前核对这些设置。
+从旧版升级后，已启用或保存过选择的日常任务会尽量保留原选择。收菜按资源合并，同类任一建筑原先设置过有效间隔就会启用该类。旧版只查看报价的项目不会变成购买授权，只有原先明确启用消费、选中商品且有正预算的项目才保留购买份数；已移除的空壳开关与开发期探针会在升级时自动清理。迷宫宝箱默认手动领取。建议首次运行前核对这些设置。
 
 - 在解压目录执行 `.\SWAS.exe --check`。首次会联网准备依赖，再检查 Python、宿主、前端、任务索引、Maa 及 OCR，全程不连接设备。
 - 端口被占用时可用 `.\SWAS.exe --port 22268`，无需自动打开浏览器时加 `--no-browser`。
@@ -55,4 +55,4 @@ v0.1.1 起，正常启动会在打开 WebUI 前检查 GitHub 最新正式版。�
 
 发行目录含 CPython 3.12.16、运行所需 DLL 和固定版本的基础 Python 依赖。Python 及 DLL 来源与许可在 `toolkit/licenses`，各 Python 包许可随其发行元数据保留。首次启动从上游下载 [Alasio 固定源码](https://github.com/LmeSzinc/Alasio/tree/858eb2df881d10d4bceb6ae2318932708a5443bf)、[2.0.8 官方前端](https://github.com/LmeSzinc/Alasio/releases/tag/v2.0.8)、[MaaFramework](https://pypi.org/project/MaaFw/6.0.0/)、[MaaAgentBinary](https://pypi.org/project/MaaAgentBinary/1.0.1/) 与 [简中 PP-OCRv5 模型](https://github.com/MaaXYZ/MaaCommonAssets/tree/dabcd4681ac990dc4361de26416d986abd80e4aa/OCR/ppocr_v5/zh_cn)。模型、设备标识、个人配置和登录凭据不随仓库或 ZIP 分发。
 
-开发者按 README 创建锁定环境后可用 `.\.venv\python.exe -m tools.portable --models-only` 安装模型。打包命令为 `.\.venv\python.exe -m tools.package_release`，需保留 conda 包缓存及 Windows 自带的 .NET Framework 4.x 编译器。输出目录为 `dist`。
+开发者按 README 创建锁定环境后可用 `.\.venv\python.exe -m tools.portable --models-only` 安装模型。打包命令为 `.\.venv\python.exe -m tools.package_release`，需保留 conda 包缓存及 Windows 自带的 .NET Framework 4.x 编译器，输出目录为 `dist`。所有开发期离线校验脚本、测试集与阶段验收文档（`tests/`、`tools/verify.py`、`tools/check_pipeline.py`、`tools/bootstrap.py`、`AGENTS.md`、`docs/phase*.md` 等）均标记为 Dev-only，打包时由 `package_release.py` 强制排除，不进入发行 ZIP。

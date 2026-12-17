@@ -92,7 +92,13 @@ class Cluster:
         else:
             assert not self.record.pending
             if kind in self.spec.catalog["bodies"]:
-                assert restrict in self.marks[kind]
+                assert any(
+                    restrict[0] <= b[0]
+                    and restrict[1] <= b[1]
+                    and restrict[0] + restrict[2] >= b[0] + b[2]
+                    and restrict[1] + restrict[3] >= b[1] + b[3]
+                    for b in self.marks[kind]
+                )
                 self.current = kind
             if kind == "unselect":
                 assert restrict == (self.width // 2 + 383, 483, 34, 34)
@@ -330,3 +336,39 @@ def test_unique_body_and_collected_marker_share_clock_without_unknown_sibling_re
     assert d.actions[0] == ("mana", marker)
     assert ctx.receipt("fountain").status == "tracked"
     assert not ctx.receipt("mana_1")
+
+
+def test_animated_building_jitter_still_inspects_and_transient_miss_falls_back():
+    d = Cluster()
+    buildings(d)
+    for k in ("energy", "mana", "gem"):
+        d.marks[k] = []
+    orig = d.marks["giant"][0]
+    shifted = False
+
+    def before():
+        nonlocal shifted
+        if not shifted and d.marks["giant"] == [orig]:
+            d.marks["giant"] = [(orig[0], orig[1] + 3, orig[2], orig[3])]
+            shifted = True
+
+    d.before = before
+    ctx = d.start()
+    due = visit(ctx, Options(False, False, True))
+    assert ctx.receipt("giant").status == "tracked"
+    assert ctx.receipt("giant").values["capacity"] == 3
+    assert due == NOW + timedelta(hours=22, minutes=43, seconds=26)
+
+    # A flying building that temporarily stops matching mid-click must fall back to retry, not crash.
+    d2 = Cluster()
+    buildings(d2)
+    for k in ("energy", "mana", "gem"):
+        d2.marks[k] = []
+    d2.before = lambda: (
+        d2.marks["dragon"].clear()
+        if d2.actions and d2.actions[-1][0] == "unselect" and getattr(d2, "current", None) == "giant"
+        else None
+    )
+    ctx2 = d2.start()
+    assert visit(ctx2, Options(False, False, True)) == NOW + timedelta(hours=4)
+    assert ctx2.receipt("giant").status == "tracked" and ctx2.receipt("dragon") is None

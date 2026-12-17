@@ -1,4 +1,4 @@
-"""Print redacted counts only. No file is opened, hashed, copied or decoded."""
+"""DEV-ONLY (excluded from release packages). Print redacted counts only without decoding files."""
 
 import argparse
 import os

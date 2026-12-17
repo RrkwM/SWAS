@@ -1,11 +1,9 @@
 General:
   global_bind: true
   groups:
-    Diagnostics:
-    ResourcePolicy:
     GameDevice:
+    ResourcePolicy:
   displays:
-    - Diagnostics
-    - ResourcePolicy
     - GameDevice
+    - ResourcePolicy
     - [{task: Device, group: Optimization}]
