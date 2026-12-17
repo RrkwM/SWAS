@@ -1,11 +1,11 @@
 # SWAS · Windows x64 首次使用
 
-> 当前源码版可点击「登录」或按回车，支持自动连接和自动排期。下列下载步骤对应已发布的 v0.1.0。使用该旧版时请按回车登录，在「通用设置 → 游戏设备」手填序列号或地址。新版功能需使用包含这些改动的构建。
+> 已有 v0.1.0 请按[旧版升级步骤](#从-v010-升级)操作。首次安装请下载完整便携包。
 
-1. 从 [GitHub Releases](https://github.com/RrkwM/SWAS/releases) 下载 `SWAS-v0.1.0-windows-x64.zip` 和 `SHA256SUMS.txt`。用 PowerShell 的 `Get-FileHash .\SWAS-v0.1.0-windows-x64.zip` 对照 SHA-256。GitHub 自动生成的 Source code 压缩包只供开发使用。
+1. 从 [GitHub Releases](https://github.com/RrkwM/SWAS/releases) 下载 `SWAS-v0.1.1-windows-x64.zip` 和 `SHA256SUMS.txt`。用 PowerShell 的 `Get-FileHash .\SWAS-v0.1.1-windows-x64.zip` 对照 SHA-256。GitHub 自动生成的 Source code 压缩包只供开发使用。
 2. 解压整个文件夹至当前用户可写的新目录。建议短路径，如 `D:\Games\SWAS`。运行 `SWAS.exe`。无需管理员权限、系统 Python、Git、Node.js 或 Conda。本次启动器未作数字签名。
-3. 首次运行需要能访问 GitHub、GitHub Releases、codeload.github.com、raw.githubusercontent.com 和 files.pythonhosted.org。约 76 MB 的外部依赖会按 [版本锁](https://github.com/RrkwM/SWAS/blob/v0.1.0/portable.lock.json) 校验，后续可离线启动 WebUI。下载中断可重新运行。不要关闭 HTTPS 或摘要校验。
-4. 浏览器自动打开本机 [WebUI](http://127.0.0.1:22267/)。打开 `config/deploy.yaml`，只在自己的浏览器中输入 Backend 下的 Password，按 Enter。请勿公开此文件、登录口令、配置数据库、日志或设备信息。
+3. 首次运行需要能访问 GitHub、api.github.com、GitHub Releases、codeload.github.com、raw.githubusercontent.com 和 files.pythonhosted.org。约 76 MB 的外部依赖会按 [版本锁](https://github.com/RrkwM/SWAS/blob/v0.1.1/portable.lock.json) 校验，后续可离线启动 WebUI。下载中断可重新运行。不要关闭 HTTPS 或摘要校验。
+4. 浏览器自动打开本机 [WebUI](http://127.0.0.1:22267/)。打开 `config/deploy.yaml`，只在自己的浏览器中输入 Backend 下的 Password，点击「登录」或按回车。请勿公开此文件、登录口令、配置数据库、日志或设备信息。
 5. 初始所有玩法均关闭。可先在“调度验证”中开启一个离线探针并启动，确认下次执行时间更新后暂停。离线探针不需要安卓设备。
 
 ## 使用游戏任务
@@ -18,14 +18,34 @@
 - 商店、兑换和制作每项只填一个份数，0 跳过，正数即允许购买到所填上限。预算为 0 不额外限额，魔力石仍受通用比例保护。**补体、出售和清包要单独开启**。红水晶和友情点补体预算为 0 不购买。当前只有魔法商店的未知召唤书支持自动购买，其他商品、兑换与周制作仍受[实测范围](phase4.md)限制。探索与特殊地下城只查看，公会对手和围剿只查时间或预览。
 - 停止前先按 WebUI 中的圆形暂停按钮，待回到“启动”状态再在控制台按 Ctrl+C。关闭网页不会停止调度。
 
-## 检查与升级
+## 从 v0.1.0 升级
+
+1. 先完成原设备上的连战和待确认交易。在 WebUI 暂停任务，退出控制台并等候进程结束。只关网页不会停止程序。备份整个 `config` 和 `runtime`，保留原件在原目录。
+2. 从 [v0.1.1 发布页](https://github.com/RrkwM/SWAS/releases/tag/v0.1.1) 下载 `SWAS-Update.exe`，用 `Get-FileHash .\SWAS-Update.exe` 和同页的 `SHA256SUMS.txt` 核对。把工具放到原来的 `SWAS.exe` 旁边，双击运行。不要改名覆盖旧启动器。
+3. 等待下载和检查完成，重新双击原目录的 `SWAS.exe`。更新器查找最新正式版，保留原配置、账本、日志和 `platform-tools`，已安装的依赖会按新版本的校验值复用或重建。程序目录里的自定义代码和资源可能被替换。
+4. 窗口意外关闭时，请先退出所有 SWAS 进程，再次运行 `SWAS-Update.exe`。若出现 `.swas-pending`，请保留它供恢复使用。升级成功后，旧程序在同目录的 `.swas-backup-*` 中。确认新版正常后可按需清理。此备份不含玩家配置，切勿用旧程序覆盖已迁移的数据库。
+
+## 自动更新与检查
+
+v0.1.1 起，正常启动会在打开 WebUI 前检查 GitHub 最新正式版。成功检查后 24 小时内不重复检查。发现更高版本时自动下载完整便携包，核对 GitHub 提供的文件长度和 SHA-256，在独立目录运行新版 `--check`，成功后才替换程序。不会在战斗中途更新。无法联网或校验失败时保留旧程序，首次安装外部依赖仍需要联网。
+
+| 操作 | 使用方法 |
+|---|---|
+| 立即检查并更新，完成后退出 | `.\SWAS.exe --update` |
+| 本次跳过版本检查 | `.\SWAS.exe --no-update` |
+| 长期关闭自动更新 | 将当前用户环境变量 `SWAS_AUTO_UPDATE` 设为 `0`，重新打开终端或重新登录后生效。删除该变量可恢复 |
+| 校验安装与依赖，不检查新版本 | `.\SWAS.exe --check` |
+
+启动器与独立升级工具使用同一份程序，文件名决定默认操作。若希望手动控制升级，可在首次启动前关闭自动更新。下载与校验信任本项目的 GitHub 发布渠道，没有额外的独立数字签名。
+
+## 配置迁移与故障排查
 
 从旧版升级后，已启用或保存过选择的日常任务会尽量保留原选择。收菜按资源合并，同类任一建筑原先设置过有效间隔就会启用该类。旧版只查看报价的项目不会变成购买授权，只有原先明确启用消费、选中商品且有正预算的项目才保留购买份数。迷宫宝箱默认手动领取。建议首次运行前核对这些设置。
 
 - 在解压目录执行 `.\SWAS.exe --check`。首次会联网准备依赖，再检查 Python、宿主、前端、任务索引、Maa 及 OCR，全程不连接设备。
 - 端口被占用时可用 `.\SWAS.exe --port 22268`，无需自动打开浏览器时加 `--no-browser`。
 - 下载失败时可从版本锁对应的上游获取同名文件，放在 `toolkit\downloads\` 后重新启动。已安装的依赖如损坏，请重新解压到空目录。
-- 先结清批次，退出调度和 WebUI 后，完整备份 `config` 与 `runtime`。升级时在同一磁盘卷内一起移动这两个原目录，保留数据库文件身份和账本。即使同盘复制数据库也可能改变文件身份，触发账本保护。恢复备份时请先人工核账，不要覆盖未决交易或运行中的批次。请勿上传用过的安装目录。
+- 先结清批次，退出调度和 WebUI 后，完整备份 `config` 与 `runtime`。若需手动迁移到另一安装目录，请在同一磁盘卷内一起移动这两个原目录，保留数据库文件身份和账本。即使同盘复制数据库也可能改变文件身份，触发账本保护。恢复备份时请先人工核账，不要覆盖未决交易或运行中的批次。请勿上传用过的安装目录。
 
 ## 打包来源
 

@@ -185,7 +185,9 @@ def launcher(root, tmp):
             "/platform:x64",
             "/win32icon:" + str(icon),
             "/out:" + str(root / "SWAS.exe"),
+            "/resource:" + str(ROOT / "tools/update.py") + ",update.py",
             ROOT / "tools/launcher.cs",
+            ROOT / "tools/upgrade.cs",
         ],
         check=True,
     )
@@ -211,7 +213,9 @@ def main():
                     out.write(file, file.relative_to(root.parent))
         target = args.output / filename
         archive.replace(target)
-    summary = f"{digest(target)}  {filename}\n"
+        helper = args.output / "SWAS-Update.exe"
+        copy(root / "SWAS.exe", helper)
+    summary = "".join(f"{digest(asset)}  {asset.name}\n" for asset in (target, helper))
     (args.output / "SHA256SUMS.txt").write_text(summary, encoding="ascii", newline="\n")
     print(summary, end="")
 
