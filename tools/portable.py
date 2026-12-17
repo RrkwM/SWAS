@@ -182,6 +182,12 @@ def main():
     sys.path.insert(0, str(KIT / "packages"))
     importlib.invalidate_caches()
     validate()
+    # Also reached in the same boot by the v0.1.1 launcher after an automatic upgrade.
+    # The updater's staged --check must never prompt, download ADB or inspect profiles.
+    if not args.check:
+        from tools.platform_tools import prestart
+
+        prestart(ROOT)
 
 
 if __name__ == "__main__":

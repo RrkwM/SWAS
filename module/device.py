@@ -3,7 +3,6 @@
 import hashlib
 import json
 import os
-import shutil
 from contextlib import nullcontext
 from functools import cached_property
 from pathlib import Path
@@ -37,23 +36,21 @@ def _address(serial):
 
 
 def _adb_path(configured):
+    from tools import platform_tools
+
     explicit = configured.strip() or os.environ.get("SWAS_ADB_PATH", "").strip()
     if explicit:
         path = Path(explicit)
-        if not path.is_absolute() or path.name.lower() != "adb.exe" or not path.is_file():
+        if path.name.lower() != "adb.exe" or not platform_tools.usable(ROOT, path):
             device_help("AdbPath")
             raise Takeover("InvalidAdbPath")
         return path
-    bundled = ROOT / "platform-tools/adb.exe"
-    if bundled.is_file():
-        return bundled
-    found = shutil.which("adb")
-    if found and Path(found).name.lower() == "adb.exe":
-        return Path(found).absolute()
-    return None
+    return platform_tools.local(ROOT)
 
 
 def _resolve_target(serial, adb_path):
+    from tools import platform_tools
+
     serial = serial.strip()
     auto = not serial or serial.lower() == "auto"
     if not auto:
@@ -66,6 +63,10 @@ def _resolve_target(serial, adb_path):
 
     try:
         devices = Toolkit.find_adb_devices(specified_adb=path) if path else Toolkit.find_adb_devices()
+        if not devices and path is None:
+            path = platform_tools.emulator(ROOT)
+            if path and auto:
+                devices = Toolkit.find_adb_devices(specified_adb=path)
     except (OSError, RuntimeError, ValueError) as exc:
         device_help("AdbPath")
         raise Takeover("AdbDiscoveryFailed") from exc
@@ -84,7 +85,7 @@ def _resolve_target(serial, adb_path):
         # Prefer the chosen emulator's own binary. Never replace a manual address.
         for item in sorted(devices, key=lambda d: d.address != serial):
             candidate = Path(item.adb_path)
-            if candidate.is_absolute() and candidate.suffix.lower() == ".exe" and candidate.is_file():
+            if platform_tools.usable(ROOT, candidate):
                 return candidate, serial, discovered
         device_help("AdbPath")
         raise Takeover("MissingPlatformTools")

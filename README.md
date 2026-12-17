@@ -98,13 +98,15 @@
 
 ## 快速开始
 
-**Windows x64 便携版** · [下载 v0.1.1](https://github.com/RrkwM/SWAS/releases/download/v0.1.1/SWAS-v0.1.1-windows-x64.zip) · [中文更新日志](docs/releases/v0.1.1.md) · [首次使用指南](docs/portable.md)
+**Windows x64 便携版** · [下载 v0.1.2](https://github.com/RrkwM/SWAS/releases/download/v0.1.2/SWAS-v0.1.2-windows-x64.zip) · [中文更新日志](docs/releases/v0.1.2.md) · [首次使用指南](docs/portable.md)
 
 - **首次安装**　完整解压 ZIP 后双击 `SWAS.exe`，首次启动需联网。登录按钮和回车都可使用。
-- **从 v0.1.0 升级**　结清连战与待确认交易，暂停并退出控制台，备份 `config` 和 `runtime`。下载 [SWAS-Update.exe](https://github.com/RrkwM/SWAS/releases/download/v0.1.1/SWAS-Update.exe)，放到原版 `SWAS.exe` 旁边双击升级。完成后从原目录启动，原账号配置与账本继续使用。
+- **连接设备**　「ADB 路径」留空即可。双击 `SWAS.exe` 后，启动器会在打开 WebUI 前检查并复用已有的 ADB。缺少时，确认 [Google 许可条款](https://developer.android.com/studio/terms) 后，SWAS 会自动从 Google 下载并校验 Platform-Tools，无需手动解压或设置 PATH。
+- **从 v0.1.1 升级**　退出后正常启动即可自动检查。若 24 小时内已检查过，可在原目录运行 `.\SWAS.exe --update` 立即更新，完成后重新打开。
+- **从 v0.1.0 升级**　结清连战与待确认交易，暂停并退出控制台，备份 `config` 和 `runtime`。下载 [SWAS-Update.exe](https://github.com/RrkwM/SWAS/releases/download/v0.1.2/SWAS-Update.exe)，放到原版 `SWAS.exe` 旁边双击升级。完成后从原目录启动，原账号配置与账本继续使用。
 - **后续自动更新**　启动时自动检查正式版，成功检查后 24 小时内不重复。新版先下载并校验，验证通过后再替换。可用 `--update` 主动检查，或用 `--no-update` 跳过本次检查。[关闭自动更新与恢复说明](docs/portable.md#自动更新与检查)
 
-可在 [Release 页面](https://github.com/RrkwM/SWAS/releases/tag/v0.1.1) 下载 `SHA256SUMS.txt` 核对文件。启动器和升级工具未做 Windows 代码签名。
+可在 [Release 页面](https://github.com/RrkwM/SWAS/releases/tag/v0.1.2) 下载 `SHA256SUMS.txt` 核对文件。启动器和升级工具未做 Windows 代码签名。
 
 ### 1. 运行前准备
 

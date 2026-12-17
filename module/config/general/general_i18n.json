@@ -149,7 +149,7 @@
     "AdbPath": {
       "zh-CN": {
         "name": "ADB 路径（可选）",
-        "help": "留空自动查找。找不到时，请填写 adb.exe 的完整路径，或将 platform-tools 文件夹放在 SWAS 根目录。"
+        "help": "留空即可。启动 SWAS.exe 时会优先复用已有 ADB。找不到时，确认 Google 许可后自动下载并校验。也可以在这里指定可用的 adb.exe 完整路径。"
       }
     },
     "DeviceChange": {

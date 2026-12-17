@@ -63,7 +63,8 @@ class SWAS {
         if (update) return Upgrade.Check(Root, true, Python);
         if (!check && !skip && Environment.GetEnvironmentVariable("SWAS_AUTO_UPDATE") != "0")
             Upgrade.Check(Root, false, Python);
-        Console.WriteLine("SWAS | 首次启动将下载并校验 Alasio、MaaFramework 和简中 OCR。");
+        Console.WriteLine(check ? "SWAS | 正在校验程序与运行环境。" :
+            "SWAS | 启动前检查运行环境与 ADB。首次启动将下载并校验 Alasio、MaaFramework 和简中 OCR。");
         using (var setup = Python(@"tools\portable.py" + (check ? " --check" : ""))) {
             setup.WaitForExit();
             if (setup.ExitCode != 0 || check) return setup.ExitCode;

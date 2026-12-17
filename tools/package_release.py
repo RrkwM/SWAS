@@ -27,6 +27,7 @@ TOP = {
     "AGENTS.md",
     "docs/images/logo.png",
     "tools/portable.py",
+    "tools/platform_tools.py",
 }
 RUNTIME = {
     "python",

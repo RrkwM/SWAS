@@ -14,20 +14,26 @@ from module.main import Scheduler
 from sw_core.contracts import Takeover
 from tests.memory import active_ticket
 from tests.test_scheduler import scheduler as scheduler
-from tools import portable
+from tools import platform_tools, portable
 
 
 @pytest.fixture(autouse=True)
 def adb(tmp_path, monkeypatch):
-    """Isolate all four search locations, even while constructing a real Alasio scheduler."""
+    """Never use the developer's Android SDK, network or native desktop."""
     monkeypatch.setattr(device, "ROOT", tmp_path)
-    monkeypatch.delenv("SWAS_ADB_PATH", raising=False)
-    which = Mock(return_value=None)
-    monkeypatch.setattr(device, "shutil", SimpleNamespace(which=which))
+    for key in ("SWAS_ADB_PATH", "SWAS_ADB_DOWNLOAD", "ANDROID_HOME", "ANDROID_SDK_ROOT", "LOCALAPPDATA"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("PATH", str(tmp_path / "system"))
+    local = Mock(wraps=platform_tools.local)
+    monkeypatch.setattr(platform_tools, "local", local)
+    monkeypatch.setattr(platform_tools, "_version", Mock(return_value=True))
+    monkeypatch.setattr(platform_tools, "emulator", Mock(return_value=None))
+    monkeypatch.setattr(platform_tools, "_consent", Mock(side_effect=AssertionError("real prompt")))
+    monkeypatch.setattr(platform_tools, "_download", Mock(side_effect=AssertionError("real network")))
     find = Mock(return_value=[])
     monkeypatch.setattr(Toolkit, "find_adb_devices", find)
     monkeypatch.setattr("maa.controller.AdbController", Mock(side_effect=AssertionError("real controller")))
-    return SimpleNamespace(find=find, which=which)
+    return SimpleNamespace(find=find, local=local)
 
 
 def binary(path):
@@ -64,8 +70,52 @@ def test_offline_probes_never_resolve_device(scheduler, adb):
     for name in ("ProbeAlpha", "ProbeBeta"):
         assert scheduler._task_loop() and cfg.task == name
     assert scheduler.device.runtime is None
-    adb.which.assert_not_called()
+    adb.local.assert_not_called()
     adb.find.assert_not_called()
+
+
+def test_prestart_respects_existing_profile_without_changing_it(scheduler, tmp_path, adb):
+    exe = binary(tmp_path / "custom/adb.exe")
+    cfg = scheduler.config
+    cfg.cross_set("General", "GameDevice", "AdbPath", str(exe))
+    cfg.release()
+    platform_tools.prestart(tmp_path)
+    platform_tools._version.assert_called_once_with(exe)
+    platform_tools._consent.assert_not_called()
+    adb.find.assert_not_called()
+    cfg.init_task("IslandHarvest")
+    assert cfg.GameDevice.AdbPath == str(exe)
+
+
+def test_private_adb_does_not_suppress_setup_for_automatic_profile(scheduler, tmp_path, adb, monkeypatch):
+    exe = binary(tmp_path / "custom/adb.exe")
+    scheduler.config.cross_set("General", "GameDevice", "AdbPath", str(exe))
+    scheduler.config.release()
+    other = Scheduler("SecondProfile")
+    try:
+        other.config.cross_set("General", "Diagnostics", "IntervalMinutes", 25)
+        other.config.release()
+        install = Mock()
+        monkeypatch.setattr(platform_tools, "acquire", install)
+        platform_tools.prestart(tmp_path)
+        install.assert_called_once_with(tmp_path)
+        adb.find.assert_not_called()
+        other.config.init_task("IslandHarvest")
+        assert other.config.GameDevice.AdbPath == ""
+    finally:
+        other.config.release()
+
+
+def test_emulator_fallback_reused_without_a_download(tmp_path, adb):
+    exe = binary(tmp_path / "emulator/vendor-adb.exe")
+    platform_tools.emulator.return_value = exe
+    platform_tools.prestart(tmp_path)
+    adb.find.assert_not_called()
+    assert device._resolve_target("usb1", "") == (exe, "usb1", None)
+    adb.find.side_effect = [[], [online("usb1", exe)]]
+    assert device._resolve_target("auto", "")[0:2] == (exe, "usb1")
+    adb.find.assert_called_with(specified_adb=exe)
+    platform_tools._consent.assert_not_called()
 
 
 @pytest.mark.parametrize("serial", ["two devices", "-d", "x&y", "a\nb", "a" * 256])
@@ -137,10 +187,12 @@ def test_auto_refuses_none_or_multiple_and_lists_both_transports(adb, simulated,
     logs = []
     monkeypatch.setattr(device, "logger", SimpleNamespace(warning=logs.append))
     shell = device.MaaDevice(DeviceConfig())
+    system = binary(tmp_path / "system/adb.exe")
     with pytest.raises(Takeover, match="NoAdbDevice"):
         shell.for_task("auto")
     assert "USB" in logs[0] and "ADB" in logs[0] and "调试" in logs[0]
     logs.clear()
+    system.unlink()
     exe = binary(tmp_path / "emulator/adb.exe")
     adb.find.return_value = [
         online("usb1", exe, "Phone"),
@@ -173,19 +225,18 @@ def test_adb_priority_and_manual_address(adb, simulated, tmp_path, monkeypatch):
     bundled = binary(tmp_path / "platform-tools/adb.exe")
     system = binary(tmp_path / "system/adb.exe")
     emulator = binary(tmp_path / "emulator/vendor-adb.exe")
-    adb.which.return_value = str(system)
     monkeypatch.setenv("SWAS_ADB_PATH", str(env))
     address = "192.0.2.1:4567"
     shell.for_task(address, str(configured))
     shell.for_task(address)
     monkeypatch.delenv("SWAS_ADB_PATH")
     shell.for_task(address)
-    adb.which.assert_not_called()
+    adb.local.assert_called_once_with(tmp_path)
     bundled.unlink()
     shell.for_task(address)
-    adb.which.assert_called_once_with("adb")
+    assert adb.local.call_count == 2
     adb.find.assert_not_called()
-    adb.which.return_value = None
+    system.unlink()
     adb.find.return_value = [online("other", env), online(address, emulator)]
     shell.for_task(address)
     adb.find.assert_called_once_with()
@@ -204,7 +255,30 @@ def test_bad_explicit_path_never_falls_back(source, adb, simulated, tmp_path, mo
         with pytest.raises(Takeover, match="InvalidAdbPath"):
             device.MaaDevice(DeviceConfig()).for_task("auto", invalid if source == "config" else "")
     adb.find.assert_not_called()
-    adb.which.assert_not_called()
+    adb.local.assert_not_called()
+    assert not simulated.calls
+
+
+@pytest.mark.parametrize("key", ["ANDROID_HOME", "ANDROID_SDK_ROOT", "LOCALAPPDATA"])
+def test_sdk_reused_after_broken_path_without_contacting_network(key, tmp_path, monkeypatch, adb):
+    base = tmp_path / "Android/Sdk" if key == "LOCALAPPDATA" else tmp_path / "SDK"
+    monkeypatch.setenv(key, str(tmp_path if key == "LOCALAPPDATA" else base))
+    sdk = base / "platform-tools/adb.exe"
+    sdk.parent.mkdir(parents=True)
+    sdk.touch()
+    broken = binary(tmp_path / "system/adb.exe")
+    platform_tools._version.side_effect = lambda path: path != broken
+    assert device._resolve_target("usb1", "") == (sdk, "usb1", None)
+    with pytest.raises(Takeover, match="InvalidAdbPath"):
+        device._resolve_target("usb1", str(broken))
+    adb.find.assert_not_called()
+
+
+@pytest.mark.parametrize("serial,code", [("auto", "NoAdbDevice"), ("usb1", "MissingPlatformTools")])
+def test_task_never_prompts_or_installs_when_adb_missing(adb, simulated, serial, code):
+    with pytest.raises(Takeover, match=code):
+        device.MaaDevice(DeviceConfig()).for_task(serial)
+    adb.find.assert_called_once_with()
     assert not simulated.calls
 
 
